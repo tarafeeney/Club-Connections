@@ -1,7 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
-const bodyParser= require('body-parser')
+const bodyParser = require('body-parser')
 const urlencodedParser = bodyParser.urlencoded({ extended: false })
 const fs = require('fs');
 const fetch = require('node-fetch');
@@ -17,7 +17,7 @@ app.use('/', express.static(path.join(__dirname, './club-connections/build')));
 app.use(bodyParser.json());
 
 
-const data = require('./data.json');
+let data = require('./data.json');
 
 
 app.listen(port, () => {
@@ -59,7 +59,7 @@ app.get('/students', (req, res) => {
 });
 
 app.get('/:id', (req, res) => {
-  res.status(404).render('404', {'id': `${id}`});
+  res.status(404).render('404', { 'id': `${id}` });
 });
 
 // Get Requests Specified Id
@@ -75,7 +75,7 @@ app.get('/announcments/:id', (req, res) => {
   if (data['announcments'[`${id}`]]) {
     res.render('announcmentsSpecific', data['announcments'][`${id}`]);
   } else {
-    res.status(404).render('404', {'id' : `${id}`});
+    res.status(404).render('404', { 'id': `${id}` });
   }
 });
 
@@ -83,7 +83,7 @@ app.get('/clubs/:id', (req, res) => {
   if (data['clubs'[`${id}`]]) {
     res.render('clubsSpecific', data['clubs'][`${id}`]);
   } else {
-    res.status(404).render('404', {'id' : `${id}`});
+    res.status(404).render('404', { 'id': `${id}` });
   }
 });
 
@@ -91,6 +91,34 @@ app.get('/students/:id', (req, res) => {
   if (data['students'[`${id}`]]) {
     res.render('studentsSpecific', data['students'][`${id}`]);
   } else {
-    res.status(404).render('404', {'id' : `${id}`});
+    res.status(404).render('404', { 'id': `${id}` });
   }
 });
+
+app.delete('/students/:id', async (req, res) => {
+  readDataFile();
+  const id = req.params.id;
+  if (data['students'][id] !== undefined) {
+    delete data['students'][id];
+    if (await writeDataFile()) {
+      res.sendStatus(200);
+      return;
+    }
+  }
+
+  res.status(404).send('Student not found');
+});
+
+function readDataFile() {
+  data = require('./data.json');
+}
+
+async function writeDataFile() {
+  let success = true;
+  await fs.writeFile('./data.json', JSON.stringify(data), (err) => {
+    if (err) {
+      success = false;
+    }
+  });
+  return success;
+}
