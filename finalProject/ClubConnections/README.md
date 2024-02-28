@@ -1,13 +1,33 @@
-## ClubConnections
+# ClubConnections
 Description:
 
-Midterm updates:
+
+
+## Midterm Updates
 - API Setup
 - Basic Layout for Data
+- React pages for some Data
 
 
+## React Page Names
+- posts
+  - Bulk display of posts
+- announcments
+  - Bulk display of announcments
+- clubs
+  - Bulk display of clubs
+- students
+  - Bulk display of students
+- postsSpecific
+  - Specific display of id in posts
+- announcmentsSpecific
+  - Specific display of id in announcments
+- clubsSpecific
+  - Specific display of id in clubs
+- studentsSpecific
+  - Specific display of id in students
 
-How JSON Works:
+## How JSON Works
 - Clubs
   - officers
     - keys to users
@@ -21,6 +41,7 @@ How JSON Works:
 - Students 
   - firstName
   - lastName
+  - email
   - password
     - hex protected string
   - clubs
@@ -57,3 +78,7 @@ How JSON Works:
     - 200 characters limited string
   - tags
     - can add up to ten tags (including users and premade tags)
+
+## Sources
+- https://http.cat/ (For figuring out server.js responses)
+- https://blog.developer.adobe.com/passing-data-from-server-to-the-react-app-55d42d49ba06 (Helped us figure out passing data!)
