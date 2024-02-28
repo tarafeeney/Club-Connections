@@ -28,7 +28,7 @@ app.listen(port, () => {
 // Get Requests Bulk
 app.get('/posts', (req, res) => {
   if (data['posts']) {
-    res.render('posts', data['posts']);
+    res.json(data.posts);
   } else {
     res.status(500).render('500');
   }
@@ -63,14 +63,14 @@ app.get('/:id', (req, res) => {
 });
 
 // Get Requests Specified Id
-app.get('/posts/:id', (req, res) => {
-  const { postId } = req.params;
-  const post = data.posts[postId];
-  if (post) {
-    res.json(post);
-  } else {
-    res.status(500).render('500');
-  }
+app.get('/posts/:postId', (req, res) => {
+    const { postId } = req.params;
+    const post = data.posts[postId];
+    if (post) {
+        res.json({post});
+    } else {
+        res.status(404).send('Post not found');
+    }
 });
 
 app.get('/announcments/:id', (req, res) => {
