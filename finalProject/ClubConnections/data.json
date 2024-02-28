@@ -1,5 +1,5 @@
 {
-  "Clubs" : {
+  "clubs" : {
     "RMA" : {
       "officers" : [
 
@@ -19,11 +19,13 @@
     }
   },
 
-  "Students" : {
+  "students" : {
     "crossc4" : {
       "firstName" : "",
 
       "lastName" : "",
+
+      "email" : "",
 
       "password" : "",
 
@@ -36,7 +38,7 @@
       ],
 
       "announcments" : [
-        
+
       ]
     }
   },
