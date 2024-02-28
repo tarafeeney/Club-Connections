@@ -1,0 +1,79 @@
+{
+  "Clubs" : {
+    "RMA" : {
+      "officers" : [
+
+      ],
+
+      "members" : [
+
+      ],
+
+      "posts" : [
+
+      ],
+
+      "announcments" : [
+
+      ]
+    }
+  },
+
+  "Students" : {
+    "crossc4" : {
+      "firstName" : "",
+
+      "lastName" : "",
+
+      "password" : "",
+
+      "clubs" : [
+
+      ],
+
+      "posts" : [
+
+      ],
+
+      "announcments" : [
+        
+      ]
+    }
+  },
+
+  "posts" : {
+    "unqiue hex string" : {
+      "userPost" : "crossc4",
+      
+      "clubPost" : [
+
+      ],
+
+      "title" : "",
+
+      "description" : "",
+
+      "information" : "",
+
+      "image" : "",
+
+      "tags" : ""
+    }
+  },
+
+  "announcments" : {
+    "unqiue hex string" : {
+      "userPost" : "crossc4",
+      
+      "clubPost" : [
+
+      ],
+
+      "title" : "",
+
+      "description" : "",
+
+      "tags" : ""
+    }
+  }
+}
