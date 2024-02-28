@@ -64,8 +64,10 @@ app.get('/:id', (req, res) => {
 
 // Get Requests Specified Id
 app.get('/posts/:id', (req, res) => {
-  if (data['posts'[`${id}`]]) {
-    res.render('postsSpecific', data['posts'][`${id}`]);
+  const { postId } = req.params;
+  const post = data.posts[postId];
+  if (post) {
+    res.json(post);
   } else {
     res.status(500).render('500');
   }
