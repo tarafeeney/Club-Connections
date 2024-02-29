@@ -1,7 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
-const bodyParser= require('body-parser')
+const bodyParser = require('body-parser')
 const urlencodedParser = bodyParser.urlencoded({ extended: false })
 const fs = require('fs');
 const fetch = require('node-fetch');
@@ -16,9 +16,83 @@ app.use(cors());
 app.use('/', express.static(path.join(__dirname, './club-connections/build')));
 app.use(bodyParser.json());
 
+// read data file into global data object
+function readDataFile() {
+  data = require('./data.json');
+}
 
-const data = require('./data.json');
+// overwrite data file with contents of global data object
+async function writeDataFile() {
+  let success = true;
+  await fs.writeFile('./data.json', JSON.stringify(data), (err) => {
+    if (err) {
+      success = false;
+    }
+  });
+  return success;
+}
 
+// used to validate JSON object [json] against a reference JSON object [schema], 
+// checking if the JSON object contains the same properties as the schema, and 
+// their types match
+//
+// returns an object with properties: valid, message
+//  - valid: true if [json] matches schema specified by [schema], false if not
+//  - message: string containing messages for why [json] is invalid
+function validateJsonSchema(json, schema, parentPropertyName = '') {
+  const resObj = {
+    "valid": true,
+    "message": ""
+  };
+
+  const messageArr = [];
+
+  if (parentPropertyName !== '') {
+    parentPropertyName = parentPropertyName + '.';
+  }
+
+  for (property of Object.getOwnPropertyNames(schema)) {
+    if (json[property] === undefined) { // check if property exists
+      resObj.valid = false;
+      messageArr.push(`Missing ${parentPropertyName}${property}\n`);
+    } else if (typeof json[property] !== typeof schema[property]) { // check if property is correct type
+      resObj.valid = false;
+      messageArr.push(`${parentPropertyName}${property} is ${typeof json[property]}, expected ${typeof schema[property]}\n`);
+    } else if (typeof schema[property] === 'object') { // check subproperties if property is object
+      let innerParentName;
+      if (parentPropertyName === '') {
+        innerParentName = property;
+      } else {
+        innerParentName = parentPropertyName + '.' + property;
+      }
+
+      const validateInnerRes = validateJsonSchema(json[property], schema[property], innerParentName);
+
+      if (!validateInnerRes.valid) {
+        resObj.valid = false;
+        messageArr.push(validateInnerRes.message);
+      }
+    }
+  }
+
+  resObj.message = messageArr.join('');
+  return resObj;
+}
+
+const studentSchema = {
+  "firstName": "",
+  "lastName": "",
+  "email": "",
+  "password": "",
+  "clubs": [],
+  "posts": [],
+  "announcments": [],
+  "test": {
+    "something": ""
+  }
+};
+
+let data = require('./data.json');
 
 app.listen(port, () => {
   console.log(`Server is running at http://localhost:${port}`);
@@ -59,7 +133,7 @@ app.get('/students', (req, res) => {
 });
 
 app.get('/:id', (req, res) => {
-  res.status(404).render('404', {'id': `${id}`});
+  res.status(404).render('404', { 'id': `${id}` });
 });
 
 // Get Requests Specified Id
@@ -75,7 +149,7 @@ app.get('/announcments/:id', (req, res) => {
   if (data['announcments'[`${id}`]]) {
     res.render('announcmentsSpecific', data['announcments'][`${id}`]);
   } else {
-    res.status(404).render('404', {'id' : `${id}`});
+    res.status(404).render('404', { 'id': `${id}` });
   }
 });
 
@@ -83,7 +157,7 @@ app.get('/clubs/:id', (req, res) => {
   if (data['clubs'[`${id}`]]) {
     res.render('clubsSpecific', data['clubs'][`${id}`]);
   } else {
-    res.status(404).render('404', {'id' : `${id}`});
+    res.status(404).render('404', { 'id': `${id}` });
   }
 });
 
@@ -91,6 +165,43 @@ app.get('/students/:id', (req, res) => {
   if (data['students'[`${id}`]]) {
     res.render('studentsSpecific', data['students'][`${id}`]);
   } else {
-    res.status(404).render('404', {'id' : `${id}`});
+    res.status(404).render('404', { 'id': `${id}` });
   }
+});
+
+app.delete('/students/:id', async (req, res) => {
+  const id = req.params.id;
+  if (data['students'][id] !== undefined) {
+    delete data['students'][id];
+    if (await writeDataFile()) {
+      res.sendStatus(200);
+      readDataFile();
+      return;
+    }
+  }
+
+  res.status(404).send('Student not found');
+});
+
+app.put('/students/:id', async (req, res) => {
+  const id = req.params.id;
+  const body = req.body;
+
+  const validateRes = validateJsonSchema(body, studentSchema);
+  if (!validateRes.valid) {
+    res.status(404).send(validateRes.message);
+    return;
+  }
+
+  if (data['students'][id] !== undefined) {
+    data['students'][id] = body;
+    if (await writeDataFile()) {
+      res.sendStatus(200);
+      readDataFile();
+      console.log(data);
+      return;
+    }
+  }
+
+  res.status(404).send('Student not found');
 });
