@@ -9,6 +9,13 @@
         "cc",
         "sarahm",
         "tf"
+      ],
+      "posts": [
+        5,
+        0
+      ],
+      "announcements": [
+        0
       ]
     },
     "Rensselaer Outing Club": {
@@ -20,6 +27,13 @@
         "vrv",
         "jdoe",
         "rp"
+      ],
+      "posts": [
+        1,
+        6
+      ],
+      "announcements": [
+        1
       ]
     },
     "Rensselaer Crew Club": {
@@ -30,6 +44,13 @@
       "members": [
         "mikes",
         "hr"
+      ],
+      "posts": [
+        2,
+        7
+      ],
+      "announcements": [
+        2
       ]
     },
     "RPI Flying Club": {
@@ -41,6 +62,12 @@
         "TheProf",
         "sarahm",
         "hr"
+      ],
+      "posts": [
+        8
+      ],
+      "announcements": [
+        3
       ]
     },
     "Engineers for a Sustainable World": {
@@ -52,6 +79,12 @@
         "mh",
         "jdoe",
         "brianl"
+      ],
+      "posts": [
+        9
+      ],
+      "announcements": [
+        4
       ]
     },
     "Pep Band": {
@@ -62,7 +95,9 @@
       "members": [
         "janed",
         "vrv"
-      ]
+      ],
+      "posts": [],
+      "announcements": []
     },
     "The RPI Players": {
       "logo": "https://union.rpi.edu/media/images/The_RPI_Players.height-300_wJ3Pc8j.jpg",
@@ -72,6 +107,13 @@
       "members": [
         "janed",
         "kk"
+      ],
+      "posts": [
+        4,
+        11
+      ],
+      "announcements": [
+        6
       ]
     },
     "Rensselaer Electric Vehicle": {
@@ -82,7 +124,9 @@
       "members": [
         "alexk",
         "kk"
-      ]
+      ],
+      "posts": [],
+      "announcements": []
     },
     "Smart Lighting Sustainability Club": {
       "logo": "https://union.rpi.edu/media/images/Smart-Lighting-Logo-New2-no-text.height-300.png",
@@ -94,6 +138,13 @@
         "mh",
         "brianl",
         "rp"
+      ],
+      "posts": [
+        3,
+        12
+      ],
+      "announcements": [
+        7
       ]
     },
     "Water Polo": {
@@ -104,6 +155,12 @@
       "members": [
         "alexk",
         "tf"
+      ],
+      "posts": [
+        13
+      ],
+      "announcements": [
+        8
       ]
     }
   },
@@ -120,7 +177,9 @@
         5,
         0
       ],
-      "announcments": []
+      "announcments": [
+        0
+      ]
     },
     "TheProf": {
       "firstName": "Rob",
@@ -133,7 +192,9 @@
       "posts": [
         8
       ],
-      "announcments": []
+      "announcements": [
+        3
+      ]
     },
     "vrv": {
       "firstName": "Val",
@@ -148,7 +209,9 @@
         1,
         6
       ],
-      "announcments": []
+      "announcements": [
+        1
+      ]
     },
     "mh": {
       "firstName": "Matti",
@@ -162,7 +225,9 @@
       "posts": [
         9
       ],
-      "announcments": []
+      "announcements": [
+        4
+      ]
     },
     "hr": {
       "firstName": "Henry",
@@ -174,7 +239,7 @@
         "RPI Flying Club"
       ],
       "posts": [],
-      "announcments": []
+      "announcements": []
     },
     "kk": {
       "firstName": "Kerry",
@@ -186,7 +251,7 @@
         "Rensselaer Electric Vehicle"
       ],
       "posts": [],
-      "announcments": []
+      "announcements": []
     },
     "tf": {
       "firstName": "Tara",
@@ -198,7 +263,7 @@
         "Rensselaer Music Association"
       ],
       "posts": [],
-      "announcments": []
+      "announcements": []
     },
     "rp": {
       "firstName": "Richard",
@@ -210,7 +275,7 @@
         "Smart Lighting Sustainability Club"
       ],
       "posts": [],
-      "announcments": []
+      "announcements": []
     },
     "jdoe": {
       "firstName": "John",
@@ -222,7 +287,7 @@
         "Engineers for a Sustainable World"
       ],
       "posts": [],
-      "announcments": []
+      "announcements": []
     },
     "janed": {
       "firstName": "Jane",
@@ -237,7 +302,9 @@
         4,
         11
       ],
-      "announcments": []
+      "announcements": [
+        6
+      ]
     },
     "mikes": {
       "firstName": "Mike",
@@ -251,7 +318,9 @@
         2,
         7
       ],
-      "announcments": []
+      "announcements": [
+        2
+      ]
     },
     "lucyb": {
       "firstName": "Lucy",
@@ -265,7 +334,9 @@
         3,
         12
       ],
-      "announcments": []
+      "announcements": [
+        7
+      ]
     },
     "alexk": {
       "firstName": "Alex",
@@ -279,7 +350,9 @@
       "posts": [
         13
       ],
-      "announcments": []
+      "announcements": [
+        8
+      ]
     },
     "sarahm": {
       "firstName": "Sarah",
@@ -291,7 +364,7 @@
         "RPI Flying Club"
       ],
       "posts": [],
-      "announcments": []
+      "announcements": []
     },
     "brianl": {
       "firstName": "Brian",
@@ -303,13 +376,15 @@
         "Smart Lighting Sustainability Club"
       ],
       "posts": [],
-      "announcments": []
+      "announcements": []
     }
   },
   "announcements": [
     {
       "userPost": "cc",
-      "clubPost": ["Rensselaer Music Association"],
+      "clubPost": [
+        "Rensselaer Music Association"
+      ],
       "title": "Spring Semester Auditions",
       "description": "RMA is holding auditions for new members! All skill levels are welcome. Bring your instrument and a piece to perform.",
       "dateAndTime": "February 10th, 5 PM",
@@ -318,7 +393,9 @@
     },
     {
       "userPost": "vrv",
-      "clubPost": ["Rensselaer Outing Club"],
+      "clubPost": [
+        "Rensselaer Outing Club"
+      ],
       "title": "Annual Membership Meeting",
       "description": "Join us for our annual membership meeting. We'll discuss upcoming trips and elect new officers.",
       "dateAndTime": "March 3rd, 7 PM",
@@ -327,7 +404,9 @@
     },
     {
       "userPost": "mikes",
-      "clubPost": ["Rensselaer Crew Club"],
+      "clubPost": [
+        "Rensselaer Crew Club"
+      ],
       "title": "Winter Training Sessions",
       "description": "Don't let the cold stop you! Join our winter training sessions to stay in top shape for the spring season.",
       "dateAndTime": "Every Monday and Wednesday, 6 PM",
@@ -336,7 +415,9 @@
     },
     {
       "userPost": "TheProf",
-      "clubPost": ["RPI Flying Club"],
+      "clubPost": [
+        "RPI Flying Club"
+      ],
       "title": "Safety Seminar",
       "description": "A must-attend seminar on aviation safety for all members. New flying regulations will also be discussed.",
       "dateAndTime": "April 14th, 4 PM",
@@ -345,7 +426,9 @@
     },
     {
       "userPost": "mh",
-      "clubPost": ["Engineers for a Sustainable World"],
+      "clubPost": [
+        "Engineers for a Sustainable World"
+      ],
       "title": "Recycling Initiative Kickoff",
       "description": "Help us kick off our campus-wide recycling initiative. Volunteers needed!",
       "dateAndTime": "April 22nd, Earth Day, 1 PM",
@@ -354,7 +437,9 @@
     },
     {
       "userPost": "janed",
-      "clubPost": ["The RPI Players"],
+      "clubPost": [
+        "The RPI Players"
+      ],
       "title": "Set Building Volunteers",
       "description": "We need volunteers to help build sets for our upcoming production. No experience necessary!",
       "dateAndTime": "Saturdays, 10 AM - 4 PM",
@@ -363,7 +448,9 @@
     },
     {
       "userPost": "lucyb",
-      "clubPost": ["Smart Lighting Sustainability Club"],
+      "clubPost": [
+        "Smart Lighting Sustainability Club"
+      ],
       "title": "Energy Conservation Workshop",
       "description": "Learn how to reduce your carbon footprint and save energy in your daily life at our workshop.",
       "dateAndTime": "May 6th, 3 PM",
@@ -372,7 +459,9 @@
     },
     {
       "userPost": "alexk",
-      "clubPost": ["Water Polo"],
+      "clubPost": [
+        "Water Polo"
+      ],
       "title": "Pre-Season Meeting",
       "description": "All members and interested students are invited to our pre-season meeting to discuss the upcoming season and training schedules.",
       "dateAndTime": "August 20th, 7 PM",
