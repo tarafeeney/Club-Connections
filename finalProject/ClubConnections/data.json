@@ -1,6 +1,169 @@
 {
   "clubs" : {
-    "RMA" : {
+    "Rensselaer Music Association" : {
+      "logo":"https://union.rpi.edu/media/images/RMA.height-300.jpg",
+      "officers" : [
+
+      ],
+
+      "members" : [
+
+      ],
+
+      "posts" : [
+
+      ],
+
+      "announcments" : [
+
+      ]
+    },
+    "Rensselaer Outing Club" : {
+      "logo":"https://union.rpi.edu/media/images/ROC_logo-02.height-300.png",
+      "officers" : [
+
+      ],
+
+      "members" : [
+
+      ],
+
+      "posts" : [
+
+      ],
+
+      "announcments" : [
+
+      ]
+    },
+    "Rensselaer Crew Club" : {
+      "logo":"https://union.rpi.edu/media/images/Rensselaer_Crew_Club.height-300_HDnvgHI.jpg",
+      "officers" : [
+
+      ],
+
+      "members" : [
+
+      ],
+
+      "posts" : [
+
+      ],
+
+      "announcments" : [
+
+      ]
+    },
+    "RPI Flying Club" : {
+      "logo":"https://union.rpi.edu/media/images/flying.height-300.jpg",
+      "officers" : [
+
+      ],
+
+      "members" : [
+
+      ],
+
+      "posts" : [
+
+      ],
+
+      "announcments" : [
+
+      ]
+    },
+    "Engineers for a Sustainable World" : {
+      "logo":"https://union.rpi.edu/media/images/Engineers_for_a_Sustainable_World.height-300_o2EpeMk.jpg",
+      "officers" : [
+
+      ],
+
+      "members" : [
+
+      ],
+
+      "posts" : [
+
+      ],
+
+      "announcments" : [
+
+      ]
+    },
+    "Pep Band" : {
+      "logo":"https://union.rpi.edu/media/images/Pep_Band.height-300_dunNr5D.jpg",
+      "officers" : [
+
+      ],
+
+      "members" : [
+
+      ],
+
+      "posts" : [
+
+      ],
+
+      "announcments" : [
+
+      ]
+    },
+    "The RPI Players" : {
+      "logo":"https://union.rpi.edu/media/images/The_RPI_Players.height-300_wJ3Pc8j.jpg",
+      "officers" : [
+
+      ],
+
+      "members" : [
+
+      ],
+
+      "posts" : [
+
+      ],
+
+      "announcments" : [
+
+      ]
+    },
+    "Rensselaer Electric Vehicle" : {
+      "logo":"https://union.rpi.edu/media/images/rev.height-300.png",
+      "officers" : [
+
+      ],
+
+      "members" : [
+
+      ],
+
+      "posts" : [
+
+      ],
+
+      "announcments" : [
+
+      ]
+    },
+    "Smart Lighting Sustainability Club" : {
+      "logo":"https://union.rpi.edu/media/images/Smart-Lighting-Logo-New2-no-text.height-300.png",
+      "officers" : [
+
+      ],
+
+      "members" : [
+
+      ],
+
+      "posts" : [
+
+      ],
+
+      "announcments" : [
+
+      ]
+    },
+    "Water Polo" : {
+      "logo":"https://union.rpi.edu/media/images/Water_Polo.height-300_8yBGoA5.jpg",
       "officers" : [
 
       ],
