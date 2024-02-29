@@ -1,244 +1,481 @@
 {
-  "clubs" : {
-    "Rensselaer Music Association" : {
-      "logo":"https://union.rpi.edu/media/images/RMA.height-300.jpg",
-      "officers" : [
-
+  "clubs": {
+    "Rensselaer Music Association": {
+      "logo": "https://union.rpi.edu/media/images/RMA.height-300.jpg",
+      "officers": [
+        "cc"
       ],
-
-      "members" : [
-
-      ],
-
-      "posts" : [
-
-      ],
-
-      "announcments" : [
-
+      "members": [
+        "cc",
+        "sarahm",
+        "tf"
       ]
     },
-    "Rensselaer Outing Club" : {
-      "logo":"https://union.rpi.edu/media/images/ROC_logo-02.height-300.png",
-      "officers" : [
-
+    "Rensselaer Outing Club": {
+      "logo": "https://union.rpi.edu/media/images/ROC_logo-02.height-300.png",
+      "officers": [
+        "vrv"
       ],
-
-      "members" : [
-
-      ],
-
-      "posts" : [
-
-      ],
-
-      "announcments" : [
-
+      "members": [
+        "vrv",
+        "jdoe",
+        "rp"
       ]
     },
-    "Rensselaer Crew Club" : {
-      "logo":"https://union.rpi.edu/media/images/Rensselaer_Crew_Club.height-300_HDnvgHI.jpg",
-      "officers" : [
-
+    "Rensselaer Crew Club": {
+      "logo": "https://union.rpi.edu/media/images/Rensselaer_Crew_Club.height-300_HDnvgHI.jpg",
+      "officers": [
+        "mikes"
       ],
-
-      "members" : [
-
-      ],
-
-      "posts" : [
-
-      ],
-
-      "announcments" : [
-
+      "members": [
+        "mikes",
+        "hr"
       ]
     },
-    "RPI Flying Club" : {
-      "logo":"https://union.rpi.edu/media/images/flying.height-300.jpg",
-      "officers" : [
-
+    "RPI Flying Club": {
+      "logo": "https://union.rpi.edu/media/images/flying.height-300.jpg",
+      "officers": [
+        "TheProf"
       ],
-
-      "members" : [
-
-      ],
-
-      "posts" : [
-
-      ],
-
-      "announcments" : [
-
+      "members": [
+        "TheProf",
+        "sarahm",
+        "hr"
       ]
     },
-    "Engineers for a Sustainable World" : {
-      "logo":"https://union.rpi.edu/media/images/Engineers_for_a_Sustainable_World.height-300_o2EpeMk.jpg",
-      "officers" : [
-
+    "Engineers for a Sustainable World": {
+      "logo": "https://union.rpi.edu/media/images/Engineers_for_a_Sustainable_World.height-300_o2EpeMk.jpg",
+      "officers": [
+        "mh"
       ],
-
-      "members" : [
-
-      ],
-
-      "posts" : [
-
-      ],
-
-      "announcments" : [
-
+      "members": [
+        "mh",
+        "jdoe",
+        "brianl"
       ]
     },
-    "Pep Band" : {
-      "logo":"https://union.rpi.edu/media/images/Pep_Band.height-300_dunNr5D.jpg",
-      "officers" : [
-
+    "Pep Band": {
+      "logo": "https://union.rpi.edu/media/images/Pep_Band.height-300_dunNr5D.jpg",
+      "officers": [
+        "janed"
       ],
-
-      "members" : [
-
-      ],
-
-      "posts" : [
-
-      ],
-
-      "announcments" : [
-
+      "members": [
+        "janed",
+        "vrv"
       ]
     },
-    "The RPI Players" : {
-      "logo":"https://union.rpi.edu/media/images/The_RPI_Players.height-300_wJ3Pc8j.jpg",
-      "officers" : [
-
+    "The RPI Players": {
+      "logo": "https://union.rpi.edu/media/images/The_RPI_Players.height-300_wJ3Pc8j.jpg",
+      "officers": [
+        "janed"
       ],
-
-      "members" : [
-
-      ],
-
-      "posts" : [
-
-      ],
-
-      "announcments" : [
-
+      "members": [
+        "janed",
+        "kk"
       ]
     },
-    "Rensselaer Electric Vehicle" : {
-      "logo":"https://union.rpi.edu/media/images/rev.height-300.png",
-      "officers" : [
-
+    "Rensselaer Electric Vehicle": {
+      "logo": "https://union.rpi.edu/media/images/rev.height-300.png",
+      "officers": [
+        "alexk"
       ],
-
-      "members" : [
-
-      ],
-
-      "posts" : [
-
-      ],
-
-      "announcments" : [
-
+      "members": [
+        "alexk",
+        "kk"
       ]
     },
-    "Smart Lighting Sustainability Club" : {
-      "logo":"https://union.rpi.edu/media/images/Smart-Lighting-Logo-New2-no-text.height-300.png",
-      "officers" : [
-
+    "Smart Lighting Sustainability Club": {
+      "logo": "https://union.rpi.edu/media/images/Smart-Lighting-Logo-New2-no-text.height-300.png",
+      "officers": [
+        "lucyb"
       ],
-
-      "members" : [
-
-      ],
-
-      "posts" : [
-
-      ],
-
-      "announcments" : [
-
+      "members": [
+        "lucyb",
+        "mh",
+        "brianl",
+        "rp"
       ]
     },
-    "Water Polo" : {
-      "logo":"https://union.rpi.edu/media/images/Water_Polo.height-300_8yBGoA5.jpg",
-      "officers" : [
-
+    "Water Polo": {
+      "logo": "https://union.rpi.edu/media/images/Water_Polo.height-300_8yBGoA5.jpg",
+      "officers": [
+        "alexk"
       ],
-
-      "members" : [
-
-      ],
-
-      "posts" : [
-
-      ],
-
-      "announcments" : [
-
+      "members": [
+        "alexk",
+        "tf"
       ]
     }
   },
-
-  "students" : {
-    "crossc4" : {
-      "firstName" : "",
-
-      "lastName" : "",
-
-      "email" : "",
-
-      "password" : "",
-
-      "clubs" : [
-
+  "students": {
+    "cc": {
+      "firstName": "Charlie",
+      "lastName": "Crossan",
+      "email": "crossc4@rpi.edu",
+      "password": "password1",
+      "clubs": [
+        "Rensselaer Music Association"
       ],
-
-      "posts" : [
-
+      "posts": [
+        5,
+        0
       ],
-
-      "announcments" : [
-
-      ]
+      "announcments": []
+    },
+    "TheProf": {
+      "firstName": "Rob",
+      "lastName": "Callahan",
+      "email": "callab5@rpi.edu",
+      "password": "InfoSec",
+      "clubs": [
+        "RPI Flying Club"
+      ],
+      "posts": [
+        8
+      ],
+      "announcments": []
+    },
+    "vrv": {
+      "firstName": "Val",
+      "lastName": "Villanueva",
+      "email": "valens@rpi.edu",
+      "password": "password2",
+      "clubs": [
+        "Rensselaer Outing Club",
+        "Pep Band"
+      ],
+      "posts": [
+        1,
+        6
+      ],
+      "announcments": []
+    },
+    "mh": {
+      "firstName": "Matti",
+      "lastName": "Henriksen",
+      "email": "henrim3@rpi.edu",
+      "password": "password3",
+      "clubs": [
+        "Engineers for a Sustainable World",
+        "Smart Lighting Sustainability Club"
+      ],
+      "posts": [
+        9
+      ],
+      "announcments": []
+    },
+    "hr": {
+      "firstName": "Henry",
+      "lastName": "Robb",
+      "email": "robbh@rpi.edu",
+      "password": "password4",
+      "clubs": [
+        "Rensselaer Crew Club",
+        "RPI Flying Club"
+      ],
+      "posts": [],
+      "announcments": []
+    },
+    "kk": {
+      "firstName": "Kerry",
+      "lastName": "Koi",
+      "email": "kois@rpi.edu",
+      "password": "password5",
+      "clubs": [
+        "The RPI Players",
+        "Rensselaer Electric Vehicle"
+      ],
+      "posts": [],
+      "announcments": []
+    },
+    "tf": {
+      "firstName": "Tara",
+      "lastName": "Feeney",
+      "email": "feenet@rpi.edu",
+      "password": "Password6",
+      "clubs": [
+        "Water Polo",
+        "Rensselaer Music Association"
+      ],
+      "posts": [],
+      "announcments": []
+    },
+    "rp": {
+      "firstName": "Richard",
+      "lastName": "Plotka",
+      "email": "rplotka@rpi.edu",
+      "password": "DataBase",
+      "clubs": [
+        "Rensselaer Outing Club",
+        "Smart Lighting Sustainability Club"
+      ],
+      "posts": [],
+      "announcments": []
+    },
+    "jdoe": {
+      "firstName": "John",
+      "lastName": "Doe",
+      "email": "doej@rpi.edu",
+      "password": "password8",
+      "clubs": [
+        "Rensselaer Outing Club",
+        "Engineers for a Sustainable World"
+      ],
+      "posts": [],
+      "announcments": []
+    },
+    "janed": {
+      "firstName": "Jane",
+      "lastName": "Doe",
+      "email": "doejane@rpi.edu",
+      "password": "password9",
+      "clubs": [
+        "Pep Band",
+        "The RPI Players"
+      ],
+      "posts": [
+        4,
+        11
+      ],
+      "announcments": []
+    },
+    "mikes": {
+      "firstName": "Mike",
+      "lastName": "Smith",
+      "email": "smithm@rpi.edu",
+      "password": "password10",
+      "clubs": [
+        "Rensselaer Crew Club"
+      ],
+      "posts": [
+        2,
+        7
+      ],
+      "announcments": []
+    },
+    "lucyb": {
+      "firstName": "Lucy",
+      "lastName": "Brown",
+      "email": "brownl@rpi.edu",
+      "password": "password11",
+      "clubs": [
+        "Smart Lighting Sustainability Club"
+      ],
+      "posts": [
+        3,
+        12
+      ],
+      "announcments": []
+    },
+    "alexk": {
+      "firstName": "Alex",
+      "lastName": "Kerr",
+      "email": "kerra@rpi.edu",
+      "password": "password12",
+      "clubs": [
+        "Water Polo",
+        "Rensselaer Electric Vehicle"
+      ],
+      "posts": [
+        13
+      ],
+      "announcments": []
+    },
+    "sarahm": {
+      "firstName": "Sarah",
+      "lastName": "Morris",
+      "email": "morriss@rpi.edu",
+      "password": "password13",
+      "clubs": [
+        "Rensselaer Music Association",
+        "RPI Flying Club"
+      ],
+      "posts": [],
+      "announcments": []
+    },
+    "brianl": {
+      "firstName": "Brian",
+      "lastName": "Lee",
+      "email": "leeb@rpi.edu",
+      "password": "password14",
+      "clubs": [
+        "Engineers for a Sustainable World",
+        "Smart Lighting Sustainability Club"
+      ],
+      "posts": [],
+      "announcments": []
     }
   },
-
-  "posts" : {
-    "unqiue hex string" : {
-      "userPost" : "crossc4",
-      
-      "clubPost" : [
-
-      ],
-
-      "title" : "",
-
-      "description" : "",
-
-      "information" : "",
-
-      "image" : "",
-
-      "tags" : ""
+  "announcments": [
+    {
+      "userPost": "crossc4",
+      "clubPost": [],
+      "title": "",
+      "description": "",
+      "tags": ""
     }
-  },
-
-  "announcments" : {
-    "unqiue hex string" : {
-      "userPost" : "crossc4",
-      
-      "clubPost" : [
-
+  ],
+  "posts": [
+    {
+      "userPost": "cc",
+      "clubPost": [
+        "Rensselaer Music Association",
+        "Pep Band"
       ],
-
-      "title" : "",
-
-      "description" : "",
-
-      "tags" : ""
+      "title": "Joint Concert with Pep Band",
+      "description": "The RMA and Pep Band are excited to announce a joint concert showcasing a diverse musical repertoire. Don't miss this unique collaboration!",
+      "dateAndTime": "May 5th, 8 PM",
+      "location": "West Hall Auditorium",
+      "image": "https://example.com/joint_concert.jpg",
+      "tags": "music,concert,collaboration"
+    },
+    {
+      "userPost": "vrv",
+      "clubPost": [
+        "Rensselaer Outing Club",
+        "Engineers for a Sustainable World"
+      ],
+      "title": "Eco-Hiking Event",
+      "description": "Join us for an eco-friendly hiking trip organized in collaboration between the ROC and ESW. Learn about local ecology while enjoying the great outdoors!",
+      "dateAndTime": "May 15th, 7 AM",
+      "location": "Meetup at RPI Union, transportation provided",
+      "image": "https://example.com/eco_hiking.jpg",
+      "tags": "hiking,eco-friendly,collaboration"
+    },
+    {
+      "userPost": "mikes",
+      "clubPost": [
+        "Rensselaer Crew Club",
+        "RPI Flying Club"
+      ],
+      "title": "Regatta and Flyover Event",
+      "description": "Experience the thrill of a rowing regatta with a special flyover by the RPI Flying Club! A day of sportsmanship and aerial acrobatics.",
+      "dateAndTime": "June 12th, 10 AM",
+      "location": "Hudson River, viewing from the RPI Boathouse",
+      "image": "https://example.com/regatta_flyover.jpg",
+      "tags": "rowing,flying,event"
+    },
+    {
+      "userPost": "lucyb",
+      "clubPost": [
+        "Smart Lighting Sustainability Club",
+        "Rensselaer Electric Vehicle"
+      ],
+      "title": "Sustainable Tech Fair",
+      "description": "Discover the future of sustainability with the Smart Lighting Club and REV. Featuring workshops on sustainable lighting and electric vehicle tech.",
+      "dateAndTime": "April 22nd, 1 PM",
+      "location": "RPI Greene Building",
+      "image": "https://example.com/sustainable_tech_fair.jpg",
+      "tags": "sustainability,technology,fair"
+    },
+    {
+      "userPost": "janed",
+      "clubPost": [
+        "The RPI Players",
+        "Pep Band"
+      ],
+      "title": "Musical Theater Performance",
+      "description": "A collaborative musical performance brought to you by the RPI Players and the Pep Band. Join us for a night of drama and music!",
+      "dateAndTime": "March 18th, 7 PM",
+      "location": "RPI Playhouse",
+      "image": "https://example.com/musical_theater.jpg",
+      "tags": "theater,music,performance"
+    },
+    {
+      "userPost": "cc",
+      "clubPost": [
+        "Rensselaer Music Association"
+      ],
+      "title": "Annual Music Showcase",
+      "description": "Join us for our annual showcase featuring performances from our talented members. Open to all students!",
+      "dateAndTime": "April 30th, 7 PM",
+      "location": "Union Ballroom",
+      "image": "https://example.com/annual_music_showcase.jpg",
+      "tags": "music,performance,showcase"
+    },
+    {
+      "userPost": "vrv",
+      "clubPost": [
+        "Rensselaer Outing Club"
+      ],
+      "title": "Hiking Trip Announcement",
+      "description": "We're planning a hiking trip to the Adirondacks! Gear and transportation provided.",
+      "dateAndTime": "May 15th, Departure: 6 AM",
+      "location": "Union",
+      "image": "https://example.com/hiking_trip.jpg",
+      "tags": "hiking,outing,adventure"
+    },
+    {
+      "userPost": "mikes",
+      "clubPost": [
+        "Rensselaer Crew Club"
+      ],
+      "title": "Crew Club Recruitment Drive",
+      "description": "Interested in rowing? Join us at our recruitment drive to learn more and meet the team!",
+      "dateAndTime": "March 25th, 4 PM",
+      "location": "Robison Pool",
+      "image": "https://example.com/crew_recruitment.jpg",
+      "tags": "rowing,crew,recruitment"
+    },
+    {
+      "userPost": "TheProf",
+      "clubPost": [
+        "RPI Flying Club"
+      ],
+      "title": "Learn to Fly",
+      "description": "Ever dreamed of flying? Attend our introductory session on piloting small aircraft.",
+      "dateAndTime": "April 10th, 2 PM",
+      "location": "Troy Municipal Airport",
+      "image": "https://example.com/learn_to_fly.jpg",
+      "tags": "flying,aircraft,piloting"
+    },
+    {
+      "userPost": "mh",
+      "clubPost": [
+        "Engineers for a Sustainable World"
+      ],
+      "title": "Sustainable Engineering Workshop",
+      "description": "Join us for a workshop on sustainable engineering practices and their impact on the environment.",
+      "dateAndTime": "April 5th, 1 PM",
+      "location": "JEC 3117",
+      "image": "https://example.com/sustainable_engineering.jpg",
+      "tags": "sustainability,engineering,workshop"
+    },
+    {
+      "userPost": "janed",
+      "clubPost": [
+        "The RPI Players"
+      ],
+      "title": "Auditions for Fall Play",
+      "description": "We're holding auditions for our fall play! All experience levels welcome.",
+      "dateAndTime": "September 5th, 5 PM",
+      "location": "Playhouse",
+      "image": "https://example.com/fall_play_auditions.jpg",
+      "tags": "theater,auditions,play"
+    },
+    {
+      "userPost": "lucyb",
+      "clubPost": [
+        "Smart Lighting Sustainability Club"
+      ],
+      "title": "Lighting Tech Talk",
+      "description": "Explore the latest in smart lighting technology and its applications for sustainability.",
+      "dateAndTime": "May 20th, 3 PM",
+      "location": "Lally 104",
+      "image": "https://example.com/lighting_tech_talk.jpg",
+      "tags": "smartlighting,technology,sustainability"
+    },
+    {
+      "userPost": "alexk",
+      "clubPost": [
+        "Water Polo"
+      ],
+      "title": "Water Polo Team Tryouts",
+      "description": "Come try out for the RPI Water Polo team! No prior experience needed.",
+      "dateAndTime": "August 25th, 10 AM",
+      "location": "Robison Pool",
+      "image": "https://example.com/water_polo_tryouts.jpg",
+      "tags": "waterpolo,sports,tryouts"
     }
-  }
+  ]
 }

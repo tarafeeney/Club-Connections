@@ -82,3 +82,7 @@ Description:
 ## Sources
 - https://http.cat/ (For figuring out server.js responses)
 - https://blog.developer.adobe.com/passing-data-from-server-to-the-react-app-55d42d49ba06 (Helped us figure out passing data!)
+
+## Image Sources
+- https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Finterlude-cdn-blob-prod.azureedge.net%2Finterlude-blob-storage-prod%2F2013%2F09%2F04concert21.jpg&f=1&nofb=1&ipt=c8849605076011c0d6ab4cb6a0765f871f87628bc812dbb187eee4bee0559799&ipo=images
+- 
