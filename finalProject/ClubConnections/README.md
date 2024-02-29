@@ -141,3 +141,17 @@ Description:
 ## Sources
 - https://http.cat/ (For figuring out server.js responses)
 - https://blog.developer.adobe.com/passing-data-from-server-to-the-react-app-55d42d49ba06 (Helped us figure out passing data!)
+- https://developer.mozilla.org/en-US/docs/Web/CSS/gradient/linear-gradient
+- https://www.geeksforgeeks.org/how-to-set-space-between-the-flexbox/
+- https://headlessui.com/react/tabs#installation
+
+
+# Future
+- Added functionality for clubs and users.
+- Implementation of Mango and database.
+- Add the fourms part of the website.
+=========
+- https://developer.mozilla.org/en-US/docs/Web/CSS/gradient/linear-gradient
+- https://www.geeksforgeeks.org/how-to-set-space-between-the-flexbox/
+- https://headlessui.com/react/tabs#installation
+>>>>>>>>> Temporary merge branch 2
