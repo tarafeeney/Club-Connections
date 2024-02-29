@@ -143,3 +143,4 @@ Description:
 - https://blog.developer.adobe.com/passing-data-from-server-to-the-react-app-55d42d49ba06 (Helped us figure out passing data!)
 - https://developer.mozilla.org/en-US/docs/Web/CSS/gradient/linear-gradient
 - https://www.geeksforgeeks.org/how-to-set-space-between-the-flexbox/
+- https://headlessui.com/react/tabs#installation
