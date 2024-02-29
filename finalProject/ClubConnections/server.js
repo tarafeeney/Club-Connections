@@ -73,6 +73,38 @@ app.get('/posts/:postId', (req, res) => {
     }
 });
 
+app.post('/posts', (req, res) => {
+    const { postId, ...postDetails } = req.body; 
+
+    fs.readFile(path.join(__dirname, 'data.json'), 'utf8', (err, data) => {
+        if (err) {
+            console.error(err);
+            return res.status(500).send('Error reading data file.');
+        }
+
+        const fileData = JSON.parse(data);
+
+        if (fileData.posts[postId]) {
+            return res.status(409).send('A post with the given ID already exists.');
+        }
+
+        fileData.posts[postId] = postDetails;
+
+        fs.writeFile(path.join(__dirname, 'data.json'), JSON.stringify(fileData, null, 2), 'utf8', err => {
+            if (err) {
+                console.error(err);
+                return res.status(500).send('Error writing data file.');
+            }
+            res.status(201).send({ message: 'Post added successfully', postId });
+        });
+    });
+});
+
+
+app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+});
+
 app.get('/announcments/:id', (req, res) => {
   if (data['announcments'[`${id}`]]) {
     res.render('announcmentsSpecific', data['announcments'][`${id}`]);
