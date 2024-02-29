@@ -141,3 +141,10 @@ Description:
 ## Sources
 - https://http.cat/ (For figuring out server.js responses)
 - https://blog.developer.adobe.com/passing-data-from-server-to-the-react-app-55d42d49ba06 (Helped us figure out passing data!)
+
+
+
+# Future
+- Added functionality for clubs and users.
+- Implementation of Mango and database.
+- Add the fourms part of the website.
