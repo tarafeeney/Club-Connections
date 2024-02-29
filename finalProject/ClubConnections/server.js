@@ -310,12 +310,8 @@ app.get('/api/students/:id', (req, res) => {
       res.status(500).render('500');
     }
   } else {
-    res.status(404).render('404', {'id' : `${req.params.id}`});
+    res.status(404).render('404', { 'id': `${req.params.id}` });
   }
-});
-
-app.get('/api/:endpoint/:id', (req, res) => {
-  res.status(404).render('404', {'id': `${req.params.endpoint}/${req.params.id}`});
 });
 
 app.delete('/students/:id', async (req, res) => {
