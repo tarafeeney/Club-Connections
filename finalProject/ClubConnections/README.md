@@ -144,14 +144,13 @@ Description:
 - https://developer.mozilla.org/en-US/docs/Web/CSS/gradient/linear-gradient
 - https://www.geeksforgeeks.org/how-to-set-space-between-the-flexbox/
 - https://headlessui.com/react/tabs#installation
+- https://developer.mozilla.org/en-US/docs/Web/CSS/gradient/linear-gradient
+- https://www.geeksforgeeks.org/how-to-set-space-between-the-flexbox/
+- https://headlessui.com/react/tabs#installation
+- https://leejjon.medium.com/create-a-react-app-served-by-express-js-node-js-and-add-typescript-33705be3ceda
 
 
 # Future
 - Added functionality for clubs and users.
 - Implementation of Mango and database.
 - Add the fourms part of the website.
-=========
-- https://developer.mozilla.org/en-US/docs/Web/CSS/gradient/linear-gradient
-- https://www.geeksforgeeks.org/how-to-set-space-between-the-flexbox/
-- https://headlessui.com/react/tabs#installation
->>>>>>>>> Temporary merge branch 2
