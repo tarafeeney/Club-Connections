@@ -159,9 +159,9 @@ app.get('/:endpoint', (req, res) => {
 });
 
 // Get Requests Specified Id
-app.get('/posts/:postId', (req, res) => {
-    const { postId } = req.params;
-    const post = data.posts[postId];
+app.get('/posts/:title', (req, res) => {
+    const { title } = req.params;
+    const post = data.posts.find(post => post.title === title);
     if (post) {
         res.json({post});
     } else {
@@ -170,7 +170,7 @@ app.get('/posts/:postId', (req, res) => {
 });
 
 app.post('/posts', (req, res) => {
-    const { postId, ...postDetails } = req.body; 
+    const newPost = req.body;
 
     fs.readFile(path.join(__dirname, 'data.json'), 'utf8', (err, data) => {
         if (err) {
@@ -180,18 +180,19 @@ app.post('/posts', (req, res) => {
 
         const fileData = JSON.parse(data);
 
-        if (fileData.posts[postId]) {
-            return res.status(409).send('A post with the given ID already exists.');
+        const exists = fileData.posts.some(post => post.title === newPost.title);
+        if (exists) {
+            return res.status(409).send('A post with the given title already exists.');
         }
 
-        fileData.posts[postId] = postDetails;
+        fileData.posts.push(newPost);
 
         fs.writeFile(path.join(__dirname, 'data.json'), JSON.stringify(fileData, null, 2), 'utf8', err => {
             if (err) {
                 console.error(err);
                 return res.status(500).send('Error writing data file.');
             }
-            res.status(201).send({ message: 'Post added successfully', postId });
+            res.status(201).send({ message: 'Post added successfully', title: newPost.title });
         });
     });
 });
