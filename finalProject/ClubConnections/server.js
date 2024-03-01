@@ -103,6 +103,7 @@ app.listen(port, () => {
 // Get Page Requests Bulk
 app.get('/posts', (req, res) => {
   if (data['posts']) {
+    res.json(data.posts);
     try {
       res.render('posts', data['posts']);
     } catch {
@@ -157,6 +158,47 @@ app.get('/:endpoint', (req, res) => {
     }
 });
 
+// Get Requests Specified Id
+app.get('/posts/:postId', (req, res) => {
+    const { postId } = req.params;
+    const post = data.posts[postId];
+    if (post) {
+        res.json({post});
+    } else {
+        res.status(404).send('Post not found');
+    }
+});
+
+app.post('/posts', (req, res) => {
+    const { postId, ...postDetails } = req.body; 
+
+    fs.readFile(path.join(__dirname, 'data.json'), 'utf8', (err, data) => {
+        if (err) {
+            console.error(err);
+            return res.status(500).send('Error reading data file.');
+        }
+
+        const fileData = JSON.parse(data);
+
+        if (fileData.posts[postId]) {
+            return res.status(409).send('A post with the given ID already exists.');
+        }
+
+        fileData.posts[postId] = postDetails;
+
+        fs.writeFile(path.join(__dirname, 'data.json'), JSON.stringify(fileData, null, 2), 'utf8', err => {
+            if (err) {
+                console.error(err);
+                return res.status(500).send('Error writing data file.');
+            }
+            res.status(201).send({ message: 'Post added successfully', postId });
+        });
+    });
+});
+
+
+app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
 // Get API Requests Specified Id
 app.get('/posts/:id', (req, res) => {
   if (data['posts'[`${req.params.id}`]]) {
@@ -168,6 +210,7 @@ app.get('/posts/:id', (req, res) => {
   } else {
     res.status(404).render('404', {'id' : `${req.params.id}`});
   }
+
 });
 
 app.get('/announcments/:id', (req, res) => {
@@ -209,7 +252,6 @@ app.get('/students/:id', (req, res) => {
     res.status(404).render('404', {'id' : `${req.params.id}`});
   }
 });
-
 
 
 // Get API Requests Bulk
@@ -350,3 +392,4 @@ app.put('/students/:id', async (req, res) => {
 
   res.status(404).send('Student not found');
 });
+
