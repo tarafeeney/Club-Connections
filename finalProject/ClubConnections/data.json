@@ -480,7 +480,7 @@
       "description": "The RMA and Pep Band are excited to announce a joint concert showcasing a diverse musical repertoire. Don't miss this unique collaboration!",
       "dateAndTime": "May 5th, 8 PM",
       "location": "West Hall Auditorium",
-      "image": "https://example.com/joint_concert.jpg",
+      "image": "https://i.imgur.com/v0fCADM.jpg",
       "tags": "music,concert,collaboration"
     },
     {
@@ -493,7 +493,7 @@
       "description": "Join us for an eco-friendly hiking trip organized in collaboration between the ROC and ESW. Learn about local ecology while enjoying the great outdoors!",
       "dateAndTime": "May 15th, 7 AM",
       "location": "Meetup at RPI Union, transportation provided",
-      "image": "https://example.com/eco_hiking.jpg",
+      "image": "https://i.imgur.com/qZBaFSg.jpg",
       "tags": "hiking,eco-friendly,collaboration"
     },
     {
@@ -506,7 +506,7 @@
       "description": "Experience the thrill of a rowing regatta with a special flyover by the RPI Flying Club! A day of sportsmanship and aerial acrobatics.",
       "dateAndTime": "June 12th, 10 AM",
       "location": "Hudson River, viewing from the RPI Boathouse",
-      "image": "https://example.com/regatta_flyover.jpg",
+      "image": "https://i.imgur.com/h9P8TkT.jpg",
       "tags": "rowing,flying,event"
     },
     {
@@ -519,7 +519,7 @@
       "description": "Discover the future of sustainability with the Smart Lighting Club and REV. Featuring workshops on sustainable lighting and electric vehicle tech.",
       "dateAndTime": "April 22nd, 1 PM",
       "location": "RPI Greene Building",
-      "image": "https://example.com/sustainable_tech_fair.jpg",
+      "image": "https://i.imgur.com/4Re7Wiq.jpeg",
       "tags": "sustainability,technology,fair"
     },
     {
@@ -532,7 +532,7 @@
       "description": "A collaborative musical performance brought to you by the RPI Players and the Pep Band. Join us for a night of drama and music!",
       "dateAndTime": "March 18th, 7 PM",
       "location": "RPI Playhouse",
-      "image": "https://example.com/musical_theater.jpg",
+      "image": "https://i.imgur.com/HCmBQMJ.jpg",
       "tags": "theater,music,performance"
     },
     {
@@ -544,7 +544,7 @@
       "description": "Join us for our annual showcase featuring performances from our talented members. Open to all students!",
       "dateAndTime": "April 30th, 7 PM",
       "location": "Union Ballroom",
-      "image": "https://example.com/annual_music_showcase.jpg",
+      "image": "https://i.imgur.com/viWmBCC.jpg",
       "tags": "music,performance,showcase"
     },
     {
@@ -556,7 +556,7 @@
       "description": "We're planning a hiking trip to the Adirondacks! Gear and transportation provided.",
       "dateAndTime": "May 15th, Departure: 6 AM",
       "location": "Union",
-      "image": "https://example.com/hiking_trip.jpg",
+      "image": "https://i.imgur.com/qVO4Yzo.jpg",
       "tags": "hiking,outing,adventure"
     },
     {
@@ -568,7 +568,7 @@
       "description": "Interested in rowing? Join us at our recruitment drive to learn more and meet the team!",
       "dateAndTime": "March 25th, 4 PM",
       "location": "Robison Pool",
-      "image": "https://example.com/crew_recruitment.jpg",
+      "image": "https://i.imgur.com/TKH9uhL.jpg",
       "tags": "rowing,crew,recruitment"
     },
     {
@@ -580,7 +580,7 @@
       "description": "Ever dreamed of flying? Attend our introductory session on piloting small aircraft.",
       "dateAndTime": "April 10th, 2 PM",
       "location": "Troy Municipal Airport",
-      "image": "https://example.com/learn_to_fly.jpg",
+      "image": "https://i.imgur.com/KYwqxl6.jpg",
       "tags": "flying,aircraft,piloting"
     },
     {
@@ -592,7 +592,7 @@
       "description": "Join us for a workshop on sustainable engineering practices and their impact on the environment.",
       "dateAndTime": "April 5th, 1 PM",
       "location": "JEC 3117",
-      "image": "https://example.com/sustainable_engineering.jpg",
+      "image": "https://i.imgur.com/jqTZhvn.jpg",
       "tags": "sustainability,engineering,workshop"
     },
     {
@@ -604,7 +604,7 @@
       "description": "We're holding auditions for our fall play! All experience levels welcome.",
       "dateAndTime": "September 5th, 5 PM",
       "location": "Playhouse",
-      "image": "https://example.com/fall_play_auditions.jpg",
+      "image": "https://i.imgur.com/YyWEGAw.jpg",
       "tags": "theater,auditions,play"
     },
     {
@@ -616,7 +616,7 @@
       "description": "Explore the latest in smart lighting technology and its applications for sustainability.",
       "dateAndTime": "May 20th, 3 PM",
       "location": "Lally 104",
-      "image": "https://example.com/lighting_tech_talk.jpg",
+      "image": "https://i.imgur.com/Dg1Pwyu.jpg",
       "tags": "smartlighting,technology,sustainability"
     },
     {
@@ -628,7 +628,7 @@
       "description": "Come try out for the RPI Water Polo team! No prior experience needed.",
       "dateAndTime": "August 25th, 10 AM",
       "location": "Robison Pool",
-      "image": "https://example.com/water_polo_tryouts.jpg",
+      "image": "https://i.imgur.com/k9ivdi3.jpg",
       "tags": "waterpolo,sports,tryouts"
     },
     {
