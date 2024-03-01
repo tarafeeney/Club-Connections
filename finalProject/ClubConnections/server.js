@@ -13,7 +13,7 @@ const port = 3000;
 
 // Prepares data and sends it to user.
 app.use(cors());
-app.use('/', express.static(path.join(__dirname, './club-connections/build')));
+app.use('/', express.static(path.join(__dirname, './public')));
 app.use(bodyParser.json());
 app.set('view engine', 'ejs');
 
@@ -151,55 +151,52 @@ app.get('/students', (req, res) => {
 });
 
 app.get('/:endpoint', (req, res) => {
-    try {
-      res.status(404).render('404', {'endpoint': `${req.params.endpoint}`});
-    } catch {
-      res.status(404).send('<h1>404! Error, Missing 404 React Page.</h1>');
-    }
+  try {
+    res.status(404).render('404', { 'endpoint': `${req.params.endpoint}` });
+  } catch {
+    res.status(404).send('<h1>404! Error, Missing 404 React Page.</h1>');
+  }
 });
 
 // Get Requests Specified Id
 app.get('/posts/:title', (req, res) => {
-    const { title } = req.params;
-    const post = data.posts.find(post => post.title === title);
-    if (post) {
-        res.json({post});
-    } else {
-        res.status(404).send('Post not found');
-    }
+  const { title } = req.params;
+  const post = data.posts.find(post => post.title === title);
+  if (post) {
+    res.json({ post });
+  } else {
+    res.status(404).send('Post not found');
+  }
 });
 
 app.post('/posts', (req, res) => {
-    const newPost = req.body;
+  const newPost = req.body;
 
-    fs.readFile(path.join(__dirname, 'data.json'), 'utf8', (err, data) => {
-        if (err) {
-            console.error(err);
-            return res.status(500).send('Error reading data file.');
-        }
+  fs.readFile(path.join(__dirname, 'data.json'), 'utf8', (err, data) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).send('Error reading data file.');
+    }
 
-        const fileData = JSON.parse(data);
+    const fileData = JSON.parse(data);
 
-        const exists = fileData.posts.some(post => post.title === newPost.title);
-        if (exists) {
-            return res.status(409).send('A post with the given title already exists.');
-        }
+    const exists = fileData.posts.some(post => post.title === newPost.title);
+    if (exists) {
+      return res.status(409).send('A post with the given title already exists.');
+    }
 
-        fileData.posts.push(newPost);
+    fileData.posts.push(newPost);
 
-        fs.writeFile(path.join(__dirname, 'data.json'), JSON.stringify(fileData, null, 2), 'utf8', err => {
-            if (err) {
-                console.error(err);
-                return res.status(500).send('Error writing data file.');
-            }
-            res.status(201).send({ message: 'Post added successfully', title: newPost.title });
-        });
+    fs.writeFile(path.join(__dirname, 'data.json'), JSON.stringify(fileData, null, 2), 'utf8', err => {
+      if (err) {
+        console.error(err);
+        return res.status(500).send('Error writing data file.');
+      }
+      res.status(201).send({ message: 'Post added successfully', title: newPost.title });
     });
+  });
 });
 
-
-app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
 // Get API Requests Specified Id
 app.get('/posts/:id', (req, res) => {
   if (data['posts'[`${req.params.id}`]]) {
@@ -209,7 +206,7 @@ app.get('/posts/:id', (req, res) => {
       res.status(500).render('500');
     }
   } else {
-    res.status(404).render('404', {'id' : `${req.params.id}`});
+    res.status(404).render('404', { 'id': `${req.params.id}` });
   }
 
 });
@@ -223,7 +220,7 @@ app.get('/announcments/:id', (req, res) => {
     }
   } else {
     try {
-      res.status(404).render('404', {'id' : `${req.params.id}`});
+      res.status(404).render('404', { 'id': `${req.params.id}` });
     } catch {
       res.status(500).render('500');
     }
@@ -238,7 +235,7 @@ app.get('/clubs/:id', (req, res) => {
       res.status(500).render('500');
     }
   } else {
-    res.status(404).render('404', {'id' : `${req.params.id}`});
+    res.status(404).render('404', { 'id': `${req.params.id}` });
   }
 });
 
@@ -250,7 +247,7 @@ app.get('/students/:id', (req, res) => {
       res.status(500).render('500');
     }
   } else {
-    res.status(404).render('404', {'id' : `${req.params.id}`});
+    res.status(404).render('404', { 'id': `${req.params.id}` });
   }
 });
 
@@ -305,7 +302,7 @@ app.get('/api/students', (req, res) => {
 });
 
 app.get('/api/:id', (req, res) => {
-  res.status(404).render('404', {'id': `${req.params.id}`});
+  res.status(404).render('404', { 'id': `${req.params.id}` });
 });
 
 // Get API Requests Specified Id
@@ -329,7 +326,7 @@ app.get('/api/announcments/:id', (req, res) => {
       res.status(500).render('500');
     }
   } else {
-    res.status(404).render('404', {'id' : `${req.params.id}`});
+    res.status(404).render('404', { 'id': `${req.params.id}` });
   }
 });
 
@@ -341,7 +338,7 @@ app.get('/api/clubs/:id', (req, res) => {
       res.status(500).render('500');
     }
   } else {
-    res.status(404).render('404', {'id' : `${req.params.id}`});
+    res.status(404).render('404', { 'id': `${req.params.id}` });
   }
 });
 
@@ -393,4 +390,3 @@ app.put('/students/:id', async (req, res) => {
 
   res.status(404).send('Student not found');
 });
-
