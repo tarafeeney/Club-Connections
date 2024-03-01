@@ -13,9 +13,8 @@ const port = 3000;
 
 // Prepares data and sends it to user.
 app.use(cors());
-app.use('/', express.static(path.join(__dirname, './public')));
+app.use('/', express.static(path.join(__dirname, './club-connections/build')));
 app.use(bodyParser.json());
-app.set('view engine', 'ejs');
 
 // read data file into global data object
 function readDataFile() {
@@ -87,7 +86,7 @@ const studentSchema = {
   "password": "",
   "clubs": [],
   "posts": [],
-  "announcments": [],
+  "announcements": [],
   "test": {
     "something": ""
   }
@@ -100,75 +99,7 @@ app.listen(port, () => {
 });
 
 
-// Get Page Requests Bulk
-app.get('/posts', (req, res) => {
-  if (data['posts']) {
-    res.json(data.posts);
-    try {
-      res.render('posts', data['posts']);
-    } catch {
-      res.status(500).render('500');
-    }
-  } else {
-    res.status(500).render('500');
-  }
-});
-
-app.get('/announcments', (req, res) => {
-  if (data['announcments']) {
-    try {
-      res.render('announcments', data['announcments']);
-    } catch {
-      res.status(500).render('500');
-    }
-  } else {
-    res.status(500).render('500');
-  }
-});
-
-app.get('/clubs', (req, res) => {
-  if (data['clubs']) {
-    try {
-      res.render('clubs', data['clubs']);
-    } catch {
-      res.status(500).render('500');
-    }
-  } else {
-    res.status(500).render('500');
-  }
-});
-
-app.get('/students', (req, res) => {
-  if (data['students']) {
-    try {
-      res.render('students', data['students']);
-    } catch {
-      res.status(500).render('500');
-    }
-  } else {
-    res.status(500).render('500');
-  }
-});
-
-app.get('/:endpoint', (req, res) => {
-  try {
-    res.status(404).render('404', { 'endpoint': `${req.params.endpoint}` });
-  } catch {
-    res.status(404).send('<h1>404! Error, Missing 404 React Page.</h1>');
-  }
-});
-
-// Get Requests Specified Id
-app.get('/posts/:title', (req, res) => {
-  const { title } = req.params;
-  const post = data.posts.find(post => post.title === title);
-  if (post) {
-    res.json({ post });
-  } else {
-    res.status(404).send('Post not found');
-  }
-});
-
+// Post
 app.post('/posts', (req, res) => {
   const newPost = req.body;
 
@@ -192,88 +123,35 @@ app.post('/posts', (req, res) => {
         console.error(err);
         return res.status(500).send('Error writing data file.');
       }
-      res.status(201).send({ message: 'Post added successfully', title: newPost.title });
+      console.log({ message: 'Post added successfully', title: newPost.title, location: fileData.posts.length - 1 });
+      res.status(201).send({ message: 'Post added successfully', title: newPost.title, location: fileData.posts.length - 1 });
     });
   });
 });
 
-// Get API Requests Specified Id
-app.get('/posts/:id', (req, res) => {
-  if (data['posts'[`${req.params.id}`]]) {
-    try {
-      res.render('postsSpecific', data['posts'][`${req.params.id}`]);
-    } catch {
-      res.status(500).render('500');
-    }
-  } else {
-    res.status(404).render('404', { 'id': `${req.params.id}` });
-  }
-
-});
-
-app.get('/announcments/:id', (req, res) => {
-  if (data['announcments'[`${req.params.id}`]]) {
-    try {
-      res.render('announcmentsSpecific', data['announcments'][`${req.params.id}`]);
-    } catch {
-      res.status(500).render('500');
-    }
-  } else {
-    try {
-      res.status(404).render('404', { 'id': `${req.params.id}` });
-    } catch {
-      res.status(500).render('500');
-    }
-  }
-});
-
-app.get('/clubs/:id', (req, res) => {
-  if (data['clubs'[`${req.params.id}`]]) {
-    try {
-      res.render('clubsSpecific', data['clubs'][`${req.params.id}`]);
-    } catch {
-      res.status(500).render('500');
-    }
-  } else {
-    res.status(404).render('404', { 'id': `${req.params.id}` });
-  }
-});
-
-app.get('/students/:id', (req, res) => {
-  if (data['students'[`${req.params.id}`]]) {
-    try {
-      res.render('studentsSpecific', data['students'][`${req.params.id}`]);
-    } catch {
-      res.status(500).render('500');
-    }
-  } else {
-    res.status(404).render('404', { 'id': `${req.params.id}` });
-  }
-});
-
-
 // Get API Requests Bulk
 app.get('/api/posts', (req, res) => {
+  console.log('/api/posts');
   if (data['posts']) {
     try {
       res.json(data['posts']);
     } catch {
-      res.status(500).render('500');
+      res.status(500).json({'error' : '500'});
     }
   } else {
-    res.status(500).render('500');
+    res.status(500).json({'error' : '500'});
   }
 });
 
-app.get('/api/announcments', (req, res) => {
-  if (data['announcments']) {
+app.get('/api/announcements', (req, res) => {
+  if (data['announcements']) {
     try {
-      res.json(data['announcments']);
+      res.json(data['announcements']);
     } catch {
-      res.status(500).render('500');
+      res.status(500).json({'error' : '500'});
     }
   } else {
-    res.status(500).render('500');
+    res.status(500).json({'error' : '500'});
   }
 });
 
@@ -282,10 +160,10 @@ app.get('/api/clubs', (req, res) => {
     try {
       res.json(data['clubs']);
     } catch {
-      res.status(500).render('500');
+      res.status(500).json({'error' : '500'});
     }
   } else {
-    res.status(500).render('500');
+    res.status(500).json({'error' : '500'});
   }
 });
 
@@ -294,66 +172,71 @@ app.get('/api/students', (req, res) => {
     try {
       res.json(data['students']);
     } catch {
-      res.status(500).render('500');
+      res.status(500).json({'error' : '500'});
     }
   } else {
-    res.status(500).render('500');
+    res.status(500).json({'error' : '500'});
   }
 });
 
 app.get('/api/:id', (req, res) => {
-  res.status(404).render('404', { 'id': `${req.params.id}` });
+  res.status(404).json({'error' : '404'});
 });
 
 // Get API Requests Specified Id
 app.get('/api/posts/:id', (req, res) => {
-  if (data['posts'[`${req.params.id}`]]) {
+  if (data['posts'][`${req.params.id}`]) {
     try {
       res.json(data['posts'][`${req.params.id}`]);
     } catch {
-      res.status(500).render('500');
+      res.status(500).json({'error' : '500'});
     }
   } else {
-    res.status(500).render('500');
+    res.status(500).json({'error' : '500'});
   }
 });
 
-app.get('/api/announcments/:id', (req, res) => {
-  if (data['announcments'[`${req.params.id}`]]) {
+app.get('/api/announcements/:id', (req, res) => {
+  console.log(req.params.id)
+  if (data['announcements'][`${req.params.id}`]) {
     try {
-      res.json(data['announcments'][`${req.params.id}`]);
+      res.json(data['announcements'][`${req.params.id}`]);
     } catch {
-      res.status(500).render('500');
+      res.status(500).json({'error' : '500'});
     }
   } else {
-    res.status(404).render('404', { 'id': `${req.params.id}` });
+    res.status(404).json({'error' : '404'});
   }
 });
 
 app.get('/api/clubs/:id', (req, res) => {
-  if (data['clubs'[`${req.params.id}`]]) {
+  let id = decodeURIComponent(req.params.id);
+  console.log(id);
+  if (data['clubs'][`${id}`]) {
     try {
-      res.json(data['clubs'][`${req.params.id}`]);
+      res.json(data['clubs'][`${id}`]);
     } catch {
-      res.status(500).render('500');
+      res.status(500).json({'error' : '500'});
     }
   } else {
-    res.status(404).render('404', { 'id': `${req.params.id}` });
+    res.status(404).json({'error' : '404'});
   }
 });
 
 app.get('/api/students/:id', (req, res) => {
-  if (data['students'[`${req.params.id}`]]) {
+  if (data['students'][`${req.params.id}`]) {
     try {
       res.json(data['students'][`${req.params.id}`]);
     } catch {
-      res.status(500).render('500');
+      res.status(500).json({'error' : '500'});
     }
   } else {
-    res.status(404).render('404', { 'id': `${req.params.id}` });
+    res.status(404).json({'error' : '404'});
   }
 });
 
+
+// Delete
 app.delete('/students/:id', async (req, res) => {
   const id = req.params.id;
   if (data['students'][id] !== undefined) {
@@ -389,4 +272,9 @@ app.put('/students/:id', async (req, res) => {
   }
 
   res.status(404).send('Student not found');
+});
+
+// Handle other routes by serving the React app
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, './club-connections/build', 'index.html'));
 });

@@ -1,5 +1,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@100;300;400;900&family=Oswald:wght@400;500;600;700&family=Rubik:ital,wght@0,300..900;1,300..900&family=Sora:wght@100..800&display=swap');
 
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
 #header {
   background: linear-gradient(to right, #55C1FE 70%, #FFFFFF);
   font-family: "Sora", sans-serif;
@@ -64,6 +71,39 @@ h1{
 .App-link {
   color: #61dafb;
 }
+
+/* Setup for auto fill! */
+.box {
+  display: flex;
+  flex-flow: column;
+  height: 100%;
+  min-width: 0;
+}
+
+.box .down.header {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.box .down.content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.box .down.footer {
+  flex: 0 1 40px;
+  min-width: 0;
+}
+
+.box-container {
+  display: contents;
+}
+
+.form {
+  background-color: rgb(161, 157, 157);
+}
+
+/* Old Keyframes */
 
 @keyframes App-logo-spin {
   from {

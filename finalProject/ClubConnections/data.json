@@ -177,7 +177,7 @@
         5,
         0
       ],
-      "announcments": [
+      "announcements": [
         0
       ]
     },
@@ -630,6 +630,18 @@
       "location": "Robison Pool",
       "image": "https://example.com/water_polo_tryouts.jpg",
       "tags": "waterpolo,sports,tryouts"
+    },
+    {
+      "userPost": "test",
+      "clubPost": [
+        "RMA"
+      ],
+      "title": "test",
+      "description": "test",
+      "dateAndTime": "blah blah",
+      "location": "test",
+      "image": "https://www.rpi.edu/themes/custom/rpi/images/templates/herotron/steve-eshiemogie.jpg",
+      "tags": "test"
     }
   ]
 }
