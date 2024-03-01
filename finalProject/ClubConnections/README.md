@@ -145,6 +145,10 @@ Description:
 - https://www.geeksforgeeks.org/how-to-set-space-between-the-flexbox/
 - https://headlessui.com/react/tabs#installation
 
+## Images
+- Images for posts have been generated through ai and stored on imagur. This will be temporary as actual events will have posts made by clubs
+- Images for the clubs logos have been taken from the union website, they are the images that are used the represent the club there
+
 
 # Future
 - Added functionality for clubs and users.
@@ -154,4 +158,3 @@ Description:
 - https://developer.mozilla.org/en-US/docs/Web/CSS/gradient/linear-gradient
 - https://www.geeksforgeeks.org/how-to-set-space-between-the-flexbox/
 - https://headlessui.com/react/tabs#installation
->>>>>>>>> Temporary merge branch 2
