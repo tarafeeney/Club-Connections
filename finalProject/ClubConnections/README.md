@@ -149,6 +149,10 @@ Description:
 - https://headlessui.com/react/tabs#installation
 - https://leejjon.medium.com/create-a-react-app-served-by-express-js-node-js-and-add-typescript-33705be3ceda
 
+## Images
+- Images for posts have been generated through ai and stored on imagur. This will be temporary as actual events will have posts made by clubs
+- Images for the clubs logos have been taken from the union website, they are the images that are used the represent the club there
+
 
 # Future
 - Added functionality for clubs and users.
