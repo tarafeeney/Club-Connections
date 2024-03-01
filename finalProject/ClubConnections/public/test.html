@@ -8,53 +8,53 @@
 <body>
     <h2>Submit a New Post</h2>
     <form id="postForm">
-        <label for="postId">Post ID:</label>
-        <input type="text" id="postId" name="postId" required><br><br>
+            <label for="userPost">User:</label>
+            <input type="text" id="userPost" name="userPost" required><br><br>
+    
+            <label for="clubPost">Club Post (Optional):</label>
+            <input type="text" id="clubPost" name="clubPost"><br><br>
+    
+            <label for="title">Title:</label>
+            <input type="text" id="title" name="title" required><br><br>
+    
+            <label for="description">Description:</label>
+            <textarea id="description" name="description" required></textarea><br><br>
+    
+            <label for="dateAndTime">Date And Time:</label>
+            <input type="text" id="dateAndTime" name="dateAndTime"><br><br>
+            
+            <label for="location">Location:</label>
+            <input type="text" id="location" name="location"><br><br>
 
-        <label for="userPost">User:</label>
-        <input type="text" id="userPost" name="userPost" required><br><br>
-
-        <label for="clubPost">Club Post (Optional):</label>
-        <input type="text" id="clubPost" name="clubPost"><br><br>
-
-        <label for="title">Title:</label>
-        <input type="text" id="title" name="title" required><br><br>
-
-        <label for="description">Description:</label>
-        <textarea id="description" name="description" required></textarea><br><br>
-
-        <label for="information">Information:</label>
-        <input type="text" id="information" name="information"><br><br>
-
-        <label for="image">Image URL:</label>
-        <input type="text" id="image" name="image"><br><br>
-
-        <label for="tags">Tags (comma-separated):</label>
-        <input type="text" id="tags" name="tags"><br><br>
-
-        <button type="submit">Submit Post</button>
-    </form>
+            <label for="image">Image URL:</label>
+            <input type="text" id="image" name="image"><br><br>
+    
+            <label for="tags">Tags:</label>
+            <input type="text" id="tags" name="tags"><br><br>
+    
+            <button type="submit">Submit Post</button>
+        </form>
 
     <script>
         document.getElementById('postForm').addEventListener('submit', function(e) {
     e.preventDefault(); 
 
-    const postId = document.getElementById('postId').value; // 获取postId字段的值
+    const location = document.getElementById('location').value; 
     const userPost = document.getElementById('userPost').value;
     const clubPost = document.getElementById('clubPost').value.split(',').map(tag => tag.trim());
     const title = document.getElementById('title').value;
     const description = document.getElementById('description').value;
-    const information = document.getElementById('information').value;
+    const dateAndTime = document.getElementById('dateAndTime').value;
     const image = document.getElementById('image').value;
-    const tags = document.getElementById('tags').value.split(',').map(tag => tag.trim());
+    const tags = document.getElementById('tags').value;
 
     const postData = {
-        postId, 
         userPost,
         clubPost,
         title,
         description,
-        information,
+        dateAndTime,
+        location,
         image,
         tags
     };
@@ -76,11 +76,13 @@
         console.log('Success:', data);
         alert('Post added successfully.');
         document.getElementById('postForm').reset();
+        
     })
     .catch((error) => {
         alert('A post with the given ID already exists.')
         console.error('Error:', error);
     });
+    
 });
     </script>
 </body>
