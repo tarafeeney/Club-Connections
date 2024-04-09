@@ -13,6 +13,6 @@
 ## Mongo Setup!
   1. Create a new databse called "ClubConnections".
   2. Create a new collection called "Clubs".
-    2.1. Use “ClubTemplate.json” as a template to store and move data.
+     1. Use “ClubTemplate.json” as a template to store and move data.
   3. Create a new collection called "Students".
-    3.1. Use “StudentTemplate.json” as a template to store and move data.
+     1. Use “StudentTemplate.json” as a template to store and move data.
