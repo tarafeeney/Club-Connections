@@ -5,8 +5,12 @@ const bodyParser = require('body-parser')
 const urlencodedParser = bodyParser.urlencoded({ extended: false })
 const fs = require('fs');
 const fetch = require('node-fetch');
-// const https = require('https');
 const moment = require('moment');
+require('dotenv').config();
+
+const { MongoClient } = require('mongodb');
+const client = new MongoClient(process.env.MONGODB);
+const db = client.db("ClubConnections");
 
 const app = express();
 const port = 3000;
@@ -15,6 +19,18 @@ const port = 3000;
 app.use(cors());
 app.use('/', express.static(path.join(__dirname, './club-connections/build')));
 app.use(bodyParser.json());
+
+async function startServer() {
+  await client.connect();
+  console.log('MongoDB connected.');
+
+  process.on('SIGINT', async () => {
+    await client.close();
+    console.log('MongoDB connection closed.');
+  });
+}
+
+startServer();
 
 // read data file into global data object
 function readDataFile() {
@@ -93,6 +109,7 @@ const studentSchema = {
 };
 
 let data = require('./data.json');
+const { sign } = require('crypto');
 
 app.listen(port, () => {
   console.log(`Server is running at http://localhost:${port}`);
@@ -136,10 +153,10 @@ app.get('/api/posts', (req, res) => {
     try {
       res.json(data['posts']);
     } catch {
-      res.status(500).json({'error' : '500'});
+      res.status(500).json({ 'error': '500' });
     }
   } else {
-    res.status(500).json({'error' : '500'});
+    res.status(500).json({ 'error': '500' });
   }
 });
 
@@ -148,10 +165,10 @@ app.get('/api/announcements', (req, res) => {
     try {
       res.json(data['announcements']);
     } catch {
-      res.status(500).json({'error' : '500'});
+      res.status(500).json({ 'error': '500' });
     }
   } else {
-    res.status(500).json({'error' : '500'});
+    res.status(500).json({ 'error': '500' });
   }
 });
 
@@ -160,10 +177,10 @@ app.get('/api/clubs', (req, res) => {
     try {
       res.json(data['clubs']);
     } catch {
-      res.status(500).json({'error' : '500'});
+      res.status(500).json({ 'error': '500' });
     }
   } else {
-    res.status(500).json({'error' : '500'});
+    res.status(500).json({ 'error': '500' });
   }
 });
 
@@ -172,15 +189,15 @@ app.get('/api/students', (req, res) => {
     try {
       res.json(data['students']);
     } catch {
-      res.status(500).json({'error' : '500'});
+      res.status(500).json({ 'error': '500' });
     }
   } else {
-    res.status(500).json({'error' : '500'});
+    res.status(500).json({ 'error': '500' });
   }
 });
 
 app.get('/api/:id', (req, res) => {
-  res.status(404).json({'error' : '404'});
+  res.status(404).json({ 'error': '404' });
 });
 
 // Get API Requests Specified Id
@@ -189,10 +206,10 @@ app.get('/api/posts/:id', (req, res) => {
     try {
       res.json(data['posts'][`${req.params.id}`]);
     } catch {
-      res.status(500).json({'error' : '500'});
+      res.status(500).json({ 'error': '500' });
     }
   } else {
-    res.status(500).json({'error' : '500'});
+    res.status(500).json({ 'error': '500' });
   }
 });
 
@@ -202,10 +219,10 @@ app.get('/api/announcements/:id', (req, res) => {
     try {
       res.json(data['announcements'][`${req.params.id}`]);
     } catch {
-      res.status(500).json({'error' : '500'});
+      res.status(500).json({ 'error': '500' });
     }
   } else {
-    res.status(404).json({'error' : '404'});
+    res.status(404).json({ 'error': '404' });
   }
 });
 
@@ -216,10 +233,10 @@ app.get('/api/clubs/:id', (req, res) => {
     try {
       res.json(data['clubs'][`${id}`]);
     } catch {
-      res.status(500).json({'error' : '500'});
+      res.status(500).json({ 'error': '500' });
     }
   } else {
-    res.status(404).json({'error' : '404'});
+    res.status(404).json({ 'error': '404' });
   }
 });
 
@@ -228,10 +245,10 @@ app.get('/api/students/:id', (req, res) => {
     try {
       res.json(data['students'][`${req.params.id}`]);
     } catch {
-      res.status(500).json({'error' : '500'});
+      res.status(500).json({ 'error': '500' });
     }
   } else {
-    res.status(404).json({'error' : '404'});
+    res.status(404).json({ 'error': '404' });
   }
 });
 
@@ -273,6 +290,264 @@ app.put('/students/:id', async (req, res) => {
 
   res.status(404).send('Student not found');
 });
+
+
+//database section
+
+// people
+// /get - gets a list of all of the people id numbers
+app.get('/db/api/people/sid', async (req, res) => {
+  const collection = db.collection('people');
+  try {
+    // await client.connect();
+    const documents = await collection.find({}, { projection: { _id: 0, sid: 1 } }).toArray();
+    const sids = documents.map(doc => doc.sid); // Converting ObjectId to String
+    res.json({
+      message: "IDs of people in collection",
+      sids: sids
+    });
+  } catch (e) {
+    console.error(e);
+  } finally {
+    // await client.close();
+  }
+});
+// /get/:id gets a specific person
+app.get('/db/api/people/sid/:sid', async (req, res) => {
+  const collection = db.collection('people');
+  try {
+    // await client.connect();
+    const document = await collection.findOne({ sid: req.params.sid }, { projection: { _id: 0 } });
+    if (document) {
+      res.json({
+        message: "Person with sid from people collection",
+        document: document
+      });
+    } else {
+      res.status(404).json({ error: "Person with sid from the People collection not found" })
+    }
+  } catch (e) {
+    console.error(e);
+  }
+});
+// /get - gets a list of all of the people id numbers
+app.get('/db/api/people', async (req, res) => {
+  const collection = db.collection('people');
+  try {
+    // await client.connect();
+    const documents = await collection.find({}, { projection: { _id: 0, id: 1 } }).toArray();
+    const ids = documents.map(doc => doc.id); // Converting ObjectId to String
+    res.json({
+      message: "IDs of people in collection",
+      ids: ids
+    });
+  } catch (e) {
+    console.error(e);
+  } finally {
+    // await client.close();
+  }
+});
+// /get/:id gets a specific person
+app.get('/db/api/people/:id', async (req, res) => {
+  const collection = db.collection('people');
+  const id = parseInt(req.params.id);
+  try {
+    // await client.connect();
+    const document = await collection.findOne({ id }, { projection: { _id: 0 } });
+    if (document) {
+      res.json({
+        message: "Person with id from people collection",
+        document: document
+      });
+    } else {
+      res.status(404).json({ error: "Person with id from the People collection not found" })
+    }
+  } catch (e) {
+    console.error(e);
+  }
+});
+// /get/name/:id searches a database for a person with that name
+
+
+// post(sign up page)
+// /post - this will be the sign up button, when there are valid fields full, we will allow a person to make an account and have it uploaded to the database
+app.post('/db/api/people', urlencodedParser, async (req, res) => {
+  const collection = db.collection('people');
+
+  if (!req.body.firstName || !req.body.lastName || !req.body.sid || !req.body.password) {
+    res.status(500).json({ error: 'Not all fields filled out' });
+  }
+
+  try {
+    // await client.connect();
+    const highestIdDocument = await collection.find().sort({ id: -1 }).limit(1).toArray();
+
+    let nextId = 0;
+    if (highestIdDocument.length > 0) {
+      nextId = highestIdDocument[0].id + 1;
+    }
+
+    const person = {
+      id: nextId,
+      firstName: req.body.firstName,
+      lastName: req.body.lastName,
+      sid: req.body.sid,
+      password: req.body.password,
+      clubs: [],
+      posts: [],
+      announcements: [],
+      messages: []
+    };
+
+    const result = await collection.insertOne(person);
+
+    if (result.acknowledged) {
+      //console.log('Article successfully appended with id:', result.insertedId);
+      res.status(200).json({ message: 'POST request successful, article appended to etl!', id: nextId });
+    } else {
+      throw new Error('Person insertion to people not acknowledged.');
+    }
+  } catch (e) {
+    //console.error('Error with updating article:', e);
+    res.status(500).json({ error: 'Error with adding person article.' });
+  }
+});
+
+// put/:id(update profile page)
+//The PUT logic on /db/:number should allow you to update an existing document.
+app.put('/db/api/people/sid/:sid', urlencodedParser, async (req, res) => {
+  const collection = db.collection('people');
+  try {
+    // await client.connect();
+
+    const document = await collection.findOne({ sid: req.params.sid }, { projection: { _id: 0 } });
+    if (!document) {
+      res.status(404).json({ error: `Document with sid ${req.params.sid} from the people collection not found` })
+      console.error("Document not found", 404);
+    }
+    else {
+      const result = await collection.updateOne(
+        { id: articleId },
+        {
+          $set: {
+            firstName: req.body.firstName ? req.body.firstName : document.firstName,
+            lastName: req.body.lastName ? req.body.lastName: document.lastName,
+            sid: req.body.sid ? req.body.sid : document.sid,
+            password: req.body.password ? req.body.password : document.password,
+            clubs: req.body.clubs ? document.clubs.concat(req.body.clubs) : document.clubs,
+            posts: req.body.posts ? document.posts.concat(req.body.posts) : document.posts,
+            announcements: req.body.announcements ? document.announcements.concat(req.body.announcements) : document.announcements,
+            messages: req.body.messages ? document.messages.concat(req.body.messages) : document.messages,
+          }
+        }
+      );
+
+      if (result.acknowledged) {
+        res.status(200).json({ message: `PUT request successful, ${document.firstName} successfully updated!` });
+      } else {
+        throw new Error('Article update not acknowledged to etl.');
+      }
+    }
+  } catch (e) {
+    console.error('Error with updating the person article:', e);
+    res.status(500).json({ error: 'Error with updating the person.' });
+  }
+});
+// /put/:id - can make updates to your personal info
+app.put('/db/api/people/:id', urlencodedParser, async (req, res) => {
+  const collection = db.collection('people');
+  const id = parseInt(req.params.id);
+  try {
+    // await client.connect();
+
+    const document = await collection.findOne({ id }, { projection: { _id: 0 } });
+    if (!document) {
+      res.status(404).json({ error: "Document with id from the people collection not found" })
+      console.error("Document not found", 404);
+    }
+    else {
+      const result = await collection.updateOne(
+        { id: articleId },
+        {
+          $set: {
+            firstName: req.body.firstName ? req.body.firstName : document.firstName,
+            lastName: req.body.lastName ? req.body.lastName: document.lastName,
+            sid: req.body.sid ? req.body.sid : document.sid,
+            password: req.body.password ? req.body.password : document.password,
+            clubs: req.body.clubs ? document.clubs.concat(req.body.clubs) : document.clubs,
+            posts: req.body.posts ? document.posts.concat(req.body.posts) : document.posts,
+            announcements: req.body.announcements ? document.announcements.concat(req.body.announcements) : document.announcements,
+            messages: req.body.messages ? document.messages.concat(req.body.messages) : document.messages,
+          }
+        }
+      );
+
+      if (result.acknowledged) {
+        res.status(200).json({ message: `PUT request successful, ${document.firstName} successfully updated!` });
+      } else {
+        throw new Error('Article update not acknowledged to etl.');
+      }
+    }
+  } catch (e) {
+    console.error('Error with updating the person article:', e);
+    res.status(500).json({ error: 'Error with updating the person.' });
+  }
+});
+
+// delete/sid/:sid(delete profile page)
+app.delete('/db/api/people/sid/:sid', async (req, res) => {
+  const collection = db.collection('people');
+  try {
+    const document = await collection.findOne({ sid: req.params.sid }, { projection: { _id: 0 } });
+    if (document) {
+      const result = await collection.deleteOne({ sid: req.params.sid });
+      res.json({ message: `DELETE request successful, person document deleted!` });
+    } else {
+      res.json({ message: "OK" })
+    }
+  } catch (e) {
+    console.error(e);
+  }
+});
+// delete/:id(delete profile page)
+app.delete('/db/api/people/:id', async (req, res) => {
+  const collection = db.collection('people');
+  const id = parseInt(req.params.id);
+  try {
+    const document = await collection.findOne({ id }, { projection: { _id: 0 } });
+    if (document) {
+      const result = await collection.deleteOne({ id });
+      res.json({ message: `DELETE request successful, person document deleted!` });
+    } else {
+      res.json({ message: "OK" })
+    }
+  } catch (e) {
+    console.error(e);
+  }
+});
+
+// clubs
+// /get - gets a list of all of the clubs id numbers
+// /get/:id gets a specific club
+// /get/name/:id searches a database for a club with that name
+// post(sign up page)
+// /post - this will be the sign up button, when there are valid fields full, we will allow a person to make an account and have it uploaded to the database
+// put/:id(update profile page)
+// /put/:id - can make updates to your password/personal info
+// delete/:id(update profile page)
+
+
+// posts - you can make, look at, and delete posts, there will be no way to update them
+// get
+// /get - gets a list of all the posts ids
+// /get/:id - get a specific post
+// /get/person/:id - get all posts made by a specific person
+// /get/club/:id - get all posts made by a specific club
+// post(make a post)
+// /post - form for all of the post information
+// delete(remove post button)
+// /delete - way to delete a post
+
 
 // Handle other routes by serving the React app
 app.get('*', (req, res) => {

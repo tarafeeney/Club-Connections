@@ -1,215 +1,210 @@
+[{
+  "_id": {
+    "$oid": "661827f34ae0ddf15c938d22"
+  },
+  "firstName": "Charlie",
+  "lastName": "Crossan",
+  "sid": "crossc4",
+  "password": "password1",
+  "clubs": [],
+  "announcements": [],
+  "posts": [],
+  "messages": [],
+  "id": 0
+},
 {
-  "cc": {
-    "firstName": "Charlie",
-    "lastName": "Crossan",
-    "email": "crossc4@rpi.edu",
-    "password": "password1",
-    "clubs": [
-      "Rensselaer Music Association"
-    ],
-    "posts": [
-      5,
-      0
-    ],
-    "announcements": [
-      0
-    ]
+  "_id": {
+    "$oid": "661829c74ae0ddf15c938d26"
   },
-  "TheProf": {
-    "firstName": "Rob",
-    "lastName": "Callahan",
-    "email": "callab5@rpi.edu",
-    "password": "InfoSec",
-    "clubs": [
-      "RPI Flying Club"
-    ],
-    "posts": [
-      8
-    ],
-    "announcements": [
-      3
-    ]
+  "firstName": "Rob",
+  "lastName": "Callahan",
+  "sid": "callab5",
+  "password": "InfoSec",
+  "clubs": [],
+  "posts": [],
+  "announcements": [],
+  "messages": [],
+  "id": 1
+},
+{
+  "_id": {
+    "$oid": "661829ef4ae0ddf15c938d27"
   },
-  "vrv": {
-    "firstName": "Val",
-    "lastName": "Villanueva",
-    "email": "valens@rpi.edu",
-    "password": "password2",
-    "clubs": [
-      "Rensselaer Outing Club",
-      "Pep Band"
-    ],
-    "posts": [
-      1,
-      6
-    ],
-    "announcements": [
-      1
-    ]
+  "firstName": "Val",
+  "lastName": "Villanueva",
+  "sid": "valens",
+  "password": "password2",
+  "clubs": [],
+  "posts": [],
+  "announcements": [],
+  "messages": [],
+  "id": 2
+},
+{
+  "_id": {
+    "$oid": "66182a104ae0ddf15c938d28"
   },
-  "mh": {
-    "firstName": "Matti",
-    "lastName": "Henriksen",
-    "email": "henrim3@rpi.edu",
-    "password": "password3",
-    "clubs": [
-      "Engineers for a Sustainable World",
-      "Smart Lighting Sustainability Club"
-    ],
-    "posts": [
-      9
-    ],
-    "announcements": [
-      4
-    ]
+  "firstName": "Matti",
+  "lastName": "Henriksen",
+  "sid": "henrim3",
+  "password": "password3",
+  "clubs": [],
+  "posts": [],
+  "announcements": [],
+  "messages": [],
+  "id": 3
+},
+{
+  "_id": {
+    "$oid": "66182a314ae0ddf15c938d29"
   },
-  "hr": {
-    "firstName": "Henry",
-    "lastName": "Robb",
-    "email": "robbh@rpi.edu",
-    "password": "password4",
-    "clubs": [
-      "Rensselaer Crew Club",
-      "RPI Flying Club"
-    ],
-    "posts": [],
-    "announcements": []
+  "firstName": "Henry",
+  "lastName": "Robb",
+  "sid": "robbh",
+  "password": "password4",
+  "clubs": [],
+  "posts": [],
+  "announcements": [],
+  "messages": [],
+  "id": 4
+},
+{
+  "_id": {
+    "$oid": "66182a534ae0ddf15c938d2a"
   },
-  "kk": {
-    "firstName": "Kerry",
-    "lastName": "Koi",
-    "email": "kois@rpi.edu",
-    "password": "password5",
-    "clubs": [
-      "The RPI Players",
-      "Rensselaer Electric Vehicle"
-    ],
-    "posts": [],
-    "announcements": []
+  "firstName": "Kerry",
+  "lastName": "Koi",
+  "sid": "kois",
+  "password": "password5",
+  "clubs": [],
+  "posts": [],
+  "announcements": [],
+  "messages": [],
+  "id": 5
+},
+{
+  "_id": {
+    "$oid": "66182a6e4ae0ddf15c938d2b"
   },
-  "tf": {
-    "firstName": "Tara",
-    "lastName": "Feeney",
-    "email": "feenet@rpi.edu",
-    "password": "Password6",
-    "clubs": [
-      "Water Polo",
-      "Rensselaer Music Association"
-    ],
-    "posts": [],
-    "announcements": []
+  "firstName": "Tara",
+  "lastName": "Feeney",
+  "sid": "feenet",
+  "password": "Password6",
+  "clubs": [],
+  "posts": [],
+  "announcements": [],
+  "messages": [],
+  "id": 6
+},
+{
+  "_id": {
+    "$oid": "66182a8e4ae0ddf15c938d2c"
   },
-  "rp": {
-    "firstName": "Richard",
-    "lastName": "Plotka",
-    "email": "rplotka@rpi.edu",
-    "password": "DataBase",
-    "clubs": [
-      "Rensselaer Outing Club",
-      "Smart Lighting Sustainability Club"
-    ],
-    "posts": [],
-    "announcements": []
+  "firstName": "Richard",
+  "lastName": "Plotka",
+  "sid": "rplotka",
+  "password": "DataBase",
+  "clubs": [],
+  "posts": [],
+  "announcements": [],
+  "messages": [],
+  "id": 7
+},
+{
+  "_id": {
+    "$oid": "66182ad84ae0ddf15c938d2d"
   },
-  "jdoe": {
-    "firstName": "John",
-    "lastName": "Doe",
-    "email": "doej@rpi.edu",
-    "password": "password8",
-    "clubs": [
-      "Rensselaer Outing Club",
-      "Engineers for a Sustainable World"
-    ],
-    "posts": [],
-    "announcements": []
+  "firstName": "John",
+  "lastName": "Doe",
+  "sid": "doej",
+  "password": "password8",
+  "clubs": [],
+  "posts": [],
+  "announcements": [],
+  "messages": [],
+  "id": 8
+},
+{
+  "_id": {
+    "$oid": "66182aff4ae0ddf15c938d2e"
   },
-  "janed": {
-    "firstName": "Jane",
-    "lastName": "Doe",
-    "email": "doejane@rpi.edu",
-    "password": "password9",
-    "clubs": [
-      "Pep Band",
-      "The RPI Players"
-    ],
-    "posts": [
-      4,
-      11
-    ],
-    "announcements": [
-      6
-    ]
+  "firstName": "Jane",
+  "lastName": "Doe",
+  "sid": "doejane",
+  "password": "password9",
+  "clubs": [],
+  "posts": [],
+  "announcements": [],
+  "messages": [],
+  "id": 9
+},
+{
+  "_id": {
+    "$oid": "66182b2a4ae0ddf15c938d2f"
   },
-  "mikes": {
-    "firstName": "Mike",
-    "lastName": "Smith",
-    "email": "smithm@rpi.edu",
-    "password": "password10",
-    "clubs": [
-      "Rensselaer Crew Club"
-    ],
-    "posts": [
-      2,
-      7
-    ],
-    "announcements": [
-      2
-    ]
+  "firstName": "Mike",
+  "lastName": "Smith",
+  "sid": "smithm",
+  "password": "password10",
+  "clubs": [],
+  "posts": [],
+  "announcements": [],
+  "messages": [],
+  "id": 10
+},
+{
+  "_id": {
+    "$oid": "66182b494ae0ddf15c938d30"
   },
-  "lucyb": {
-    "firstName": "Lucy",
-    "lastName": "Brown",
-    "email": "brownl@rpi.edu",
-    "password": "password11",
-    "clubs": [
-      "Smart Lighting Sustainability Club"
-    ],
-    "posts": [
-      3,
-      12
-    ],
-    "announcements": [
-      7
-    ]
+  "firstName": "Lucy",
+  "lastName": "Brown",
+  "sid": "brownl",
+  "password": "password11",
+  "clubs": [],
+  "posts": [],
+  "announcements": [],
+  "messages": [],
+  "id": 11
+},
+{
+  "_id": {
+    "$oid": "66182b874ae0ddf15c938d31"
   },
-  "alexk": {
-    "firstName": "Alex",
-    "lastName": "Kerr",
-    "email": "kerra@rpi.edu",
-    "password": "password12",
-    "clubs": [
-      "Water Polo",
-      "Rensselaer Electric Vehicle"
-    ],
-    "posts": [
-      13
-    ],
-    "announcements": [
-      8
-    ]
+  "firstName": "Alex",
+  "lastName": "Kerr",
+  "sid": "kerra",
+  "password": "password12",
+  "clubs": [],
+  "posts": [],
+  "announcements": [],
+  "messages": [],
+  "id": 12
+},
+{
+  "_id": {
+    "$oid": "66182bb24ae0ddf15c938d32"
   },
-  "sarahm": {
-    "firstName": "Sarah",
-    "lastName": "Morris",
-    "email": "morriss@rpi.edu",
-    "password": "password13",
-    "clubs": [
-      "Rensselaer Music Association",
-      "RPI Flying Club"
-    ],
-    "posts": [],
-    "announcements": []
+  "firstName": "Sarah",
+  "lastName": "Morris",
+  "sid": "morriss",
+  "password": "password13",
+  "clubs": [],
+  "posts": [],
+  "announcements": [],
+  "messages": [],
+  "id": 13
+},
+{
+  "_id": {
+    "$oid": "66182bc74ae0ddf15c938d33"
   },
-  "brianl": {
-    "firstName": "Brian",
-    "lastName": "Lee",
-    "email": "leeb@rpi.edu",
-    "password": "password14",
-    "clubs": [
-      "Engineers for a Sustainable World",
-      "Smart Lighting Sustainability Club"
-    ],
-    "posts": [],
-    "announcements": []
-  }
-}
+  "firstName": "Brian",
+  "lastName": "Lee",
+  "sid": "leeb",
+  "password": "password14",
+  "clubs": [],
+  "posts": [],
+  "announcements": [],
+  "messages": [],
+  "id": 15
+}]
