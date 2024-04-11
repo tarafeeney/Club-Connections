@@ -1,0 +1,215 @@
+{
+  "cc": {
+    "firstName": "Charlie",
+    "lastName": "Crossan",
+    "email": "crossc4@rpi.edu",
+    "password": "password1",
+    "clubs": [
+      "Rensselaer Music Association"
+    ],
+    "posts": [
+      5,
+      0
+    ],
+    "announcements": [
+      0
+    ]
+  },
+  "TheProf": {
+    "firstName": "Rob",
+    "lastName": "Callahan",
+    "email": "callab5@rpi.edu",
+    "password": "InfoSec",
+    "clubs": [
+      "RPI Flying Club"
+    ],
+    "posts": [
+      8
+    ],
+    "announcements": [
+      3
+    ]
+  },
+  "vrv": {
+    "firstName": "Val",
+    "lastName": "Villanueva",
+    "email": "valens@rpi.edu",
+    "password": "password2",
+    "clubs": [
+      "Rensselaer Outing Club",
+      "Pep Band"
+    ],
+    "posts": [
+      1,
+      6
+    ],
+    "announcements": [
+      1
+    ]
+  },
+  "mh": {
+    "firstName": "Matti",
+    "lastName": "Henriksen",
+    "email": "henrim3@rpi.edu",
+    "password": "password3",
+    "clubs": [
+      "Engineers for a Sustainable World",
+      "Smart Lighting Sustainability Club"
+    ],
+    "posts": [
+      9
+    ],
+    "announcements": [
+      4
+    ]
+  },
+  "hr": {
+    "firstName": "Henry",
+    "lastName": "Robb",
+    "email": "robbh@rpi.edu",
+    "password": "password4",
+    "clubs": [
+      "Rensselaer Crew Club",
+      "RPI Flying Club"
+    ],
+    "posts": [],
+    "announcements": []
+  },
+  "kk": {
+    "firstName": "Kerry",
+    "lastName": "Koi",
+    "email": "kois@rpi.edu",
+    "password": "password5",
+    "clubs": [
+      "The RPI Players",
+      "Rensselaer Electric Vehicle"
+    ],
+    "posts": [],
+    "announcements": []
+  },
+  "tf": {
+    "firstName": "Tara",
+    "lastName": "Feeney",
+    "email": "feenet@rpi.edu",
+    "password": "Password6",
+    "clubs": [
+      "Water Polo",
+      "Rensselaer Music Association"
+    ],
+    "posts": [],
+    "announcements": []
+  },
+  "rp": {
+    "firstName": "Richard",
+    "lastName": "Plotka",
+    "email": "rplotka@rpi.edu",
+    "password": "DataBase",
+    "clubs": [
+      "Rensselaer Outing Club",
+      "Smart Lighting Sustainability Club"
+    ],
+    "posts": [],
+    "announcements": []
+  },
+  "jdoe": {
+    "firstName": "John",
+    "lastName": "Doe",
+    "email": "doej@rpi.edu",
+    "password": "password8",
+    "clubs": [
+      "Rensselaer Outing Club",
+      "Engineers for a Sustainable World"
+    ],
+    "posts": [],
+    "announcements": []
+  },
+  "janed": {
+    "firstName": "Jane",
+    "lastName": "Doe",
+    "email": "doejane@rpi.edu",
+    "password": "password9",
+    "clubs": [
+      "Pep Band",
+      "The RPI Players"
+    ],
+    "posts": [
+      4,
+      11
+    ],
+    "announcements": [
+      6
+    ]
+  },
+  "mikes": {
+    "firstName": "Mike",
+    "lastName": "Smith",
+    "email": "smithm@rpi.edu",
+    "password": "password10",
+    "clubs": [
+      "Rensselaer Crew Club"
+    ],
+    "posts": [
+      2,
+      7
+    ],
+    "announcements": [
+      2
+    ]
+  },
+  "lucyb": {
+    "firstName": "Lucy",
+    "lastName": "Brown",
+    "email": "brownl@rpi.edu",
+    "password": "password11",
+    "clubs": [
+      "Smart Lighting Sustainability Club"
+    ],
+    "posts": [
+      3,
+      12
+    ],
+    "announcements": [
+      7
+    ]
+  },
+  "alexk": {
+    "firstName": "Alex",
+    "lastName": "Kerr",
+    "email": "kerra@rpi.edu",
+    "password": "password12",
+    "clubs": [
+      "Water Polo",
+      "Rensselaer Electric Vehicle"
+    ],
+    "posts": [
+      13
+    ],
+    "announcements": [
+      8
+    ]
+  },
+  "sarahm": {
+    "firstName": "Sarah",
+    "lastName": "Morris",
+    "email": "morriss@rpi.edu",
+    "password": "password13",
+    "clubs": [
+      "Rensselaer Music Association",
+      "RPI Flying Club"
+    ],
+    "posts": [],
+    "announcements": []
+  },
+  "brianl": {
+    "firstName": "Brian",
+    "lastName": "Lee",
+    "email": "leeb@rpi.edu",
+    "password": "password14",
+    "clubs": [
+      "Engineers for a Sustainable World",
+      "Smart Lighting Sustainability Club"
+    ],
+    "posts": [],
+    "announcements": []
+  }
+}
