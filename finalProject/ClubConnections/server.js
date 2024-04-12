@@ -529,6 +529,41 @@ app.delete('/db/api/people/:id', async (req, res) => {
 // clubs
 // /get - gets a list of all of the clubs id numbers
 // /get/:id gets a specific club
+app.get('/db/api/people/sid', async (req, res) => {
+  const collection = db.collection('people');
+  try {
+    // await client.connect();
+    const documents = await collection.find({}, { projection: { _id: 0, sid: 1 } }).toArray();
+    const sids = documents.map(doc => doc.sid); // Converting ObjectId to String
+    res.json({
+      message: "IDs of people in collection",
+      sids: sids
+    });
+  } catch (e) {
+    console.error(e);
+  } finally {
+    // await client.close();
+  }
+});
+// /get/:id gets a specific person
+app.get('/db/api/people/sid/:sid', async (req, res) => {
+  const collection = db.collection('people');
+  try {
+    // await client.connect();
+    const document = await collection.findOne({ sid: req.params.sid }, { projection: { _id: 0 } });
+    if (document) {
+      res.json({
+        message: "Person with sid from people collection",
+        document: document
+      });
+    } else {
+      res.status(404).json({ error: "Person with sid from the People collection not found" })
+    }
+  } catch (e) {
+    console.error(e);
+  }
+});
+
 // /get/name/:id searches a database for a club with that name
 // post(sign up page)
 // /post - this will be the sign up button, when there are valid fields full, we will allow a person to make an account and have it uploaded to the database
