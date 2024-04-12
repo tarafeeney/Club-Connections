@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link href="https://fonts.googleapis.com/css?family=Sora&display=swap" rel="stylesheet" />
+  <title>Document</title>
+</head>
+<style>
+    * {
+  box-sizing: border-box;
+}
+body {
+  font-size: 14px;
+}
+.message1Background {
+  width: 100%;
+  height: 124px;
+  background: rgba(127,239,108,0.25);
+  opacity: 1;
+  position: absolute;
+  top: 390px;
+  border-top-left-radius: 50px;
+  border-top-right-radius: 50px;
+  border-bottom-left-radius: 50px;
+  border-bottom-right-radius: 50px;
+  overflow: hidden;
+}
+.message4Background {
+  width: 100%;
+  height: 124px;
+  background: rgba(85,193,254,0.25);
+  opacity: 1;
+  position: absolute;
+  top: 923px;
+  border-top-left-radius: 50px;
+  border-top-right-radius: 50px;
+  border-bottom-left-radius: 50px;
+  border-bottom-right-radius: 50px;
+  overflow: hidden;
+}
+.message2Background {
+  width: 100%;
+  height: 124px;
+  background: rgba(127,239,108,0.25);
+  opacity: 1;
+  position: absolute;
+  top: 568px;
+  border-top-left-radius: 50px;
+  border-top-right-radius: 50px;
+  border-bottom-left-radius: 50px;
+  border-bottom-right-radius: 50px;
+  overflow: hidden;
+}
+.message3Background {
+  width: 100%;
+  height: 124px;
+  background: rgba(85,193,254,0.25);
+  opacity: 1;
+  position: absolute;
+  top: 745px;
+  border-top-left-radius: 50px;
+  border-top-right-radius: 50px;
+  border-bottom-left-radius: 50px;
+  border-bottom-right-radius: 50px;
+  overflow: hidden;
+}
+.message1 {
+  width: 774px;
+  color: url("../images/v9_68.png");
+  position: absolute;
+  top: 424px;
+  left: 155px;
+  font-family: Sora;
+  font-weight: ExtraBold;
+  font-size: 48px;
+  opacity: 1;
+  text-align: left;
+}
+.message2 {
+  width: 774px;
+  color: url("../images/v9_73.png");
+  position: absolute;
+  top: 600px;
+  left: 155px;
+  font-family: Sora;
+  font-weight: ExtraBold;
+  font-size: 48px;
+  opacity: 1;
+  text-align: left;
+}
+.message3 {
+  width: 774px;
+  color: url("../images/v9_74.png");
+  position: absolute;
+  top: 777px;
+  left: 155px;
+  font-size: 48px;
+  opacity: 1;
+  text-align: left;
+}
+.message4 {
+  width: 798px;
+  color: url("../images/v9_75.png");
+  position: absolute;
+  top: 953px;
+  left: 155px;
+  font-size: 48px;
+  opacity: 1;
+  text-align: left;
+}
+.messageBackground {
+  width: 510px;
+  height: 110px;
+  background: rgba(85,193,254,0.25);
+  opacity: 1;
+  position: absolute;
+  top: 217px;
+  left: 40%;
+  border-top-left-radius: 50px;
+  border-top-right-radius: 50px;
+  border-bottom-left-radius: 50px;
+  border-bottom-right-radius: 50px;
+  overflow: hidden;
+}
+.message {
+  width: 246px;
+  color: rgba(255,255,255,1);
+  position: absolute;
+  top: 242px;
+  left: 46%;
+  font-family: Sora;
+  font-weight: SemiBold;
+  font-size: 48px;
+  opacity: 1;
+  text-align: left;
+}
+.header {
+  width: 100%;
+  height: 170px;
+  background: linear-gradient(rgba(85,192,253,1), rgba(85,192,253,0));
+  opacity: 1;
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  overflow: hidden;
+}
+.profile {
+  width: 222px;
+  color: rgba(255,255,255,1);
+  position: absolute;
+  top: 58px;
+  left: 78%;
+  font-family: Sora;
+  font-weight: SemiBold;
+  font-size: 40px;
+  opacity: 1;
+  text-align: center;
+}
+.feed {
+  width: 151px;
+  color: rgba(255,255,255,1);
+  position: absolute;
+  top: 58px;
+  left: 70%;
+  font-family: Sora;
+  font-weight: SemiBold;
+  font-size: 40px;
+  opacity: 1;
+  text-align: center;
+}
+.logoutBackground {
+  width: 217px;
+  height: 78px;
+  background: rgba(251,87,87,1);
+  opacity: 1;
+  position: absolute;
+  top: 46px;
+  left: 90%;
+  border-top-left-radius: 50px;
+  border-top-right-radius: 50px;
+  border-bottom-left-radius: 50px;
+  border-bottom-right-radius: 50px;
+  box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+.logoutTxt {
+  width: 324px;
+  color: rgba(255,255,255,1);
+  position: absolute;
+  top: 57px;
+  left: 91.5%;
+  font-family: Sora;
+  font-weight: SemiBold;
+  font-size: 40px;
+  opacity: 1;
+  text-align: left;
+}
+.headerText {
+  width: 656px;
+  color: rgba(255,255,255,1);
+  position: absolute;
+  top: 45px;
+  left: 37px;
+  text-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+  font-family: Sora;
+  font-weight: SemiBold;
+  font-size: 70px;
+  opacity: 1;
+  text-align: left;
+}
+
+</style>
+<body>
+  <div class="v9_60">
+    <div class="message1Background"></div>    
+    <div class="message2Background"></div>
+    <div class="message3Background"></div>
+    <div class="message4Background"></div>
+    <span class="message1">rpiTennis: I love your club!</span>
+    <span class="message2">rpiBand: I love your club!</span>
+    <span class="message3">rpiEngineers: I love your club!</span>
+    <span class="message4">rpiTheatre: I love your club!</span>
+    <div class="messageBackground"></div>
+    <span class="message">Messages</span>
+    <div class="header"></div>
+    <span class="profile">Profile</span>
+    <span class="feed">Feed</span>
+    <div class="logoutBackground"></div>
+    <span class="logoutTxt">Logout</span>
+    <span class="headerText">ClubConnections</span>
+  </div>
+</body>
+</html>
