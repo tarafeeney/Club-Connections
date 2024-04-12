@@ -1,0 +1,90 @@
+[
+  {
+    "userPost": "",
+    "clubPost": [
+      "Rensselaer Music Association"
+    ],
+    "title": "Spring Semester Auditions",
+    "description": "RMA is holding auditions for new members! All skill levels are welcome. Bring your instrument and a piece to perform.",
+    "dateAndTime": "February 10th, 5 PM",
+    "location": "Music Department, Room 101",
+    "tags": "auditions,music,join"
+  },
+  {
+    "userPost": "vrv",
+    "clubPost": [
+      "Rensselaer Outing Club"
+    ],
+    "title": "Annual Membership Meeting",
+    "description": "Join us for our annual membership meeting. We'll discuss upcoming trips and elect new officers.",
+    "dateAndTime": "March 3rd, 7 PM",
+    "location": "Union 3202",
+    "tags": "meeting,membership,outdoors"
+  },
+  {
+    "userPost": "mikes",
+    "clubPost": [
+      "Rensselaer Crew Club"
+    ],
+    "title": "Winter Training Sessions",
+    "description": "Don't let the cold stop you! Join our winter training sessions to stay in top shape for the spring season.",
+    "dateAndTime": "Every Monday and Wednesday, 6 PM",
+    "location": "Armory",
+    "tags": "training,rowing,winter"
+  },
+  {
+    "userPost": "TheProf",
+    "clubPost": [
+      "RPI Flying Club"
+    ],
+    "title": "Safety Seminar",
+    "description": "A must-attend seminar on aviation safety for all members. New flying regulations will also be discussed.",
+    "dateAndTime": "April 14th, 4 PM",
+    "location": "DCC 308",
+    "tags": "flying,safety,seminar"
+  },
+  {
+    "userPost": "mh",
+    "clubPost": [
+      "Engineers for a Sustainable World"
+    ],
+    "title": "Recycling Initiative Kickoff",
+    "description": "Help us kick off our campus-wide recycling initiative. Volunteers needed!",
+    "dateAndTime": "April 22nd, Earth Day, 1 PM",
+    "location": "Quad",
+    "tags": "recycling,sustainability,volunteer"
+  },
+  {
+    "userPost": "janed",
+    "clubPost": [
+      "The RPI Players"
+    ],
+    "title": "Set Building Volunteers",
+    "description": "We need volunteers to help build sets for our upcoming production. No experience necessary!",
+    "dateAndTime": "Saturdays, 10 AM - 4 PM",
+    "location": "Playhouse",
+    "tags": "theater,volunteer,build"
+  },
+  {
+    "userPost": "lucyb",
+    "clubPost": [
+      "Smart Lighting Sustainability Club"
+    ],
+    "title": "Energy Conservation Workshop",
+    "description": "Learn how to reduce your carbon footprint and save energy in your daily life at our workshop.",
+    "dateAndTime": "May 6th, 3 PM",
+    "location": "Ricketts 211",
+    "tags": "energy,conservation,workshop"
+  },
+  {
+    "userPost": "alexk",
+    "clubPost": [
+      "Water Polo"
+    ],
+    "title": "Pre-Season Meeting",
+    "description": "All members and interested students are invited to our pre-season meeting to discuss the upcoming season and training schedules.",
+    "dateAndTime": "August 20th, 7 PM",
+    "location": "Mueller Center",
+    "tags": "waterpolo,meeting,season"
+  }
+]

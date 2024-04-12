@@ -428,9 +428,9 @@ app.put('/db/api/people/sid/:sid', urlencodedParser, async (req, res) => {
             lastName: req.body.lastName ? req.body.lastName : document.lastName,
             password: req.body.password ? req.body.password : document.password,
             clubs: req.body.clubs ? (req.body.clubs) : document.clubs,//document.clubs.concat(req.body.clubs) : document.clubs,
-            posts: req.body.posts ? (req.body.posts) : document.posts,//document.posts.concat(req.body.posts) : document.posts,
-            announcements: req.body.announcements ? (req.body.announcements) : document.announcements,//document.announcements.concat(req.body.announcements) : document.announcements,
-            messages: req.body.messages ? (req.body.messages) : document.messages,//document.messages.concat(req.body.messages) : document.messages,
+            // posts: req.body.posts ? (req.body.posts) : document.posts,//document.posts.concat(req.body.posts) : document.posts,
+            // announcements: req.body.announcements ? (req.body.announcements) : document.announcements,//document.announcements.concat(req.body.announcements) : document.announcements,
+            // messages: req.body.messages ? (req.body.messages) : document.messages,//document.messages.concat(req.body.messages) : document.messages,
           }
         }
       );
@@ -651,10 +651,11 @@ app.put('/db/api/clubs/sid/:sid', urlencodedParser, async (req, res) => {
             name: req.body.name ? req.body.name : document.name,
             logo: req.body.logo ? req.body.logo : document.logo,
             bio: req.body.bio ? req.body.bio : document.bio,
-            officers: req.body.officers ? document.officers.concat(req.body.officers) : document.officers,
-            posts: req.body.posts ? document.posts.concat(req.body.posts) : document.posts,
-            announcements: req.body.announcements ? document.announcements.concat(req.body.announcements) : document.announcements,
-            messages: req.body.messages ? document.messages.concat(req.body.messages) : document.messages,
+            officers: req.body.officers ? (req.body.officers) : document.officers,
+            members: req.body.members ? req.body.members : document.members,
+            // posts: req.body.posts ? document.posts.concat(req.body.posts) : document.posts,
+            // announcements: req.body.announcements ? document.announcements.concat(req.body.announcements) : document.announcements,
+            // messages: req.body.messages ? document.messages.concat(req.body.messages) : document.messages,
           }
         }
       );
@@ -673,24 +674,27 @@ app.put('/db/api/clubs/sid/:sid', urlencodedParser, async (req, res) => {
 // /put/:id - (update clubs info)
 app.put('/db/api/clubs/:id', urlencodedParser, async (req, res) => {
   const collection = db.collection('clubs');
+  const id = parseInt(req.params.id);
+
   try {
-    const document = await collection.findOne({ id: req.params.id }, { projection: { _id: 0 } });
+    const document = await collection.findOne({ id }, { projection: { _id: 0 } });
     if (!document) {
       res.status(404).json({ error: `Document with id ${req.params.id} from the people collection not found` })
       console.error("Document not found", 404);
     }
     else {
       const result = await collection.updateOne(
-        { id: req.params.id },
+        { id },
         {
           $set: {
             name: req.body.name ? req.body.name : document.name,
             logo: req.body.logo ? req.body.logo : document.logo,
             bio: req.body.bio ? req.body.bio : document.bio,
-            officers: req.body.officers ? document.officers.concat(req.body.officers) : document.officers,
-            posts: req.body.posts ? document.posts.concat(req.body.posts) : document.posts,
-            announcements: req.body.announcements ? document.announcements.concat(req.body.announcements) : document.announcements,
-            messages: req.body.messages ? document.messages.concat(req.body.messages) : document.messages,
+            officers: req.body.officers ? req.body.officers : document.officers,
+            members: req.body.members ? req.body.members : document.members,
+            // posts: req.body.posts ? document.posts.concat(req.body.posts) : document.posts,
+            // announcements: req.body.announcements ? document.announcements.concat(req.body.announcements) : document.announcements,
+            // messages: req.body.messages ? document.messages.concat(req.body.messages) : document.messages,
           }
         }
       );
@@ -731,6 +735,211 @@ app.delete('/db/api/clubs/:id', async (req, res) => {
     if (document) {
       const result = await collection.deleteOne({ id });
       res.json({ message: `DELETE request successful, person document deleted!` });
+    } else {
+      res.json({ message: "OK" })
+    }
+  } catch (e) {
+    console.error(e);
+  }
+});
+
+
+//announcements
+//get list of announcement ids
+app.get('/db/api/announcements/', async (req, res) => {
+  const collection = db.collection('announcements');
+  try {
+    const documents = await collection.find({}, { projection: { _id: 0, id: 1 } }).toArray();
+    const id = documents.map(doc => doc.id);
+    res.json({
+      message: "Announcement ids in collection",
+      id
+    });
+  } catch (e) {
+    console.error(e);
+  }
+});
+// /get/:id gets a specific announcement
+app.get('/db/api/announcements/:id', async (req, res) => {
+  const collection = db.collection('announcements');
+  const id = parseInt(req.params.id);
+
+  try {
+    const document = await collection.findOne({ id }, { projection: { _id: 0 } });
+    if (document) {
+      res.json({
+        message: `${req.params.id} info from announcement collection`,
+        document
+      });
+    } else {
+      res.status(404).json({ error: `${req.params.id} info not found in announcement collection` })
+    }
+  } catch (e) {
+    console.error(e);
+  }
+});
+
+//make an announcement and connect it to its authors
+app.post('/db/api/announcements', async (req, res) => {
+  const collection = db.collection('announcements');
+  const clubsCollection = db.collection('clubs');
+  const peopleCollection = db.collection('people');
+
+  let validPeople = true;
+  let validClubs = true;
+  let errorMessage = ``;
+  let document;
+
+  const people = req.body.people;
+  const clubs = req.body.clubs;
+  const title = req.body.title;
+  const description = req.body.description;
+  const date = req.body.date;
+  const tags = req.body.tags;
+
+  if (!people || !clubs || !title || !description || !date || !tags) {
+    res.status(500).json({ error: 'Not all fields filled out' });
+  } else {
+
+    try {
+      people.forEach(async function (person) {
+        document = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
+        if (!document) { validPeople = false; }
+      });
+      clubs.forEach(async function (club) {
+        document = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
+        if (!document) { validClubs = false; }
+      });
+      if (!validPeople) { errorMessage += "There are invalid people"; }
+      if (!validClubs) { errorMessage += "\nThere are invalid clubs"; }
+      if (!validClubs || !validPeople) {
+        res.status(500).json({ error: errorMessage });
+      } else {
+        const highestIdDocument = await collection.find().sort({ id: -1 }).limit(1).toArray();
+
+        let nextId = 0;
+        if (highestIdDocument.length > 0) {
+          nextId = highestIdDocument[0].id + 1;
+        }
+
+        const club = {
+          id: nextId,
+          people,
+          clubs,
+          title,
+          description,
+          date,
+          tags
+        };
+
+        const result = await collection.insertOne(club);
+
+        if (result.acknowledged) {
+          //console.log('Article successfully appended with id:', result.insertedId);        
+          people.forEach(async function (person) {
+            document = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
+            const miniresult = await peopleCollection.updateOne(
+              { sid: person },
+              {
+                $set: {
+                  announcements: document.announcements.concat([nextId])
+                }
+              }
+            );
+            if (!miniresult.acknowledged) { res.status(500).json({ error: "announcement not added to author" }); }
+          });
+
+          clubs.forEach(async function (club) {
+            clubDocument = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
+            const miniresult = await clubsCollection.updateOne(
+              { cid: club },
+              {
+                $set: {
+                  announcements: clubDocument.announcements.concat([nextId])
+                }
+              }
+            );
+            if (!miniresult.acknowledged) { res.status(500).json({ error: "announcement not added to club" }); }
+          });
+          res.status(200).json({ message: 'POST request successful, announcement added to system!', id: nextId });
+        } else {
+          throw new Error('Announcement insertion not acknowledged.');
+        }
+      }
+    } catch (e) {
+      res.status(500).json({ error: 'Error with adding announcement.' });
+    }
+  }
+});
+
+//update an announcement with this id
+app.put('/db/api/announcements/:id', urlencodedParser, async (req, res) => {
+  const collection = db.collection('announcements');
+  const id = parseInt(req.params.id);
+  const title = req.body.title;
+  const description = req.body.description;
+  const date = req.body.date;
+  const tags = req.body.tags;
+  try {
+    const document = await collection.findOne({ id }, { projection: { _id: 0 } });
+    if (!document) {
+      res.status(404).json({ error: `Document with id ${req.params.id} from the announcement collection not found` })
+      console.error("Document not found", 404);
+    }
+    else {
+      const result = await collection.updateOne(
+        { id },
+        {
+          $set: {
+            title: title ? title : document.title,
+            description: description ? description : document.description,
+            date: date ? date : document.date,
+            tags: tags ? tags : document.tags
+          }
+        }
+      );
+
+      if (result.acknowledged) {
+        res.status(200).json({ message: `PUT request successful, ${document.title} successfully updated!` });
+      } else {
+        throw new Error('Announcement info update not acknowledged');
+      }
+    }
+  } catch (e) {
+    console.error('Error with updating the announcement:', e);
+    res.status(500).json({ error: 'Error with updating the announcement.' });
+  }
+});
+
+//delete the announcement with this id
+app.delete('/db/api/announcements/:id', async (req, res) => {
+  const collection = db.collection('announcements');
+  const peopleCollection = db.collection('people');
+  const clubsCollection = db.collection('clubs');
+  const id = parseInt(req.params.id);
+  try {
+    const document = await collection.findOne({ id }, { projection: { _id: 0 } });
+    if (document) {
+      (document.people).forEach(async function (person) {
+        const personDocument = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
+        const miniresult = await peopleCollection.updateOne(
+          { sid: person },
+          { $pull: { announcements: document.id } }
+        );
+        if (!miniresult.acknowledged) { res.status(500).json({ error: "announcement not added to author" }); }
+      });
+
+      (document.clubs).forEach(async function (club) {
+        const clubDocument = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
+        const miniresult = await clubsCollection.updateOne(
+          { cid: club },
+          { $pull: { announcements: document.id } }
+        );
+        if (!miniresult.acknowledged) { res.status(500).json({ error: "announcement not added to club" }); }
+      });
+      const result = await collection.deleteOne({ id });
+
+      res.json({ message: `DELETE request successful, announcement deleted!` });
     } else {
       res.json({ message: "OK" })
     }
