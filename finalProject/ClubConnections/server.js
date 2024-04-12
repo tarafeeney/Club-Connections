@@ -421,17 +421,16 @@ app.put('/db/api/people/sid/:sid', urlencodedParser, async (req, res) => {
     }
     else {
       const result = await collection.updateOne(
-        { id: articleId },
+        { sid: req.params.sid },
         {
           $set: {
             firstName: req.body.firstName ? req.body.firstName : document.firstName,
             lastName: req.body.lastName ? req.body.lastName : document.lastName,
-            sid: req.body.sid ? req.body.sid : document.sid,
             password: req.body.password ? req.body.password : document.password,
-            clubs: req.body.clubs ? document.clubs.concat(req.body.clubs) : document.clubs,
-            posts: req.body.posts ? document.posts.concat(req.body.posts) : document.posts,
-            announcements: req.body.announcements ? document.announcements.concat(req.body.announcements) : document.announcements,
-            messages: req.body.messages ? document.messages.concat(req.body.messages) : document.messages,
+            clubs: req.body.clubs ? (req.body.clubs) : document.clubs,//document.clubs.concat(req.body.clubs) : document.clubs,
+            posts: req.body.posts ? (req.body.posts) : document.posts,//document.posts.concat(req.body.posts) : document.posts,
+            announcements: req.body.announcements ? (req.body.announcements) : document.announcements,//document.announcements.concat(req.body.announcements) : document.announcements,
+            messages: req.body.messages ? (req.body.messages) : document.messages,//document.messages.concat(req.body.messages) : document.messages,
           }
         }
       );
@@ -439,11 +438,11 @@ app.put('/db/api/people/sid/:sid', urlencodedParser, async (req, res) => {
       if (result.acknowledged) {
         res.status(200).json({ message: `PUT request successful, ${document.firstName} successfully updated!` });
       } else {
-        throw new Error('Article update not acknowledged to etl.');
+        throw new Error('Persons info update not acknowledged.');
       }
     }
   } catch (e) {
-    console.error('Error with updating the person article:', e);
+    console.error('Error with updating the persons info:', e);
     res.status(500).json({ error: 'Error with updating the person.' });
   }
 });
@@ -461,30 +460,30 @@ app.put('/db/api/people/:id', urlencodedParser, async (req, res) => {
     }
     else {
       const result = await collection.updateOne(
-        { id: articleId },
+        { id },
         {
           $set: {
             firstName: req.body.firstName ? req.body.firstName : document.firstName,
             lastName: req.body.lastName ? req.body.lastName : document.lastName,
-            sid: req.body.sid ? req.body.sid : document.sid,
             password: req.body.password ? req.body.password : document.password,
-            clubs: req.body.clubs ? document.clubs.concat(req.body.clubs) : document.clubs,
-            posts: req.body.posts ? document.posts.concat(req.body.posts) : document.posts,
-            announcements: req.body.announcements ? document.announcements.concat(req.body.announcements) : document.announcements,
-            messages: req.body.messages ? document.messages.concat(req.body.messages) : document.messages,
+            officers: req.body.officers ? req.body.officers : document.officers,
+            members: req.body.officers ? req.body.officers : document.officers,
+            posts: req.body.posts ? (req.body.posts) : document.posts,//document.posts.concat(req.body.posts) : document.posts,
+            announcements: req.body.announcements ? (req.body.announcements) : document.announcements,//document.announcements.concat(req.body.announcements) : document.announcements,
+            messages: req.body.messages ? (req.body.messages) : document.messages,//document.messages.concat(req.body.messages) : document.messages,
           }
         }
       );
 
       if (result.acknowledged) {
-        res.status(200).json({ message: `PUT request successful, ${document.firstName} successfully updated!` });
+        res.status(200).json({ message: `PUT request successful, ${document.name} successfully updated!` });
       } else {
-        throw new Error('Article update not acknowledged to etl.');
+        throw new Error('Persons info update not acknowledged');
       }
     }
   } catch (e) {
-    console.error('Error with updating the person article:', e);
-    res.status(500).json({ error: 'Error with updating the person.' });
+    console.error('Error with updating the persons info:', e);
+    res.status(500).json({ error: 'Error with updating the persons info.' });
   }
 });
 
@@ -625,21 +624,120 @@ app.post('/db/api/clubs', urlencodedParser, async (req, res) => {
 
       if (result.acknowledged) {
         //console.log('Article successfully appended with id:', result.insertedId);
-        res.status(200).json({ message: 'POST request successful, article appended to etl!', id: nextId });
+        res.status(200).json({ message: 'POST request successful, club added to system!', id: nextId });
       } else {
-        throw new Error('Person insertion to people not acknowledged.');
+        throw new Error('Club insertion to people not acknowledged.');
       }
     }
   } catch (e) {
-    res.status(500).json({ error: 'Error with adding person article.' });
+    res.status(500).json({ error: 'Error with adding club.' });
   }
 });
 
-// /post - this will be the sign up button, when there are valid fields full, we will allow a person to make an account and have it uploaded to the database
-// put/:id(update profile page)
-// /put/:id - can make updates to your password/personal info
-// delete/:id(update profile page)
+// put/:cid(update clubs info)
+app.put('/db/api/clubs/sid/:sid', urlencodedParser, async (req, res) => {
+  const collection = db.collection('clubs');
+  try {
+    const document = await collection.findOne({ sid: req.params.sid }, { projection: { _id: 0 } });
+    if (!document) {
+      res.status(404).json({ error: `Document with sid ${req.params.sid} from the people collection not found` })
+      console.error("Document not found", 404);
+    }
+    else {
+      const result = await collection.updateOne(
+        { sid: req.params.sid },
+        {
+          $set: {
+            name: req.body.name ? req.body.name : document.name,
+            logo: req.body.logo ? req.body.logo : document.logo,
+            bio: req.body.bio ? req.body.bio : document.bio,
+            officers: req.body.officers ? document.officers.concat(req.body.officers) : document.officers,
+            posts: req.body.posts ? document.posts.concat(req.body.posts) : document.posts,
+            announcements: req.body.announcements ? document.announcements.concat(req.body.announcements) : document.announcements,
+            messages: req.body.messages ? document.messages.concat(req.body.messages) : document.messages,
+          }
+        }
+      );
 
+      if (result.acknowledged) {
+        res.status(200).json({ message: `PUT request successful, ${document.name} successfully updated!` });
+      } else {
+        throw new Error('Club info update not acknowledged');
+      }
+    }
+  } catch (e) {
+    console.error('Error with updating the club info:', e);
+    res.status(500).json({ error: 'Error with updating the club info.' });
+  }
+});
+// /put/:id - (update clubs info)
+app.put('/db/api/clubs/:id', urlencodedParser, async (req, res) => {
+  const collection = db.collection('clubs');
+  try {
+    const document = await collection.findOne({ id: req.params.id }, { projection: { _id: 0 } });
+    if (!document) {
+      res.status(404).json({ error: `Document with id ${req.params.id} from the people collection not found` })
+      console.error("Document not found", 404);
+    }
+    else {
+      const result = await collection.updateOne(
+        { id: req.params.id },
+        {
+          $set: {
+            name: req.body.name ? req.body.name : document.name,
+            logo: req.body.logo ? req.body.logo : document.logo,
+            bio: req.body.bio ? req.body.bio : document.bio,
+            officers: req.body.officers ? document.officers.concat(req.body.officers) : document.officers,
+            posts: req.body.posts ? document.posts.concat(req.body.posts) : document.posts,
+            announcements: req.body.announcements ? document.announcements.concat(req.body.announcements) : document.announcements,
+            messages: req.body.messages ? document.messages.concat(req.body.messages) : document.messages,
+          }
+        }
+      );
+
+      if (result.acknowledged) {
+        res.status(200).json({ message: `PUT request successful, ${document.firstName} successfully updated!` });
+      } else {
+        throw new Error('Club info update not acknowledged');
+      }
+    }
+  } catch (e) {
+    console.error('Error with updating the person club info:', e);
+    res.status(500).json({ error: 'Error with updating the club info.' });
+  }
+});
+
+// delete/sid/:cid(delete club account)
+app.delete('/db/api/clubs/sid/:cid', async (req, res) => {
+  const collection = db.collection('clubs');
+  try {
+    const document = await collection.findOne({ cid: req.params.cid }, { projection: { _id: 0 } });
+    if (document) {
+      const result = await collection.deleteOne({ cid: req.params.cid });
+      res.json({ message: `DELETE request successful, person document deleted!` });
+    } else {
+      res.json({ message: "OK" })
+    }
+  } catch (e) {
+    console.error(e);
+  }
+});
+// delete/:id(delete club account)
+app.delete('/db/api/clubs/:id', async (req, res) => {
+  const collection = db.collection('clubs');
+  const id = parseInt(req.params.id);
+  try {
+    const document = await collection.findOne({ id }, { projection: { _id: 0 } });
+    if (document) {
+      const result = await collection.deleteOne({ id });
+      res.json({ message: `DELETE request successful, person document deleted!` });
+    } else {
+      res.json({ message: "OK" })
+    }
+  } catch (e) {
+    console.error(e);
+  }
+});
 
 // posts - you can make, look at, and delete posts, there will be no way to update them
 // get
