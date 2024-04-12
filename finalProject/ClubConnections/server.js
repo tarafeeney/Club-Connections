@@ -308,8 +308,6 @@ app.get('/db/api/people/sid', async (req, res) => {
     });
   } catch (e) {
     console.error(e);
-  } finally {
-    // await client.close();
   }
 });
 // /get/:id gets a specific person
@@ -343,8 +341,6 @@ app.get('/db/api/people', async (req, res) => {
     });
   } catch (e) {
     console.error(e);
-  } finally {
-    // await client.close();
   }
 });
 // /get/:id gets a specific person
@@ -366,8 +362,6 @@ app.get('/db/api/people/:id', async (req, res) => {
     console.error(e);
   }
 });
-// /get/name/:id searches a database for a person with that name
-
 
 // post(sign up page)
 // /post - this will be the sign up button, when there are valid fields full, we will allow a person to make an account and have it uploaded to the database
@@ -403,13 +397,13 @@ app.post('/db/api/people', urlencodedParser, async (req, res) => {
 
     if (result.acknowledged) {
       //console.log('Article successfully appended with id:', result.insertedId);
-      res.status(200).json({ message: 'POST request successful, article appended to etl!', id: nextId });
+      res.status(200).json({ message: 'POST request successful, person added to system!', id: nextId });
     } else {
-      throw new Error('Person insertion to people not acknowledged.');
+      throw new Error('Insertion of the person was not acknowledged.');
     }
   } catch (e) {
     //console.error('Error with updating article:', e);
-    res.status(500).json({ error: 'Error with adding person article.' });
+    res.status(500).json({ error: 'Error with adding person.' });
   }
 });
 
@@ -431,7 +425,7 @@ app.put('/db/api/people/sid/:sid', urlencodedParser, async (req, res) => {
         {
           $set: {
             firstName: req.body.firstName ? req.body.firstName : document.firstName,
-            lastName: req.body.lastName ? req.body.lastName: document.lastName,
+            lastName: req.body.lastName ? req.body.lastName : document.lastName,
             sid: req.body.sid ? req.body.sid : document.sid,
             password: req.body.password ? req.body.password : document.password,
             clubs: req.body.clubs ? document.clubs.concat(req.body.clubs) : document.clubs,
@@ -471,7 +465,7 @@ app.put('/db/api/people/:id', urlencodedParser, async (req, res) => {
         {
           $set: {
             firstName: req.body.firstName ? req.body.firstName : document.firstName,
-            lastName: req.body.lastName ? req.body.lastName: document.lastName,
+            lastName: req.body.lastName ? req.body.lastName : document.lastName,
             sid: req.body.sid ? req.body.sid : document.sid,
             password: req.body.password ? req.body.password : document.password,
             clubs: req.body.clubs ? document.clubs.concat(req.body.clubs) : document.clubs,
@@ -526,46 +520,121 @@ app.delete('/db/api/people/:id', async (req, res) => {
   }
 });
 
+
+
 // clubs
-// /get - gets a list of all of the clubs id numbers
-// /get/:id gets a specific club
-app.get('/db/api/people/sid', async (req, res) => {
-  const collection = db.collection('people');
+// /get - gets a list of all of the clubs cids
+app.get('/db/api/clubs/cid', async (req, res) => {
+  const collection = db.collection('clubs');
   try {
-    // await client.connect();
-    const documents = await collection.find({}, { projection: { _id: 0, sid: 1 } }).toArray();
-    const sids = documents.map(doc => doc.sid); // Converting ObjectId to String
+    const documents = await collection.find({}, { projection: { _id: 0, cid: 1 } }).toArray();
+    const cid = documents.map(doc => doc.cid);
     res.json({
-      message: "IDs of people in collection",
-      sids: sids
+      message: "Club ids of clubs in collection",
+      cid
     });
   } catch (e) {
     console.error(e);
-  } finally {
-    // await client.close();
   }
 });
 // /get/:id gets a specific person
-app.get('/db/api/people/sid/:sid', async (req, res) => {
-  const collection = db.collection('people');
+app.get('/db/api/clubs/cid/:cid', async (req, res) => {
+  const collection = db.collection('clubs');
   try {
-    // await client.connect();
-    const document = await collection.findOne({ sid: req.params.sid }, { projection: { _id: 0 } });
+    const document = await collection.findOne({ cid: req.params.cid }, { projection: { _id: 0 } });
     if (document) {
       res.json({
-        message: "Person with sid from people collection",
-        document: document
+        message: `${req.params.cid} info from club collection`,
+        document
       });
     } else {
-      res.status(404).json({ error: "Person with sid from the People collection not found" })
+      res.status(404).json({ error: `${req.params.cid} info not found in club collection` })
+    }
+  } catch (e) {
+    console.error(e);
+  }
+});
+//gets a list of all the clubs id numbers
+app.get('/db/api/clubs/', async (req, res) => {
+  const collection = db.collection('clubs');
+  try {
+    const documents = await collection.find({}, { projection: { _id: 0, id: 1 } }).toArray();
+    const id = documents.map(doc => doc.id);
+    res.json({
+      message: "Club ids of clubs in collection",
+      id
+    });
+  } catch (e) {
+    console.error(e);
+  }
+});
+// /get/:id gets a specific club
+app.get('/db/api/clubs/:id', async (req, res) => {
+  const collection = db.collection('clubs');
+  const id = parseInt(req.params.id);
+
+  try {
+    const document = await collection.findOne({ id }, { projection: { _id: 0 } });
+    if (document) {
+      res.json({
+        message: `${req.params.id} info from club collection`,
+        document
+      });
+    } else {
+      res.status(404).json({ error: `${req.params.id} info not found in club collection` })
     }
   } catch (e) {
     console.error(e);
   }
 });
 
-// /get/name/:id searches a database for a club with that name
-// post(sign up page)
+// post register a new clubs
+app.post('/db/api/clubs', urlencodedParser, async (req, res) => {
+  const collection = db.collection('clubs');
+
+  if (!req.body.name || !req.body.logo || !req.body.bio || !req.body.cid) {
+    res.status(500).json({ error: 'Not all fields filled out' });
+  }
+
+  try {
+    const document = await collection.findOne({ cid: req.params.cid }, { projection: { _id: 0 } });
+    if ((req.body.cid).length != 3 || document) {
+      res.status(500).json({ error: 'Invalid cid' });
+    } else {
+      const highestIdDocument = await collection.find().sort({ id: -1 }).limit(1).toArray();
+
+      let nextId = 0;
+      if (highestIdDocument.length > 0) {
+        nextId = highestIdDocument[0].id + 1;
+      }
+
+      const club = {
+        id: nextId,
+        name: req.body.name,
+        cid: req.body.cid,
+        logo: req.body.logo,
+        bio: req.body.bio,
+        officers: [],
+        members: [],
+        posts: [],
+        announcements: [],
+        messages: []
+      };
+
+      const result = await collection.insertOne(club);
+
+      if (result.acknowledged) {
+        //console.log('Article successfully appended with id:', result.insertedId);
+        res.status(200).json({ message: 'POST request successful, article appended to etl!', id: nextId });
+      } else {
+        throw new Error('Person insertion to people not acknowledged.');
+      }
+    }
+  } catch (e) {
+    res.status(500).json({ error: 'Error with adding person article.' });
+  }
+});
+
 // /post - this will be the sign up button, when there are valid fields full, we will allow a person to make an account and have it uploaded to the database
 // put/:id(update profile page)
 // /put/:id - can make updates to your password/personal info

@@ -4,8 +4,9 @@
       "$oid": "66189dd28f9c9d1be75aaf84"
     },
     "name": "Rensselaer Outing Club",
-    "bio": "this club is for people who love going outside",
+    "cid": "roc",
     "logo": "https://union.rpi.edu/media/images/ROC_logo-02.height-300.png",
+    "bio": "this club is for people who love going outside",
     "officers": [],
     "members": [],
     "posts": [],
@@ -18,6 +19,7 @@
       "$oid": "66189fa28f9c9d1be75aaf85"
     },
     "name": "Rensselaer Music Association",
+    "cid": "rma",
     "logo": "https://union.rpi.edu/media/images/RMA.height-300.jpg",
     "bio": "for those passionate about instruments",
     "officers": [],
@@ -32,6 +34,7 @@
       "$oid": "6618a3578f9c9d1be75aaf86"
     },
     "name": "Rensselaer Crew Club",
+    "cid": "rcc",
     "logo": "https://union.rpi.edu/media/images/Rensselaer_Crew_Club.height-300_HDnvgHI.jpg",
     "bio": "For the rowers out there",
     "officers": [],
@@ -46,6 +49,7 @@
       "$oid": "6618a3aa8f9c9d1be75aaf87"
     },
     "name": "RPI Flying Club",
+    "cid": "rfc",
     "logo": "https://union.rpi.edu/media/images/flying.height-300.jpg",
     "bio": "For those who want to be in the sky",
     "officers": [],
@@ -60,6 +64,7 @@
       "$oid": "6618a3e58f9c9d1be75aaf88"
     },
     "name": "Engineers for a Sustainable World",
+    "cid": "esw",
     "logo": "https://union.rpi.edu/media/images/Engineers_for_a_Sustainable_World.height-300_o2EpeMk.jpg",
     "bio": "Engineering a greener future",
     "officers": [],
@@ -73,7 +78,8 @@
     "_id": {
       "$oid": "6618a4238f9c9d1be75aaf89"
     },
-    "name": "Pep Band",
+    "name": "RPI Pep Band",
+    "cid": "rpb",
     "logo": "https://union.rpi.edu/media/images/Pep_Band.height-300_dunNr5D.jpg",
     "bio": "To keep the students hype",
     "officers": [],
@@ -88,6 +94,7 @@
       "$oid": "6618a4648f9c9d1be75aaf8a"
     },
     "name": "The RPI Players",
+    "cid": "trp",
     "logo": "https://union.rpi.edu/media/images/The_RPI_Players.height-300_wJ3Pc8j.jpg",
     "bio": "For the thesbians on campus",
     "officers": [],
@@ -102,6 +109,7 @@
       "$oid": "6618a4a48f9c9d1be75aaf8b"
     },
     "name": "Rensselaer Electric Vehicle",
+    "cid": "rev",
     "logo": "https://union.rpi.edu/media/images/rev.height-300.png",
     "bio": "Dedicated to building the quickest EVs around",
     "officers": [],
@@ -116,6 +124,7 @@
       "$oid": "6618a4ff8f9c9d1be75aaf8c"
     },
     "name": "Smart Lighting Sustainability Club",
+    "cid": "sls",
     "logo": "https://union.rpi.edu/media/images/Smart-Lighting-Logo-New2-no-text.height-300.png",
     "bio": "Lighting the way to a greener future",
     "officers": [],
@@ -130,6 +139,7 @@
       "$oid": "6618a5808f9c9d1be75aaf8d"
     },
     "name": "Water Polo",
+    "cid":"wpc",
     "logo": "https://union.rpi.edu/media/images/Water_Polo.height-300_8yBGoA5.jpg",
     "bio": "We play weekly in the Robinson pool",
     "officers": [],
