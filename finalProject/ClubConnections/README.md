@@ -158,3 +158,9 @@ Description:
 - Added functionality for clubs and users.
 - Implementation of Mango and database.
 - Add the fourms part of the website.
+
+# Henry Sources
+https://weekendgrowth.com/where-store-images-website/
+https://reactrouter.com/en/main/start/tutorial
+https://www.tailwindreact.com/application-ui/forms/date-pickers
+https://github.com/OMikkel/tailwind-datepicker-react/blob/master/src/Components/Views/Years.tsx
