@@ -1,4 +1,3 @@
-
 import './App.css';
 import FullPage from './components/FullPage';
 

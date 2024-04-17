@@ -1,6 +1,5 @@
 import React from 'react';
 import FullPage from '../components/FullPage';
-
 function HomePage() {
   return (
     <FullPage>
