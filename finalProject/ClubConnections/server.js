@@ -822,7 +822,7 @@ app.post('/db/api/announcements', async (req, res) => {
           nextId = highestIdDocument[0].id + 1;
         }
 
-        const club = {
+        announcement = {
           id: nextId,
           people,
           clubs,
@@ -832,7 +832,7 @@ app.post('/db/api/announcements', async (req, res) => {
           tags
         };
 
-        const result = await collection.insertOne(club);
+        const result = await collection.insertOne(announcement);
 
         if (result.acknowledged) {
           //console.log('Article successfully appended with id:', result.insertedId);        
@@ -951,11 +951,136 @@ app.delete('/db/api/announcements/:id', async (req, res) => {
 // posts - you can make, look at, and delete posts, there will be no way to update them
 // get
 // /get - gets a list of all the posts ids
+app.get('/db/api/posts/', async (req, res) => {
+  const collection = db.collection('posts');
+  try {
+    const documents = await collection.find({}, { projection: { _id: 0, id: 1 } }).toArray();
+    const id = documents.map(doc => doc.id);
+    res.json({
+      message: "Post ids in collection",
+      id
+    });
+  } catch (e) {
+    console.error(e);
+  }
+});
 // /get/:id - get a specific post
-// /get/person/:id - get all posts made by a specific person
-// /get/club/:id - get all posts made by a specific club
+app.get('/db/api/posts/:id', async (req, res) => {
+  const collection = db.collection('posts');
+  const id = parseInt(req.params.id);
+
+  try {
+    const document = await collection.findOne({ id }, { projection: { _id: 0 } });
+    if (document) {
+      res.json({
+        message: `${req.params.id} info from posts collection`,
+        document
+      });
+    } else {
+      res.status(404).json({ error: `${req.params.id} info not found in posts collection` })
+    }
+  } catch (e) {
+    console.error(e);
+  }
+});
+
 // post(make a post)
 // /post - form for all of the post information
+app.post('/db/api/posts', async (req, res) => {
+  const collection = db.collection('posts');
+  const clubsCollection = db.collection('clubs');
+  const peopleCollection = db.collection('people');
+
+  let validPeople = true;
+  let validClubs = true;
+  let errorMessage = ``;
+  let document;
+
+  const people = req.body.people;
+  const clubs = req.body.clubs;
+  const title = req.body.title;
+  const description = req.body.description;
+  const image = req.body.image;
+  const date = req.body.date;
+  const tags = req.body.tags;
+
+  if (!people || !clubs || !title || !description || !image || !date || !tags) {
+    res.status(500).json({ error: 'Not all fields filled out' });
+  } else {
+
+    try {
+      people.forEach(async function (person) {
+        document = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
+        if (!document) { validPeople = false; }
+      });
+      clubs.forEach(async function (club) {
+        document = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
+        if (!document) { validClubs = false; }
+      });
+      if (!validPeople) { errorMessage += "There are invalid people"; }
+      if (!validClubs) { errorMessage += "\nThere are invalid clubs"; }
+      if (!validClubs || !validPeople) {
+        res.status(500).json({ error: errorMessage });
+      } 
+      
+      
+      else {
+        const highestIdDocument = await collection.find().sort({ id: -1 }).limit(1).toArray();
+
+        let nextId = 0;
+        if (highestIdDocument.length > 0) {
+          nextId = highestIdDocument[0].id + 1;
+        }
+
+        const post = {
+          id: nextId,
+          people,
+          clubs,
+          title,
+          description,
+          date,
+          tags
+        };
+
+        const result = await collection.insertOne(post);
+
+        if (result.acknowledged) {
+          //console.log('Article successfully appended with id:', result.insertedId);        
+          people.forEach(async function (person) {
+            document = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
+            const miniresult = await peopleCollection.updateOne(
+              { sid: person },
+              {
+                $set: {
+                  posts: document.posts.concat([nextId])
+                }
+              }
+            );
+            if (!miniresult.acknowledged) { res.status(500).json({ error: "announcement not added to author" }); }
+          });
+
+          clubs.forEach(async function (club) {
+            clubDocument = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
+            const miniresult = await clubsCollection.updateOne(
+              { cid: club },
+              {
+                $set: {
+                  posts: clubDocument.posts.concat([nextId])
+                }
+              }
+            );
+            if (!miniresult.acknowledged) { res.status(500).json({ error: "announcement not added to club" }); }
+          });
+          res.status(200).json({ message: 'POST request successful, announcement added to system!', id: nextId });
+        } else {
+          throw new Error('Announcement insertion not acknowledged.');
+        }
+      }
+    } catch (e) {
+      res.status(500).json({ error: 'Error with adding announcement.' });
+    }
+  }
+});
 // delete(remove post button)
 // /delete - way to delete a post
 
