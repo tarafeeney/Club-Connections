@@ -1081,9 +1081,43 @@ app.post('/db/api/posts', async (req, res) => {
     }
   }
 });
-// delete(remove post button)
-// /delete - way to delete a post
 
+// delete(remove post button)
+app.delete('/db/api/posts/:id', async (req, res) => {
+  const collection = db.collection('posts');
+  const peopleCollection = db.collection('people');
+  const clubsCollection = db.collection('clubs');
+  const id = parseInt(req.params.id);
+  try {
+    const document = await collection.findOne({ id }, { projection: { _id: 0 } });
+    if (document) {
+      (document.people).forEach(async function (person) {
+        const personDocument = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
+        const miniresult = await peopleCollection.updateOne(
+          { sid: person },
+          { $pull: { posts: document.id } }
+        );
+        if (!miniresult.acknowledged) { res.status(500).json({ error: "post not added to author" }); }
+      });
+
+      (document.clubs).forEach(async function (club) {
+        const clubDocument = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
+        const miniresult = await clubsCollection.updateOne(
+          { cid: club },
+          { $pull: { posts: document.id } }
+        );
+        if (!miniresult.acknowledged) { res.status(500).json({ error: "post not added to club" }); }
+      });
+      const result = await collection.deleteOne({ id });
+
+      res.json({ message: `DELETE request successful, post deleted!` });
+    } else {
+      res.json({ message: "OK" })
+    }
+  } catch (e) {
+    console.error(e);
+  }
+});
 
 // Handle other routes by serving the React app
 app.get('*', (req, res) => {
