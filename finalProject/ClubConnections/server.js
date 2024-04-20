@@ -48,53 +48,6 @@ async function writeDataFile() {
   return success;
 }
 
-// used to validate JSON object [json] against a reference JSON object [schema], 
-// checking if the JSON object contains the same properties as the schema, and 
-// their types match
-//
-// returns an object with properties: valid, message
-//  - valid: true if [json] matches schema specified by [schema], false if not
-//  - message: string containing messages for why [json] is invalid
-function validateJsonSchema(json, schema, parentPropertyName = '') {
-  const resObj = {
-    "valid": true,
-    "message": ""
-  };
-
-  const messageArr = [];
-
-  if (parentPropertyName !== '') {
-    parentPropertyName = parentPropertyName + '.';
-  }
-
-  for (property of Object.getOwnPropertyNames(schema)) {
-    if (json[property] === undefined) { // check if property exists
-      resObj.valid = false;
-      messageArr.push(`Missing ${parentPropertyName}${property}\n`);
-    } else if (typeof json[property] !== typeof schema[property]) { // check if property is correct type
-      resObj.valid = false;
-      messageArr.push(`${parentPropertyName}${property} is ${typeof json[property]}, expected ${typeof schema[property]}\n`);
-    } else if (typeof schema[property] === 'object') { // check subproperties if property is object
-      let innerParentName;
-      if (parentPropertyName === '') {
-        innerParentName = property;
-      } else {
-        innerParentName = parentPropertyName + '.' + property;
-      }
-
-      const validateInnerRes = validateJsonSchema(json[property], schema[property], innerParentName);
-
-      if (!validateInnerRes.valid) {
-        resObj.valid = false;
-        messageArr.push(validateInnerRes.message);
-      }
-    }
-  }
-
-  resObj.message = messageArr.join('');
-  return resObj;
-}
-
 const studentSchema = {
   "firstName": "",
   "lastName": "",
@@ -103,9 +56,6 @@ const studentSchema = {
   "clubs": [],
   "posts": [],
   "announcements": [],
-  "test": {
-    "something": ""
-  }
 };
 
 let data = require('./data.json');
@@ -1021,9 +971,9 @@ app.post('/db/api/posts', async (req, res) => {
       if (!validClubs) { errorMessage += "\nThere are invalid clubs"; }
       if (!validClubs || !validPeople) {
         res.status(500).json({ error: errorMessage });
-      } 
-      
-      
+      }
+
+
       else {
         const highestIdDocument = await collection.find().sort({ id: -1 }).limit(1).toArray();
 
@@ -1116,6 +1066,372 @@ app.delete('/db/api/posts/:id', async (req, res) => {
     }
   } catch (e) {
     console.error(e);
+  }
+});
+
+/*
+ * =============================================================================
+ * Threads/Messages
+ * =============================================================================
+ */
+
+// Used to validate JSON object [json] against a reference JSON object [schema], 
+// checking if the JSON object contains the same properties as the schema, and 
+// their types match. Also removes properties that aren't in schema and attempts 
+// to convert to numbers when necessary.
+//
+// returns an object with properties: valid, message
+//  - valid: true if [json] matches schema specified by [schema], false if not
+//  - message: string containing messages for why [json] is invalid
+function validateJsonSchema(json, schema, parentPropertyName = '') {
+  const resObj = {
+    "valid": true,
+    "message": ""
+  };
+
+  const messageArr = [];
+
+  if (parentPropertyName !== '') {
+    parentPropertyName = parentPropertyName + '.';
+  }
+
+  const schemaProperties = Object.getOwnPropertyNames(schema);
+  const jsonProperties = Object.getOwnPropertyNames(json);
+
+  for (property of schemaProperties) {
+    if (json[property] === undefined) { // check if property exists
+      resObj.valid = false;
+      messageArr.push(`Missing ${parentPropertyName}${property}\n`);
+    } else if (Array.isArray(schema[property])) {
+      if (!Array.isArray(json[property])) {
+        resObj.valid = false;
+        messageArr.push(`${parentPropertyName}${property} is ${typeof json[property]}, expected array\n`);
+      }
+    } else if (typeof json[property] !== typeof schema[property]) { // check if property is correct type
+      resObj.valid = false;
+      messageArr.push(`${parentPropertyName}${property} is ${typeof json[property]}, expected ${typeof schema[property]}\n`);
+    } else if (typeof schema[property] === 'object') { // check subproperties if property is object
+      let innerParentName;
+      if (parentPropertyName === '') {
+        innerParentName = property;
+      } else {
+        innerParentName = parentPropertyName + '.' + property;
+      }
+
+      const validateInnerRes = validateJsonSchema(json[property], schema[property], innerParentName);
+
+      if (!validateInnerRes.valid) {
+        resObj.valid = false;
+        messageArr.push(validateInnerRes.message);
+      }
+    }
+  }
+
+  if (jsonProperties.length > schemaProperties.length) {
+    const schemaPropsSet = new Set(Object.getOwnPropertyNames(schema));
+    for (const property of jsonProperties) {
+      if (!schemaPropsSet.has(property)) {
+        delete json[property];
+      }
+    }
+  }
+
+  resObj.message = messageArr.join('');
+  return resObj;
+}
+
+// checks if userType is valid (club or student) and if the user exists
+async function validateUser({ id, userType }) {
+  switch (userType) {
+    case "club":
+      const clubsCollection = db.collection("Clubs");
+      const club = await clubsCollection.findOne({ cid: id });
+      if (club === null) return {
+        valid: false,
+        message: "User not found."
+      };
+      break;
+    case "student":
+      const studentsCollection = db.collection("Students");
+      const student = await studentsCollection.findOne({ sid: id });
+      if (student === null) return {
+        valid: false,
+        message: "User not found."
+      };
+      break;
+    default:
+      return {
+        valid: false,
+        message: 'userType must be either "student" or "club"'
+      };
+  }
+
+  return { valid: true };
+}
+
+// get the threads associated with a user
+app.get('/threads', async (req, res) => {
+  try {
+    const userId = req.query.userId;
+    const userType = req.query.userType;
+
+    if (userId === undefined) {
+      res.status(400).send("Param userId required");
+      return;
+    }
+
+    if (userType === undefined) {
+      res.status(400).send("Param userType required");
+      return;
+    }
+
+    const userObj = { id: userId, userType: userType };
+
+    const validateUserRes = await validateUser(userObj);
+    if (validateUserRes.valid === false) {
+      res.status(400).send(validateUserRes.message);
+      return;
+    }
+
+    const threadsCollection = db.collection("Threads");
+    const query = {
+      $or: [
+        { participant1: { id: userId, userType: userType } },
+        { participant2: { id: userId, userType: userType } },
+      ],
+    };
+
+    // check if any threads exist
+    if ((await threadsCollection.countDocuments(query)) === 0) {
+      res.status(400).send("No threads found");
+      return;
+    }
+
+    // get all threads
+    const threads = [];
+    const threadCursor = threadsCollection.find(query);
+    for await (const thread of threadCursor) {
+      threads.push(thread);
+    }
+
+    res.status(200).send(threads);
+  } catch (e) {
+    console.error(e);
+    res.sendStatus(500);
+  }
+});
+
+// get messages in a thread
+app.get('/threads/:threadId', async (req, res) => {
+  try {
+    const threadId = parseInt(req.params.threadId);
+    if (isNaN(threadId)) {
+      res.status(400).send("Invalid thread id");
+      return;
+    }
+
+    const threadCollection = db.collection("Threads");
+    const thread = await threadCollection.findOne({ id: threadId });
+
+    if (thread === null) {
+      res.status(400).send("Thread not found");
+      return;
+    }
+
+    const query = { threadId: threadId };
+    const messagesCollection = db.collection("Messages");
+    // check if any messages exist
+    if ((await messagesCollection.countDocuments(query)) === 0) {
+      res.status(400).send("No messages found");
+      return;
+    }
+
+    // get all messages
+    const messages = [];
+    const messageCursor = messagesCollection.find(query);
+    for await (const message of messageCursor) {
+      messages.push(message);
+    }
+
+    res.send(messages);
+  } catch (e) {
+    console.error(e);
+    res.sendStatus(500);
+  }
+});
+
+// create a new thread, requires each participant's id and user type
+app.post('/threads', async (req, res) => {
+  try {
+    const body = req.body;
+
+    const threadRequestSchema = {
+      "participant1": {
+        "id": "",
+        "userType": "",
+      },
+      "participant2": {
+        "id": "",
+        "userType": "",
+      },
+    };
+
+    const validateRes = validateJsonSchema(body, threadRequestSchema);
+    if (!validateRes.valid) {
+      res.status(400).send(validateRes.message);
+      return;
+    }
+
+    // prevent threads with duplicate participants
+    if (body.participant1.id === body.participant2.id && body.participant1.userType === body.participant2.userType) {
+      res.status(400).send("Can't create thread with duplicate participants.");
+      return;
+    }
+
+
+    const validateParticipant1 = await validateUser(body.participant1);
+    if (validateParticipant1.valid === false) {
+      res.status(400).send("participant1 invalid: " + validateParticipant1.message);
+      return;
+    }
+
+    const validateParticipant2 = await validateUser(body.participant2);
+    if (validateParticipant2.valid === false) {
+      res.status(400).send("participant2 invalid: " + validateParticipant2.message);
+      return;
+    }
+
+    const threadsCollection = db.collection("Threads");
+
+    // check if thread already exists
+    const searchRes = await threadsCollection.findOne({
+      $or: [
+        {
+          $and: [
+            { participant1: body.participant1 },
+            { participant2: body.participant2 },
+          ]
+        },
+        {
+          $and: [
+            { participant1: body.participant2 },
+            { participant2: body.participant1 },
+          ]
+        },
+      ],
+    });
+
+    if (searchRes !== null) {
+      res.status(409).send({
+        message: "Thread already exists.",
+        threadId: searchRes.id,
+      });
+      return;
+    }
+
+    // get next available thread id
+    const highestIdDocument = await threadsCollection.find().sort({ id: -1 }).limit(1).toArray();
+    if (highestIdDocument.length > 0) {
+      body.id = highestIdDocument[0].id + 1;
+    } else {
+      body.id = 0;
+    }
+
+
+    // create new thread
+    const insertRes = await threadsCollection.insertOne(body);
+    if (!insertRes.acknowledged) {
+      res.sendStatus(500);
+      return;
+    }
+
+    res.status(200).send({ threadId: body.id });
+  } catch (e) {
+    console.error(e);
+    res.sendStatus(500);
+  }
+})
+
+// send messages in a thread
+app.post('/threads/:threadId', async (req, res) => {
+  try {
+    const body = req.body;
+    const threadId = parseInt(req.params.threadId);
+
+    if (isNaN(threadId)) {
+      res.status(400).send("Invalid thread id");
+      return;
+    }
+
+    const messageRequestSchema = {
+      "messageText": "",
+      "sender": {
+        "id": "",
+        "userType": ""
+      },
+      "recipient": {
+        "id": "",
+        "userType": ""
+      }
+    };
+
+    const validateRes = validateJsonSchema(body, messageRequestSchema);
+    if (validateRes.valid === false) {
+      res.status(400).send("Invalid body:\n" + validateRes.message);
+      return;
+    }
+
+    // check if thread exists
+    const threadsCollection = db.collection("Threads");
+    const thread = await threadsCollection.findOne({
+      $and: [
+        {
+          $or: [{
+            $and: [
+              { participant1: body.sender },
+              { participant2: body.recipient },
+            ]
+          },
+          {
+            $and: [
+              { participant1: body.recipient },
+              { participant2: body.sender },
+            ]
+          }],
+        },
+        { id: threadId }
+      ],
+    });
+
+
+    // check if thread exists
+    if (thread === null) {
+      res.status(400).send("Thread not found.");
+      return;
+    }
+
+
+    // create new message
+    const messagesCollection = db.collection("Messages");
+
+    const message = {
+      text: body.messageText,
+      timestamp: new Date(),
+      senderId: body.sender.id,
+      recipientId: body.recipient.id,
+      threadId: thread.id,
+    }
+
+    const insertMessageRes = await messagesCollection.insertOne(message);
+
+    if (insertMessageRes.acknowledged) {
+      res.sendStatus(200);
+    } else {
+      res.status(500).send("Error inserting message");
+    }
+  } catch (e) {
+    console.error(e);
+    res.sendStatus(500);
   }
 });
 
