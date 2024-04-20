@@ -1001,17 +1001,18 @@ app.post('/db/api/posts', urlencodedParser, async (req, res) => {
   const title = req.body.title;
   const description = req.body.description;
   const image = req.body.image;
-  const date = req.body.date;
+  const startDate = req.body.startDate;
+  const endDate = req.body.endDate;
   const tags = req.body.tags;
 
-  if (people.length === 0 || clubs.length === 0 || !title || !description || !image || !date || !tags) {
+  if (people.length === 0 || clubs.length === 0 || !title || !description || !image || !startDate || !endDate || !tags) {
     let erMes = 'Not all fields filled out';
     if (people.length === 0) { erMes += '\nNeed people'; }
     if (clubs.length === 0) { erMes += '\nNeed clubs'; }
     if (!title) { erMes += '\nNeed title'; }
     if (!description) { erMes += '\nNeed description'; }
     if (!image) { erMes += '\nNeed image'; }
-    if (!date) { erMes += '\nNeed date'; }
+    if (!startDate) { erMes += '\nNeed start date'; }
     if (!tags) { erMes += '\nNeed tags'; }
 
     res.status(500).json({ error: erMes });
@@ -1047,7 +1048,8 @@ app.post('/db/api/posts', urlencodedParser, async (req, res) => {
           clubs,
           title,
           description,
-          date,
+          startDate,
+          endDate,
           tags
         };
 
