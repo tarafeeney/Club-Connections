@@ -8,6 +8,7 @@ function DatePicker1(props) {
 
   return (
     <div>
+      <p>Select date and time</p>
       <DatePicker
         selected={startDate}
         onChange={date => setStartDate(date)}

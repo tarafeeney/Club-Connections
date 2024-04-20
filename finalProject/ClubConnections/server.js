@@ -780,7 +780,7 @@ app.get('/db/api/announcements/:id', async (req, res) => {
 });
 
 //make an announcement and connect it to its authors
-app.post('/db/api/announcements', async (req, res) => {
+app.post('/db/api/announcements', urlencodedParser, async (req, res) => {
   const collection = db.collection('announcements');
   const clubsCollection = db.collection('clubs');
   const peopleCollection = db.collection('people');
@@ -986,7 +986,7 @@ app.get('/db/api/posts/:id', async (req, res) => {
 
 // post(make a post)
 // /post - form for all of the post information
-app.post('/db/api/posts', async (req, res) => {
+app.post('/db/api/posts', urlencodedParser, async (req, res) => {
   const collection = db.collection('posts');
   const clubsCollection = db.collection('clubs');
   const peopleCollection = db.collection('people');
@@ -995,7 +995,7 @@ app.post('/db/api/posts', async (req, res) => {
   let validClubs = true;
   let errorMessage = ``;
   let document;
-
+  console.log(req.body);
   const people = req.body.people;
   const clubs = req.body.clubs;
   const title = req.body.title;
@@ -1004,8 +1004,17 @@ app.post('/db/api/posts', async (req, res) => {
   const date = req.body.date;
   const tags = req.body.tags;
 
-  if (!people || !clubs || !title || !description || !image || !date || !tags) {
-    res.status(500).json({ error: 'Not all fields filled out' });
+  if (people.length === 0 || clubs.length === 0 || !title || !description || !image || !date || !tags) {
+    let erMes = 'Not all fields filled out';
+    if (people.length === 0) { erMes += '\nNeed people'; }
+    if (clubs.length === 0) { erMes += '\nNeed clubs'; }
+    if (!title) { erMes += '\nNeed title'; }
+    if (!description) { erMes += '\nNeed description'; }
+    if (!image) { erMes += '\nNeed image'; }
+    if (!date) { erMes += '\nNeed date'; }
+    if (!tags) { erMes += '\nNeed tags'; }
+
+    res.status(500).json({ error: erMes });
   } else {
 
     try {
