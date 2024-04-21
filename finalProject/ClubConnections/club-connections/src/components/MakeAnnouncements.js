@@ -39,7 +39,7 @@ function MakeAnnouncements() {
     console.log(datum);
     $.ajax({
       type: 'POST',
-      url: './db/api/posts',
+      url: './db/api/announcements',
       dataType: "json",
       contentType: "application/json",
       data: JSON.stringify(datum),
@@ -58,27 +58,27 @@ function MakeAnnouncements() {
 
   return (
     <div className="flex flex-col space-y-4 bg-gray-300">
-      <div className="text-lg font-semibold">Post a Post</div>
+      <div className="text-lg font-semibold">Post an Announcement</div>
       <input
         type="text"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         className="p-2 border dark:text-black rounded"
-        placeholder="Title of post"
+        placeholder="Title of announcement"
       />
       <input
         type="text"
         value={description}
         onChange={(e) => setDescription(e.target.value)}
         className="p-2 border dark:text-black rounded"
-        placeholder="Description of post"
+        placeholder="Description of announcement"
       />
       <input
         type="text"
         value={tags}
         onChange={(e) => setTags(e.target.value)}
         className="p-2 border dark:text-black rounded"
-        placeholder="Assign tags for post"
+        placeholder="Assign tags for announcement"
       />
       <div>
         <h3>Clubs</h3>
@@ -119,7 +119,7 @@ function MakeAnnouncements() {
 
       {/* Buttons for actions */}
       <div className="w-screen max-w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 overflow-x-auto">
-        <button onClick={postArticle} className="px-4 py-2 bg-blue-500 text-white rounded">Post new post</button>
+        <button onClick={postArticle} className="px-4 py-2 bg-blue-500 text-white rounded">Post new announcement</button>
       </div>
     </div>
   );
