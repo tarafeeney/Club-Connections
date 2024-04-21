@@ -164,3 +164,10 @@ https://weekendgrowth.com/where-store-images-website/
 https://reactrouter.com/en/main/start/tutorial
 https://www.tailwindreact.com/application-ui/forms/date-pickers
 https://github.com/OMikkel/tailwind-datepicker-react/blob/master/src/Components/Views/Years.tsx
+
+
+calendar:
+https://retool.com/blog/best-react-calendar-components
+https://jquense.github.io/react-big-calendar/examples/index.html?path=/docs/examples--example-1
+https://github.com/jquense/react-big-calendar/blob/master/stories/demos/exampleCode/basic.js
+https://www.npmjs.com/package/react-date-range
