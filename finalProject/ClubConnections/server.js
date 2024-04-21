@@ -1144,7 +1144,7 @@ function validateJsonSchema(json, schema, parentPropertyName = '') {
 async function validateUser({ id, userType }) {
   switch (userType) {
     case "club":
-      const clubsCollection = db.collection("Clubs");
+      const clubsCollection = db.collection("clubs");
       const club = await clubsCollection.findOne({ cid: id });
       if (club === null) return {
         valid: false,
@@ -1152,7 +1152,7 @@ async function validateUser({ id, userType }) {
       };
       break;
     case "student":
-      const studentsCollection = db.collection("Students");
+      const studentsCollection = db.collection("students");
       const student = await studentsCollection.findOne({ sid: id });
       if (student === null) return {
         valid: false,
@@ -1193,7 +1193,7 @@ app.get('/threads', async (req, res) => {
       return;
     }
 
-    const threadsCollection = db.collection("Threads");
+    const threadsCollection = db.collection("threads");
     const query = {
       $or: [
         { participant1: { id: userId, userType: userType } },
@@ -1230,7 +1230,7 @@ app.get('/threads/:threadId', async (req, res) => {
       return;
     }
 
-    const threadCollection = db.collection("Threads");
+    const threadCollection = db.collection("threads");
     const thread = await threadCollection.findOne({ id: threadId });
 
     if (thread === null) {
@@ -1239,7 +1239,7 @@ app.get('/threads/:threadId', async (req, res) => {
     }
 
     const query = { threadId: threadId };
-    const messagesCollection = db.collection("Messages");
+    const messagesCollection = db.collection("messages");
     // check if any messages exist
     if ((await messagesCollection.countDocuments(query)) === 0) {
       res.status(400).send("No messages found");
@@ -1301,7 +1301,7 @@ app.post('/threads', async (req, res) => {
       return;
     }
 
-    const threadsCollection = db.collection("Threads");
+    const threadsCollection = db.collection("threads");
 
     // check if thread already exists
     const searchRes = await threadsCollection.findOne({
@@ -1382,7 +1382,7 @@ app.post('/threads/:threadId', async (req, res) => {
     }
 
     // check if thread exists
-    const threadsCollection = db.collection("Threads");
+    const threadsCollection = db.collection("threads");
     const thread = await threadsCollection.findOne({
       $and: [
         {
@@ -1412,7 +1412,7 @@ app.post('/threads/:threadId', async (req, res) => {
 
 
     // create new message
-    const messagesCollection = db.collection("Messages");
+    const messagesCollection = db.collection("tessages");
 
     const message = {
       text: body.messageText,
