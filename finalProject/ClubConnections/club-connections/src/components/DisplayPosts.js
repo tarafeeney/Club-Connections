@@ -8,6 +8,11 @@ const localizer = momentLocalizer(moment);
 
 const Example = () => {
   const [eventsList, setEventsList] = useState([]);
+  const [selectedEvent, setSelectedEvent] = useState(null);
+
+  const handleEventClick = (event) => {
+    setSelectedEvent(event);
+  };
 
   useEffect(() => {
     const getEvents = () => {
@@ -16,7 +21,7 @@ const Example = () => {
         url: './db/api/posts',
         dataType: "json",
         success: function (response) {
-          const postIds = response.ids; // Make sure this property correctly references the list of IDs.
+          const postIds = response.id; 
           if (Array.isArray(postIds)) {
             fetchPostsDetails(postIds);
           }
@@ -37,12 +42,13 @@ const Example = () => {
           dataType: 'json'
         }).then(response => {
           // Assuming 'response' has the necessary data and is structured as needed.
-          const { title, start, end } = response.document;
+          const { title, description, startDate, endDate } = response.document;
           return {
             id, // This could be optional, if you need an id for the event
             title,
-            start: new Date(start),
-            end: new Date(end),
+            description,
+            start: new Date(startDate),
+            end: new Date(endDate),
           };
         }).catch(error => {
           console.error(`Error fetching details for post ${id}:`, error);
@@ -58,13 +64,33 @@ const Example = () => {
   }, []);
 
   return (
-    <Calendar
-      localizer={localizer}
-      events={eventsList}
-      startAccessor="start"
-      endAccessor="end"
-      style={{ height: 500 }}
-    />
+    <div>
+      <Calendar
+        localizer={localizer}
+        events={eventsList}
+        startAccessor="start"
+        endAccessor="end"
+        style={{ height: 500 }}
+        onSelectEvent={handleEventClick}
+      />
+      {selectedEvent && (
+        <EventModal 
+          event={selectedEvent} 
+          onClose={() => setSelectedEvent(null)} 
+        />
+      )}
+    </div>
+  );
+};
+
+const EventModal = ({ event, onClose }) => {
+  return (
+    <div className="modal">
+      <h2>{event.title}</h2>
+      <p>{event.description}</p>
+      {/* ... additional event details ... */}
+      <button onClick={onClose}>Close</button>
+    </div>
   );
 };
 
