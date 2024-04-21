@@ -146,10 +146,6 @@ app.get('/api/students', (req, res) => {
   }
 });
 
-app.get('/api/:id', (req, res) => {
-  res.status(404).json({ 'error': '404' });
-});
-
 // Get API Requests Specified Id
 app.get('/api/posts/:id', (req, res) => {
   if (data['posts'][`${req.params.id}`]) {
@@ -752,11 +748,11 @@ app.post('/db/api/announcements', urlencodedParser, async (req, res) => {
   } else {
 
     try {
-      people.forEach(async function (person) {
+      people.forEach(async function(person) {
         document = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
         if (!document) { validPeople = false; }
       });
-      clubs.forEach(async function (club) {
+      clubs.forEach(async function(club) {
         document = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
         if (!document) { validClubs = false; }
       });
@@ -786,7 +782,7 @@ app.post('/db/api/announcements', urlencodedParser, async (req, res) => {
 
         if (result.acknowledged) {
           //console.log('Article successfully appended with id:', result.insertedId);        
-          people.forEach(async function (person) {
+          people.forEach(async function(person) {
             document = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
             const miniresult = await peopleCollection.updateOne(
               { sid: person },
@@ -799,7 +795,7 @@ app.post('/db/api/announcements', urlencodedParser, async (req, res) => {
             if (!miniresult.acknowledged) { res.status(500).json({ error: "announcement not added to author" }); }
           });
 
-          clubs.forEach(async function (club) {
+          clubs.forEach(async function(club) {
             clubDocument = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
             const miniresult = await clubsCollection.updateOne(
               { cid: club },
@@ -870,7 +866,7 @@ app.delete('/db/api/announcements/:id', async (req, res) => {
   try {
     const document = await collection.findOne({ id }, { projection: { _id: 0 } });
     if (document) {
-      (document.people).forEach(async function (person) {
+      (document.people).forEach(async function(person) {
         const personDocument = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
         const miniresult = await peopleCollection.updateOne(
           { sid: person },
@@ -879,7 +875,7 @@ app.delete('/db/api/announcements/:id', async (req, res) => {
         if (!miniresult.acknowledged) { res.status(500).json({ error: "announcement not added to author" }); }
       });
 
-      (document.clubs).forEach(async function (club) {
+      (document.clubs).forEach(async function(club) {
         const clubDocument = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
         const miniresult = await clubsCollection.updateOne(
           { cid: club },
@@ -969,11 +965,11 @@ app.post('/db/api/posts', urlencodedParser, async (req, res) => {
   } else {
 
     try {
-      people.forEach(async function (person) {
+      people.forEach(async function(person) {
         document = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
         if (!document) { validPeople = false; }
       });
-      clubs.forEach(async function (club) {
+      clubs.forEach(async function(club) {
         document = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
         if (!document) { validClubs = false; }
       });
@@ -1008,7 +1004,7 @@ app.post('/db/api/posts', urlencodedParser, async (req, res) => {
 
         if (result.acknowledged) {
           //console.log('Article successfully appended with id:', result.insertedId);        
-          people.forEach(async function (person) {
+          people.forEach(async function(person) {
             document = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
             const miniresult = await peopleCollection.updateOne(
               { sid: person },
@@ -1021,7 +1017,7 @@ app.post('/db/api/posts', urlencodedParser, async (req, res) => {
             if (!miniresult.acknowledged) { res.status(500).json({ error: "announcement not added to author" }); }
           });
 
-          clubs.forEach(async function (club) {
+          clubs.forEach(async function(club) {
             clubDocument = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
             const miniresult = await clubsCollection.updateOne(
               { cid: club },
@@ -1053,7 +1049,7 @@ app.delete('/db/api/posts/:id', async (req, res) => {
   try {
     const document = await collection.findOne({ id }, { projection: { _id: 0 } });
     if (document) {
-      (document.people).forEach(async function (person) {
+      (document.people).forEach(async function(person) {
         const personDocument = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
         const miniresult = await peopleCollection.updateOne(
           { sid: person },
@@ -1062,7 +1058,7 @@ app.delete('/db/api/posts/:id', async (req, res) => {
         if (!miniresult.acknowledged) { res.status(500).json({ error: "post not added to author" }); }
       });
 
-      (document.clubs).forEach(async function (club) {
+      (document.clubs).forEach(async function(club) {
         const clubDocument = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
         const miniresult = await clubsCollection.updateOne(
           { cid: club },
@@ -1152,52 +1148,55 @@ function validateJsonSchema(json, schema, parentPropertyName = '') {
   return resObj;
 }
 
-// checks if userType is valid (club or student) and if the user exists
-async function validateUser({ id, userType }) {
-  switch (userType) {
+// checks if type is valid (club or student) and if the user exists
+async function validateUser({ id, type }) {
+  let name;
+  switch (type) {
     case "club":
-      const clubsCollection = db.collection("Clubs");
+      const clubsCollection = db.collection("clubs");
       const club = await clubsCollection.findOne({ cid: id });
       if (club === null) return {
         valid: false,
         message: "User not found."
       };
+      name = club.name;
       break;
     case "student":
-      const studentsCollection = db.collection("Students");
+      const studentsCollection = db.collection("people");
       const student = await studentsCollection.findOne({ sid: id });
       if (student === null) return {
         valid: false,
         message: "User not found."
       };
+      name = student.firstName + " " + student.lastName;
       break;
     default:
       return {
         valid: false,
-        message: 'userType must be either "student" or "club"'
+        message: 'type must be either "student" or "club"'
       };
   }
 
-  return { valid: true };
+  return { valid: true, name: name };
 }
 
 // get the threads associated with a user
-app.get('/threads', async (req, res) => {
+app.get('/api/threads', async (req, res) => {
   try {
-    const userId = req.query.userId;
-    const userType = req.query.userType;
+    const id = req.query.id;
+    const type = req.query.type;
 
-    if (userId === undefined) {
-      res.status(400).send("Param userId required");
+    if (id === undefined) {
+      res.status(400).send("Param id required");
       return;
     }
 
-    if (userType === undefined) {
-      res.status(400).send("Param userType required");
+    if (type === undefined) {
+      res.status(400).send("Param type required");
       return;
     }
 
-    const userObj = { id: userId, userType: userType };
+    const userObj = { id: id, type: type };
 
     const validateUserRes = await validateUser(userObj);
     if (validateUserRes.valid === false) {
@@ -1205,19 +1204,13 @@ app.get('/threads', async (req, res) => {
       return;
     }
 
-    const threadsCollection = db.collection("Threads");
+    const threadsCollection = db.collection("threads");
     const query = {
       $or: [
-        { participant1: { id: userId, userType: userType } },
-        { participant2: { id: userId, userType: userType } },
+        { participant1: { id: id, type: type } },
+        { participant2: { id: id, type: type } },
       ],
     };
-
-    // check if any threads exist
-    if ((await threadsCollection.countDocuments(query)) === 0) {
-      res.status(400).send("No threads found");
-      return;
-    }
 
     // get all threads
     const threads = [];
@@ -1234,7 +1227,7 @@ app.get('/threads', async (req, res) => {
 });
 
 // get messages in a thread
-app.get('/threads/:threadId', async (req, res) => {
+app.get('/api/threads/:threadId', async (req, res) => {
   try {
     const threadId = parseInt(req.params.threadId);
     if (isNaN(threadId)) {
@@ -1242,7 +1235,7 @@ app.get('/threads/:threadId', async (req, res) => {
       return;
     }
 
-    const threadCollection = db.collection("Threads");
+    const threadCollection = db.collection("threads");
     const thread = await threadCollection.findOne({ id: threadId });
 
     if (thread === null) {
@@ -1251,16 +1244,11 @@ app.get('/threads/:threadId', async (req, res) => {
     }
 
     const query = { threadId: threadId };
-    const messagesCollection = db.collection("Messages");
-    // check if any messages exist
-    if ((await messagesCollection.countDocuments(query)) === 0) {
-      res.status(400).send("No messages found");
-      return;
-    }
+    const messagesCollection = db.collection("messages");
 
     // get all messages
     const messages = [];
-    const messageCursor = messagesCollection.find(query);
+    const messageCursor = messagesCollection.find(query).sort({ timestamp: 1 });
     for await (const message of messageCursor) {
       messages.push(message);
     }
@@ -1273,18 +1261,18 @@ app.get('/threads/:threadId', async (req, res) => {
 });
 
 // create a new thread, requires each participant's id and user type
-app.post('/threads', async (req, res) => {
+app.post('/api/threads', async (req, res) => {
   try {
     const body = req.body;
 
     const threadRequestSchema = {
       "participant1": {
         "id": "",
-        "userType": "",
+        "type": "",
       },
       "participant2": {
         "id": "",
-        "userType": "",
+        "type": "",
       },
     };
 
@@ -1295,7 +1283,7 @@ app.post('/threads', async (req, res) => {
     }
 
     // prevent threads with duplicate participants
-    if (body.participant1.id === body.participant2.id && body.participant1.userType === body.participant2.userType) {
+    if (body.participant1.id === body.participant2.id && body.participant1.type === body.participant2.type) {
       res.status(400).send("Can't create thread with duplicate participants.");
       return;
     }
@@ -1313,22 +1301,22 @@ app.post('/threads', async (req, res) => {
       return;
     }
 
-    const threadsCollection = db.collection("Threads");
+    const threadsCollection = db.collection("threads");
 
     // check if thread already exists
     const searchRes = await threadsCollection.findOne({
       $or: [
         {
-          $and: [
-            { participant1: body.participant1 },
-            { participant2: body.participant2 },
-          ]
+          "participant1.id": body.participant1.id,
+          "participant1.type": body.participant1.type,
+          "participant2.id": body.participant2.id,
+          "participant2.type": body.participant2.type,
         },
         {
-          $and: [
-            { participant1: body.participant2 },
-            { participant2: body.participant1 },
-          ]
+          "participant1.id": body.participant2.id,
+          "participant1.type": body.participant2.type,
+          "participant2.id": body.participant1.id,
+          "participant2.type": body.participant1.type,
         },
       ],
     });
@@ -1340,6 +1328,10 @@ app.post('/threads', async (req, res) => {
       });
       return;
     }
+
+    // add users' names
+    body.participant1.name = validateParticipant1.name;
+    body.participant2.name = validateParticipant2.name;
 
     // get next available thread id
     const highestIdDocument = await threadsCollection.find().sort({ id: -1 }).limit(1).toArray();
@@ -1365,7 +1357,7 @@ app.post('/threads', async (req, res) => {
 })
 
 // send messages in a thread
-app.post('/threads/:threadId', async (req, res) => {
+app.post('/api/threads/:threadId', async (req, res) => {
   try {
     const body = req.body;
     const threadId = parseInt(req.params.threadId);
@@ -1379,11 +1371,11 @@ app.post('/threads/:threadId', async (req, res) => {
       "messageText": "",
       "sender": {
         "id": "",
-        "userType": ""
+        "type": ""
       },
       "recipient": {
         "id": "",
-        "userType": ""
+        "type": ""
       }
     };
 
@@ -1394,25 +1386,24 @@ app.post('/threads/:threadId', async (req, res) => {
     }
 
     // check if thread exists
-    const threadsCollection = db.collection("Threads");
+    const threadsCollection = db.collection("threads");
     const thread = await threadsCollection.findOne({
-      $and: [
+      $or: [
         {
-          $or: [{
-            $and: [
-              { participant1: body.sender },
-              { participant2: body.recipient },
-            ]
-          },
-          {
-            $and: [
-              { participant1: body.recipient },
-              { participant2: body.sender },
-            ]
-          }],
+          "participant1.id": body.sender.id,
+          "participant1.type": body.sender.type,
+          "participant2.id": body.recipient.id,
+          "participant2.type": body.recipient.type,
+          "id": threadId,
         },
-        { id: threadId }
-      ],
+        {
+          "participant1.id": body.recipient.id,
+          "participant1.type": body.recipient.type,
+          "participant2.id": body.sender.id,
+          "participant2.type": body.sender.type,
+          "id": threadId,
+        },
+      ]
     });
 
 
@@ -1424,7 +1415,7 @@ app.post('/threads/:threadId', async (req, res) => {
 
 
     // create new message
-    const messagesCollection = db.collection("Messages");
+    const messagesCollection = db.collection("messages");
 
     const message = {
       text: body.messageText,
