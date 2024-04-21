@@ -752,11 +752,11 @@ app.post('/db/api/announcements', async (req, res) => {
   } else {
 
     try {
-      people.forEach(async function (person) {
+      people.forEach(async function(person) {
         document = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
         if (!document) { validPeople = false; }
       });
-      clubs.forEach(async function (club) {
+      clubs.forEach(async function(club) {
         document = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
         if (!document) { validClubs = false; }
       });
@@ -786,7 +786,7 @@ app.post('/db/api/announcements', async (req, res) => {
 
         if (result.acknowledged) {
           //console.log('Article successfully appended with id:', result.insertedId);        
-          people.forEach(async function (person) {
+          people.forEach(async function(person) {
             document = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
             const miniresult = await peopleCollection.updateOne(
               { sid: person },
@@ -799,7 +799,7 @@ app.post('/db/api/announcements', async (req, res) => {
             if (!miniresult.acknowledged) { res.status(500).json({ error: "announcement not added to author" }); }
           });
 
-          clubs.forEach(async function (club) {
+          clubs.forEach(async function(club) {
             clubDocument = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
             const miniresult = await clubsCollection.updateOne(
               { cid: club },
@@ -870,7 +870,7 @@ app.delete('/db/api/announcements/:id', async (req, res) => {
   try {
     const document = await collection.findOne({ id }, { projection: { _id: 0 } });
     if (document) {
-      (document.people).forEach(async function (person) {
+      (document.people).forEach(async function(person) {
         const personDocument = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
         const miniresult = await peopleCollection.updateOne(
           { sid: person },
@@ -879,7 +879,7 @@ app.delete('/db/api/announcements/:id', async (req, res) => {
         if (!miniresult.acknowledged) { res.status(500).json({ error: "announcement not added to author" }); }
       });
 
-      (document.clubs).forEach(async function (club) {
+      (document.clubs).forEach(async function(club) {
         const clubDocument = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
         const miniresult = await clubsCollection.updateOne(
           { cid: club },
@@ -959,11 +959,11 @@ app.post('/db/api/posts', async (req, res) => {
   } else {
 
     try {
-      people.forEach(async function (person) {
+      people.forEach(async function(person) {
         document = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
         if (!document) { validPeople = false; }
       });
-      clubs.forEach(async function (club) {
+      clubs.forEach(async function(club) {
         document = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
         if (!document) { validClubs = false; }
       });
@@ -996,7 +996,7 @@ app.post('/db/api/posts', async (req, res) => {
 
         if (result.acknowledged) {
           //console.log('Article successfully appended with id:', result.insertedId);        
-          people.forEach(async function (person) {
+          people.forEach(async function(person) {
             document = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
             const miniresult = await peopleCollection.updateOne(
               { sid: person },
@@ -1009,7 +1009,7 @@ app.post('/db/api/posts', async (req, res) => {
             if (!miniresult.acknowledged) { res.status(500).json({ error: "announcement not added to author" }); }
           });
 
-          clubs.forEach(async function (club) {
+          clubs.forEach(async function(club) {
             clubDocument = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
             const miniresult = await clubsCollection.updateOne(
               { cid: club },
@@ -1041,7 +1041,7 @@ app.delete('/db/api/posts/:id', async (req, res) => {
   try {
     const document = await collection.findOne({ id }, { projection: { _id: 0 } });
     if (document) {
-      (document.people).forEach(async function (person) {
+      (document.people).forEach(async function(person) {
         const personDocument = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
         const miniresult = await peopleCollection.updateOne(
           { sid: person },
@@ -1050,7 +1050,7 @@ app.delete('/db/api/posts/:id', async (req, res) => {
         if (!miniresult.acknowledged) { res.status(500).json({ error: "post not added to author" }); }
       });
 
-      (document.clubs).forEach(async function (club) {
+      (document.clubs).forEach(async function(club) {
         const clubDocument = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
         const miniresult = await clubsCollection.updateOne(
           { cid: club },
@@ -1140,9 +1140,10 @@ function validateJsonSchema(json, schema, parentPropertyName = '') {
   return resObj;
 }
 
-// checks if userType is valid (club or student) and if the user exists
-async function validateUser({ id, userType }) {
-  switch (userType) {
+// checks if type is valid (club or student) and if the user exists
+async function validateUser({ id, type }) {
+  let name;
+  switch (type) {
     case "club":
       const clubsCollection = db.collection("clubs");
       const club = await clubsCollection.findOne({ cid: id });
@@ -1150,42 +1151,44 @@ async function validateUser({ id, userType }) {
         valid: false,
         message: "User not found."
       };
+      name = club.name;
       break;
     case "student":
-      const studentsCollection = db.collection("students");
+      const studentsCollection = db.collection("people");
       const student = await studentsCollection.findOne({ sid: id });
       if (student === null) return {
         valid: false,
         message: "User not found."
       };
+      name = student.firstName + " " + student.lastName;
       break;
     default:
       return {
         valid: false,
-        message: 'userType must be either "student" or "club"'
+        message: 'type must be either "student" or "club"'
       };
   }
 
-  return { valid: true };
+  return { valid: true, name: name };
 }
 
 // get the threads associated with a user
 app.get('/threads', async (req, res) => {
   try {
     const userId = req.query.userId;
-    const userType = req.query.userType;
+    const type = req.query.type;
 
     if (userId === undefined) {
       res.status(400).send("Param userId required");
       return;
     }
 
-    if (userType === undefined) {
-      res.status(400).send("Param userType required");
+    if (type === undefined) {
+      res.status(400).send("Param type required");
       return;
     }
 
-    const userObj = { id: userId, userType: userType };
+    const userObj = { id: userId, type: type };
 
     const validateUserRes = await validateUser(userObj);
     if (validateUserRes.valid === false) {
@@ -1196,8 +1199,8 @@ app.get('/threads', async (req, res) => {
     const threadsCollection = db.collection("threads");
     const query = {
       $or: [
-        { participant1: { id: userId, userType: userType } },
-        { participant2: { id: userId, userType: userType } },
+        { participant1: { id: userId, type: type } },
+        { participant2: { id: userId, type: type } },
       ],
     };
 
@@ -1268,11 +1271,11 @@ app.post('/threads', async (req, res) => {
     const threadRequestSchema = {
       "participant1": {
         "id": "",
-        "userType": "",
+        "type": "",
       },
       "participant2": {
         "id": "",
-        "userType": "",
+        "type": "",
       },
     };
 
@@ -1283,7 +1286,7 @@ app.post('/threads', async (req, res) => {
     }
 
     // prevent threads with duplicate participants
-    if (body.participant1.id === body.participant2.id && body.participant1.userType === body.participant2.userType) {
+    if (body.participant1.id === body.participant2.id && body.participant1.type === body.participant2.type) {
       res.status(400).send("Can't create thread with duplicate participants.");
       return;
     }
@@ -1307,19 +1310,22 @@ app.post('/threads', async (req, res) => {
     const searchRes = await threadsCollection.findOne({
       $or: [
         {
-          $and: [
-            { participant1: body.participant1 },
-            { participant2: body.participant2 },
-          ]
+          "participant1.id": body.participant1.id,
+          "participant1.type": body.participant1.type,
+          "participant2.id": body.participant2.id,
+          "participant2.type": body.participant2.type,
         },
         {
-          $and: [
-            { participant1: body.participant2 },
-            { participant2: body.participant1 },
-          ]
+          "participant1.id": body.participant2.id,
+          "participant1.type": body.participant2.type,
+          "participant2.id": body.participant1.id,
+          "participant2.type": body.participant1.type,
         },
       ],
     });
+
+
+    console.log(searchRes);
 
     if (searchRes !== null) {
       res.status(409).send({
@@ -1328,6 +1334,10 @@ app.post('/threads', async (req, res) => {
       });
       return;
     }
+
+    // add users' names
+    body.participant1.name = validateParticipant1.name;
+    body.participant2.name = validateParticipant2.name;
 
     // get next available thread id
     const highestIdDocument = await threadsCollection.find().sort({ id: -1 }).limit(1).toArray();
@@ -1367,11 +1377,11 @@ app.post('/threads/:threadId', async (req, res) => {
       "messageText": "",
       "sender": {
         "id": "",
-        "userType": ""
+        "type": ""
       },
       "recipient": {
         "id": "",
-        "userType": ""
+        "type": ""
       }
     };
 
