@@ -50,7 +50,7 @@ const DisplayAnnouncements = () => {
             id,
             title,
             description,
-            date: formatDate(new Date(date))
+            date: new Date(date)
           };
         }).catch(error => {
           console.error(`Error fetching details for announcement ${id}:`, error);
@@ -58,6 +58,7 @@ const DisplayAnnouncements = () => {
         })
       )).then(events => {
         // Filter out null values in case of any errors
+        events.sort((a, b) => b.date - a.date);
         setEventsList(events.filter(event => event));
       });
     };
@@ -71,7 +72,7 @@ const DisplayAnnouncements = () => {
         {eventsList.map(event => (
           <VerticalTimelineElement
             key={event.id}
-            date={`${event.date}`}
+            date={formatDate(event.date)}
             iconStyle={{ background: 'rgb(233, 30, 99)', color: '#fff' }}
             icon={<BiCalendarEvent />}
             onTimelineElementClick={() => handleEventClick(event)}
