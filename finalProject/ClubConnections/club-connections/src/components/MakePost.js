@@ -1,45 +1,12 @@
-import React, { forwardRef, useState } from "react";
-import DatePicker from "react-datepicker";
+import React, { useState } from "react";
 import "react-datepicker/dist/react-datepicker.css";
-import { BiCalendar } from "react-icons/bi";
 import $ from 'jquery';
-
-// Custom input field to be used with the DatePicker
-const CustomInputField = forwardRef(
-  ({ value, onClick, disabled, label }, ref) => (
-    <button className="w-full p-3 border border-gray-300 bg-white rounded-lg text-left" onClick={onClick} ref={ref} disabled={disabled}>
-      <div className="flex justify-between items-center">
-        <span>{value || label}</span>
-        <BiCalendar />
-      </div>
-    </button>
-  )
-);
-
-function DatePicker1({ onChange, initialDate }) {
-  const [startDate, setStartDate] = useState(initialDate || new Date());
-
-  const handleChange = (date) => {
-    setStartDate(date);
-    if (onChange) {
-      onChange(date);
-    }
-  };
-
-  return (
-    <DatePicker
-      selected={startDate}
-      onChange={handleChange}
-      customInput={<CustomInputField label="Select Date" />}
-      showTimeSelect
-      dateFormat="MMMM d, yyyy h:mm aa"
-    />
-  );
-}
+import DatePickerRange from "./DatePickerRange";
 
 // Parent component or another component where you want to use DatePicker1
 function MakePost() {
-  const [currentDate, setCurrentDate] = useState("");
+  const [startDate, setStartDate] = useState(new Date());
+  const [endDate, setEndDate] = useState(new Date(Date.now() + 30 * 60 * 1000));
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [image, setImage] = useState('');
@@ -47,9 +14,11 @@ function MakePost() {
   const [clubs, setClubs] = useState([]);
   const [people, setPeople] = useState([]); 
 
-  const handleDateChange = (date) => {
-    setCurrentDate(date.toString());
+  const handleDateChange = (start, end) => {
+    setStartDate(start);
+    setEndDate(end);
   };
+
 
   const handleClubChange = (index, newValue) => {
     setClubs(clubs.map((club, idx) => idx === index ? newValue : club));
@@ -77,11 +46,14 @@ function MakePost() {
 
   // POST request to add a new article
   const postArticle = () => {
+    const datum = { startDate, endDate, title, description, image, tags, people, clubs };
+    console.log(datum);
     $.ajax({
       type: 'POST',
       url: './db/api/posts',
       dataType: "json",
-      data: { currentDate, title, description, image, tags },
+      contentType: "application/json",
+      data: JSON.stringify(datum),
       success: function (response) {
         const message = response.message + ' ID: ' + response.id + '\nThe page will now reload to see updates';
         alert(message);
@@ -96,11 +68,14 @@ function MakePost() {
   };
 
   return (
-    <div className="flex flex-col space-y-4">
-      <div className="text-lg font-semibold">Weather Data Management</div>
-      <h1>Selected Date and Time</h1>
-      <p>{currentDate}</p>
-      <DatePicker1 onChange={handleDateChange} />
+    <div className="flex flex-col space-y-4 bg-gray-300">
+      <div className="text-lg font-semibold">Post a Post</div>
+      <DatePickerRange className="bg-gray-100" onChange={handleDateChange}
+        startDate = {startDate}
+        endDate={endDate}
+        setStartDate={setStartDate}
+        setEndDate={setEndDate}
+      />
       <input
         type="text"
         value={title}
@@ -140,10 +115,10 @@ function MakePost() {
               className="p-2 border dark:text-black rounded"
               placeholder="Enter club name"
             />
-            <button onClick={() => handleRemoveClub(index)}>Remove</button>
+            <button onClick={() => handleRemoveClub(index)} className="px-2 py-1 bg-red-500 text-white rounded">Remove</button>
           </div>
         ))}
-        <button onClick={handleAddClub}>Add Club</button>
+        <button onClick={handleAddClub} className="px-2 py-1 bg-green-500 text-white rounded">Add Club</button>
       </div>
 
       <div>
@@ -157,10 +132,10 @@ function MakePost() {
               className="p-2 border dark:text-black rounded"
               placeholder="Enter person's name"
             />
-            <button onClick={() => handleRemovePerson(index)}>Remove</button>
+            <button onClick={() => handleRemovePerson(index)} className="px-2 py-1 bg-red-500 text-white rounded">Remove</button>
           </div>
         ))}
-        <button onClick={handleAddPerson}>Add Person</button>
+        <button onClick={handleAddPerson} className="px-2 py-1 bg-green-500 text-white rounded">Add Person</button>
       </div>
 
 
