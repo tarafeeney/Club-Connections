@@ -1,11 +1,10 @@
-import React from 'react';
-
+import { Link } from 'react-router-dom';
 function Navbar(){
     return(
         <div id='navbar'>
-            <button>Profile</button>
-            <button>Feed</button>
-            <button>Messages</button>
+            <Link to="/profile">Profile</Link>
+            <Link to="/messages">Messages</Link>
+            <Link to="/feed">Feed</Link>
             <button id='log-out'>Log Out</button>
         </div>
     )
