@@ -1394,23 +1394,22 @@ app.post('/threads/:threadId', async (req, res) => {
     // check if thread exists
     const threadsCollection = db.collection("threads");
     const thread = await threadsCollection.findOne({
-      $and: [
+      $or: [
         {
-          $or: [{
-            $and: [
-              { participant1: body.sender },
-              { participant2: body.recipient },
-            ]
-          },
-          {
-            $and: [
-              { participant1: body.recipient },
-              { participant2: body.sender },
-            ]
-          }],
+          "participant1.id": body.sender.id,
+          "participant1.type": body.sender.type,
+          "participant2.id": body.recipient.id,
+          "participant2.type": body.recipient.type,
+          "id": threadId,
         },
-        { id: threadId }
-      ],
+        {
+          "participant1.id": body.recipient.id,
+          "participant1.type": body.recipient.type,
+          "participant2.id": body.sender.id,
+          "participant2.type": body.sender.type,
+          "id": threadId,
+        },
+      ]
     });
 
 
@@ -1422,7 +1421,7 @@ app.post('/threads/:threadId', async (req, res) => {
 
 
     // create new message
-    const messagesCollection = db.collection("tessages");
+    const messagesCollection = db.collection("messages");
 
     const message = {
       text: body.messageText,
