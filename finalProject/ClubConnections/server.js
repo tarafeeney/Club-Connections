@@ -1243,15 +1243,10 @@ app.get('/threads/:threadId', async (req, res) => {
 
     const query = { threadId: threadId };
     const messagesCollection = db.collection("messages");
-    // check if any messages exist
-    if ((await messagesCollection.countDocuments(query)) === 0) {
-      res.status(400).send("No messages found");
-      return;
-    }
 
     // get all messages
     const messages = [];
-    const messageCursor = messagesCollection.find(query);
+    const messageCursor = messagesCollection.find(query).sort({ timestamp: 1 });
     for await (const message of messageCursor) {
       messages.push(message);
     }
@@ -1323,9 +1318,6 @@ app.post('/threads', async (req, res) => {
         },
       ],
     });
-
-
-    console.log(searchRes);
 
     if (searchRes !== null) {
       res.status(409).send({
