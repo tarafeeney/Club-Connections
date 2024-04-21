@@ -1048,6 +1048,7 @@ app.post('/db/api/posts', urlencodedParser, async (req, res) => {
           clubs,
           title,
           description,
+          image,
           startDate,
           endDate,
           tags

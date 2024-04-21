@@ -6,7 +6,7 @@ import $ from 'jquery';
 
 const localizer = momentLocalizer(moment);
 
-const Example = () => {
+const DisplayPost = () => {
   const [eventsList, setEventsList] = useState([]);
   const [selectedEvent, setSelectedEvent] = useState(null);
 
@@ -21,7 +21,7 @@ const Example = () => {
         url: './db/api/posts',
         dataType: "json",
         success: function (response) {
-          const postIds = response.id; 
+          const postIds = response.id;
           if (Array.isArray(postIds)) {
             fetchPostsDetails(postIds);
           }
@@ -35,18 +35,22 @@ const Example = () => {
     };
 
     const fetchPostsDetails = (postIds) => {
-      Promise.all(postIds.map(id => 
+      Promise.all(postIds.map(id =>
         $.ajax({
           type: 'GET',
           url: `./db/api/posts/${id}`,
           dataType: 'json'
         }).then(response => {
           // Assuming 'response' has the necessary data and is structured as needed.
-          const { title, description, startDate, endDate } = response.document;
+          const { title, description, image, people, clubs, tags, startDate, endDate } = response.document;
           return {
-            id, // This could be optional, if you need an id for the event
+            id,
             title,
             description,
+            image,
+            people,
+            clubs,
+            tags,
             start: new Date(startDate),
             end: new Date(endDate),
           };
@@ -74,9 +78,9 @@ const Example = () => {
         onSelectEvent={handleEventClick}
       />
       {selectedEvent && (
-        <EventModal 
-          event={selectedEvent} 
-          onClose={() => setSelectedEvent(null)} 
+        <EventModal
+          event={selectedEvent}
+          onClose={() => setSelectedEvent(null)}
         />
       )}
     </div>
@@ -84,14 +88,70 @@ const Example = () => {
 };
 
 const EventModal = ({ event, onClose }) => {
+  const [peeps, setPeeps] = useState([]);
+  const [orgs, setOrgs] = useState([]);
+
+  useEffect(() => {
+    Promise.all(event.people.map(sid =>
+      $.ajax({
+        type: 'GET',
+        url: `./db/api/people/sid/${sid}`,
+        dataType: 'json'
+      }).then(response => {
+        // Assuming 'response' has the necessary data and is structured as needed.
+        const { firstName, lastName } = response.document;
+        return `${firstName} ${lastName}`; // Return full name as a string directly.
+      }).catch(error => {
+        console.error(`Error fetching details for post ${sid}:`, error);
+        return null; // Skip this event if there's an error
+      })
+    )).then(results => {
+      // Filter out null values in case of any errors
+      setPeeps(results.filter(name => name !== null)); // Directly set the state filtering out null values
+    });
+  }, [event.people]);
+  useEffect(() => {
+    Promise.all(event.clubs.map(cid =>
+      $.ajax({
+        type: 'GET',
+        url: `./db/api/clubs/cid/${cid}`,
+        dataType: 'json'
+      }).then(response => {
+        // Assuming 'response' has the necessary data and is structured as needed.
+        const { name } = response.document;
+        return name; // Return full name as a string directly.
+      }).catch(error => {
+        console.error(`Error fetching details for post ${cid}:`, error);
+        return null; // Skip this event if there's an error
+      })
+    )).then(results => {
+      // Filter out null values in case of any errors
+      setOrgs(results.filter(name => name !== null)); // Directly set the state filtering out null values
+    });
+  }, [event.clubs]);
+  console.log(event.image)
   return (
     <div className="modal">
       <h2>{event.title}</h2>
       <p>{event.description}</p>
-      {/* ... additional event details ... */}
+      <p>Makers of the Post</p>
+      <ul>
+        {peeps.map(name => (
+          <li>{name}</li>  // Display each name in a list item
+        ))}
+      </ul>
+      <p>Hosts of the Posts</p>
+      <ul>
+        {orgs.map(name => (
+          <li>{name}</li>
+        ))}
+      </ul>
+      <p>{event.tags}</p>
+      <img src={event.image} alt="Event depiction" />
+
       <button onClick={onClose}>Close</button>
     </div>
   );
 };
 
-export default Example;
+export default DisplayPost;
