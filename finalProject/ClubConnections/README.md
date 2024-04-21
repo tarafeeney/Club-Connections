@@ -171,3 +171,7 @@ https://retool.com/blog/best-react-calendar-components
 https://jquense.github.io/react-big-calendar/examples/index.html?path=/docs/examples--example-1
 https://github.com/jquense/react-big-calendar/blob/master/stories/demos/exampleCode/basic.js
 https://www.npmjs.com/package/react-date-range
+
+timeline:
+https://github.com/stephane-monnot/react-vertical-timeline/blob/master/src/VerticalTimelineElement.js
+https://blog.logrocket.com/comparing-best-react-timeline-libraries/
