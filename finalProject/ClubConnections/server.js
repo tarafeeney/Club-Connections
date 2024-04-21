@@ -146,10 +146,6 @@ app.get('/api/students', (req, res) => {
   }
 });
 
-app.get('/api/:id', (req, res) => {
-  res.status(404).json({ 'error': '404' });
-});
-
 // Get API Requests Specified Id
 app.get('/api/posts/:id', (req, res) => {
   if (data['posts'][`${req.params.id}`]) {
@@ -1173,13 +1169,13 @@ async function validateUser({ id, type }) {
 }
 
 // get the threads associated with a user
-app.get('/threads', async (req, res) => {
+app.get('/api/threads', async (req, res) => {
   try {
-    const userId = req.query.userId;
+    const id = req.query.id;
     const type = req.query.type;
 
-    if (userId === undefined) {
-      res.status(400).send("Param userId required");
+    if (id === undefined) {
+      res.status(400).send("Param id required");
       return;
     }
 
@@ -1188,7 +1184,7 @@ app.get('/threads', async (req, res) => {
       return;
     }
 
-    const userObj = { id: userId, type: type };
+    const userObj = { id: id, type: type };
 
     const validateUserRes = await validateUser(userObj);
     if (validateUserRes.valid === false) {
@@ -1199,16 +1195,10 @@ app.get('/threads', async (req, res) => {
     const threadsCollection = db.collection("threads");
     const query = {
       $or: [
-        { participant1: { id: userId, type: type } },
-        { participant2: { id: userId, type: type } },
+        { participant1: { id: id, type: type } },
+        { participant2: { id: id, type: type } },
       ],
     };
-
-    // check if any threads exist
-    if ((await threadsCollection.countDocuments(query)) === 0) {
-      res.status(400).send("No threads found");
-      return;
-    }
 
     // get all threads
     const threads = [];
@@ -1225,7 +1215,7 @@ app.get('/threads', async (req, res) => {
 });
 
 // get messages in a thread
-app.get('/threads/:threadId', async (req, res) => {
+app.get('/api/threads/:threadId', async (req, res) => {
   try {
     const threadId = parseInt(req.params.threadId);
     if (isNaN(threadId)) {
@@ -1259,7 +1249,7 @@ app.get('/threads/:threadId', async (req, res) => {
 });
 
 // create a new thread, requires each participant's id and user type
-app.post('/threads', async (req, res) => {
+app.post('/api/threads', async (req, res) => {
   try {
     const body = req.body;
 
@@ -1355,7 +1345,7 @@ app.post('/threads', async (req, res) => {
 })
 
 // send messages in a thread
-app.post('/threads/:threadId', async (req, res) => {
+app.post('/api/threads/:threadId', async (req, res) => {
   try {
     const body = req.body;
     const threadId = parseInt(req.params.threadId);
