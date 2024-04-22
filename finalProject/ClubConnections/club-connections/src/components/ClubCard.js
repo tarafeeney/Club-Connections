@@ -1,5 +1,4 @@
 import React from 'react';
-import ProfilePic from '../pages/images/people.png'
 function ClubCard (ProfilePic, Name, Officers, Members, Posts, Announcements){
     // can be used in the Clubs page for each club
     return (
