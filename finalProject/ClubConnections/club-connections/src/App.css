@@ -4,7 +4,7 @@ html,
 body,
 #root {
   height: 100%;
-  margin: 0;
+  margin: 3%;
 }
 
 #header {
@@ -118,5 +118,28 @@ link{
   }
   to {
     transform: rotate(360deg);
+  }
+}
+
+
+.club-cards-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between; /* Adjust as needed */
+}
+
+.club-card {
+  width: 30%; /* Adjust the width as needed */
+  margin-bottom: 20px; /* Add margin at the bottom for spacing */
+}
+
+@media (max-width: 768px) {
+  .club-cards-container {
+    justify-content: flex-start; /* Adjust alignment on smaller screens */
+  }
+
+  .club-card {
+    width: 100%; /* Make cards full width on smaller screens */
+    margin-right: 0; /* Remove margin between cards */
   }
 }
