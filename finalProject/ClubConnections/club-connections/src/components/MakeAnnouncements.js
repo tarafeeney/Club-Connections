@@ -57,31 +57,30 @@ function MakeAnnouncements() {
   };
 
   return (
-    <div className="flex flex-col space-y-4 bg-gray-300">
+    <div style = {{ margin: '10px', padding: '10px', borderRadius: '20px' }} className="flex flex-col space-y-4 bg-gray-300">
       <div className="text-lg font-semibold">Post an Announcement</div>
       <input
         type="text"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         className="p-2 border dark:text-black rounded"
-        placeholder="Title of announcement"
+        placeholder="Title"
       />
       <input
         type="text"
         value={description}
         onChange={(e) => setDescription(e.target.value)}
         className="p-2 border dark:text-black rounded"
-        placeholder="Description of announcement"
+        placeholder="Description"
       />
       <input
         type="text"
         value={tags}
         onChange={(e) => setTags(e.target.value)}
         className="p-2 border dark:text-black rounded"
-        placeholder="Assign tags for announcement"
+        placeholder="Tags"
       />
       <div>
-        <h3>Clubs</h3>
         {clubs.map((club, index) => (
           <div key={index}>
             <input
@@ -90,15 +89,17 @@ function MakeAnnouncements() {
               onChange={(e) => handleClubChange(index, e.target.value)}
               className="p-2 border dark:text-black rounded"
               placeholder="Enter club name"
-            />
-            <button onClick={() => handleRemoveClub(index)} className="px-2 py-1 bg-red-500 text-white rounded">Remove</button>
+            />      
+          <button onClick={() => handleRemoveClub(index)}
+          className="px-2 py-1 bg-red-500 text-white rounded ml-2" // Adding ml-2 for left margin
+          >Remove</button>
+
           </div>
         ))}
         <button onClick={handleAddClub} className="px-2 py-1 bg-green-500 text-white rounded">Add Club</button>
       </div>
 
       <div>
-        <h3>People</h3>
         {people.map((person, index) => (
           <div key={index}>
             <input

@@ -4,18 +4,18 @@ import './App.css';
 import FullPage from './components/FullPage';
 
 function Setup(data) {
-  const items = [];
+  // const items = [];
 
-  for (i = 0; i < data.length; i++) {
-    items.push(
-      <>
-      <div id={`post${i}`}>
-        <label>Title:</label>
-        <p>{`${data}`}</p>
-      </div>
-      </>
-    )
-  }
+  // for (i = 0; i < data.length; i++) {
+  //   items.push(
+  //     <>
+  //     <div id={`post${i}`}>
+  //       <label>Title:</label>
+  //       <p>{`${data}`}</p>
+  //     </div>
+  //     </>
+  //   )
+  // }
 }
 
 function Posts() {
