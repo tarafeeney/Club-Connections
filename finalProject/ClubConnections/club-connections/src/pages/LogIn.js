@@ -23,7 +23,7 @@ function LogIn() {
     try {
       const response = await fetch(`/db/api/people/sid/${sid}`);
       const data = await response.json();
-      console.log(response);
+      console.log(response.status);
       if (response.ok) {
         // Person exists in the database, proceed with login
         console.log('Person found:', data);
