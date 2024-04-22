@@ -603,7 +603,7 @@ app.get('/db/api/clubs/cid', async (req, res) => {
     console.error(e);
   }
 });
-// /get/:id gets a specific person
+// /get/:id gets a specific club
 app.get('/db/api/clubs/cid/:cid', async (req, res) => {
   const collection = db.collection('clubs');
   try {
@@ -702,7 +702,7 @@ app.post('/db/api/clubs', urlencodedParser, async (req, res) => {
 });
 
 // put/:cid(update clubs info)
-app.put('/db/api/clubs/sid/:sid', urlencodedParser, async (req, res) => {
+app.put('/db/api/clubs/cid/:sid', urlencodedParser, async (req, res) => {
   const collection = db.collection('clubs');
   try {
     const document = await collection.findOne({ sid: req.params.sid }, { projection: { _id: 0 } });
@@ -779,7 +779,7 @@ app.put('/db/api/clubs/:id', urlencodedParser, async (req, res) => {
 });
 
 // delete/sid/:cid(delete club account)
-app.delete('/db/api/clubs/sid/:cid', async (req, res) => {
+app.delete('/db/api/clubs/cid/:cid', async (req, res) => {
   const collection = db.collection('clubs');
   try {
     const document = await collection.findOne({ cid: req.params.cid }, { projection: { _id: 0 } });
