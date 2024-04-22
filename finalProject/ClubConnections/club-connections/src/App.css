@@ -11,14 +11,14 @@ body {
   font-family: "Sora", sans-serif;
   /* padding: 2%; */
 }
-#header {
+header {
   background: linear-gradient(to right, #55C1FE 70%, #FFFFFF);
   font-family: "Sora", sans-serif;
   color:white;
   display: flex;
   flex-direction: row;
   font-weight: 800;
-  padding: 5px;
+  margin-bottom:5%;
   justify-content: space-between;
 }
 
@@ -36,11 +36,12 @@ button {
 footer {
   color:white;
   background-color: #FB5757;
+  padding: 2%;
 }
 
 #navbar {
   width: 40%;
-  top:10%;
+  padding-top:5px;
   display: flex;
   flex-direction: row;
   justify-content: space-between;
@@ -136,8 +137,8 @@ link{
 }
 
 .club-card {
-  width: 30%; /* Adjust the width as needed */
-  margin-bottom: 20px; /* Add margin at the bottom for spacing */
+  width: 30%;
+  margin-bottom: 20px;
 }
 
 @media (max-width: 768px) {

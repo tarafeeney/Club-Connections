@@ -31,7 +31,7 @@ function Clubs() {
   const [data, setPageData] = useState(null);
 
   useEffect(() => {
-    fetch('/api/clubs')
+    fetch('db/api/clubs')
       .then(response => {
         if (!response.ok) {
           throw new Error('Network response was not ok');
