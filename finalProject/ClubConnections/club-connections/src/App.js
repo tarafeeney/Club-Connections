@@ -15,8 +15,9 @@ import StudentsSpecific from './pages/StudentsSpecific';
 import AnnouncementsSpecific from './pages/AnnouncementsSpecific';
 import PostsSpecific from './pages/PostsSpecific';
 import Messages from './pages/messages';
-//import Profile from './pages/profile';
+// import ProfilePage from './pages/ProfilePage';
 import Feed from './pages/feed';
+import LogIn from './pages/LogIn';
 
 import './App.css';
 
@@ -36,8 +37,9 @@ function App() {
         <Route exact path='/announcements/:id' element={<AnnouncementsSpecific />} />
         <Route exact path='/posts/:id' element={<PostsSpecific />} />
         <Route exact path='/messages' element={<Messages />} />
-        {/*<Route exact path='/profile' element={<Profile />} />*/}
+        {/* <Route exact path='/profile' element={<ProfilePage />} /> */}
         <Route exact path='/feed' element={<Feed />} />
+        <Route exact path='/login' element={<LogIn />} />
       </Routes>
     </Router>
   );
