@@ -1,37 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
 import FullPage from '../components/FullPage';
 import ClubCard from '../components/ClubCard'; // Import your ClubCard component
-
-function Setup(data) {
-  if (!data || Object.keys(data).length === 0) {
-    return null;
-  }
-
-  return (
-    <div className="club-cards-container">
-      {Object.keys(data).map((key, index) => (
-        <ClubCard
-          key={index}
-          name={key}
-          logo={data[key]['logo']}
-          officers={data[key]['officers']}
-          members={data[key]['members']}
-          posts={data[key]['posts']}
-          announcements={data[key]['announcements']}
-          bio = {data[key]['bio']}
-          // cid = {data[key]['cid']}
-        />
-      ))}
-    </div>
-  );
-}
+import $ from 'jquery'; // If you're using jQuery
 
 function Clubs() {
-  const [data, setPageData] = useState(null);
+  const [clubsData, setClubsData] = useState([]);
 
   useEffect(() => {
-    fetch('db/api/clubs')
+    fetch('./db/api/clubs')
       .then(response => {
         if (!response.ok) {
           throw new Error('Network response was not ok');
@@ -39,18 +15,51 @@ function Clubs() {
         return response.json();
       })
       .then(data => {
-        console.log('Successfully got Data!');
-        console.log(data);
-        setPageData(data);
+        console.log('Successfully got Data!', data);
+        // Assuming `data` is an array of club IDs
+        fetchClubDetails(data.id);
       })
       .catch(error => {
-        console.error('Error fetching page data:', error);
+        console.error('Error fetching clubs data:', error);
       });
   }, []);
 
+  const fetchClubDetails = (clubIds) => {
+    Promise.all(clubIds.map(id =>
+      $.ajax({
+        type: 'GET',
+        url: `./db/api/clubs/${id}`,
+        dataType: 'json'
+      }).then(response => {
+        // Assuming 'response.document' has the necessary data
+        return response.document; // Return the full document
+      }).catch(error => {
+        console.error(`Error fetching details for club ${id}:`, error);
+        return null; // Skip this club if there's an error
+      })
+    )).then(clubs => {
+      // Filter out null values in case of any errors
+      setClubsData(clubs.filter(club => club !== null));
+    });
+  };
+
   return (
     <FullPage>
-      {Setup(data)}
+      <div className="club-cards-container">
+        {clubsData.map((club, index) => (
+          <ClubCard
+            key={index}
+            name={club.name}
+            logo={club.logo}
+            officers={club.officers}
+            members={club.members}
+            posts={club.posts}
+            announcements={club.announcements}
+            bio={club.bio}
+            cid={club.cid}
+          />
+        ))}
+      </div>
     </FullPage>
   );
 }

@@ -6,35 +6,36 @@ import FullClubCard from '../components/FullClubCard';
 function ClubsSpecific() {
   let { id } = useParams();
   console.log(id);
-  const [clubs, setClubs] = useState([]);
+  const [club, setClub] = useState();
 
   useEffect(() => {
-    fetch(`/api/clubs/${encodeURIComponent(id)}`)
+    console.log(`./db/api/clubs/cid/${id}`)
+    fetch(`./db/api/clubs/cid/${id}`)
       .then(response => {
         if (!response.ok) {
           throw new Error('Network response was not ok');
         }
-        return response.json();
+        console.log("response: ", response);
+        return response.document;
       })
       .then(data => {
         console.log('Successfully got Data!');
         console.log(data);
-        setClubs([data]); // Wrap single club data in an array
+        setClub(data); // Wrap single club data in an array
       })
       .catch(error => {
         console.error('Error fetching page data:', error);
-        setClubs([]); // Set empty array to trigger rendering of 404 message
+        setClub(); // Set empty array to trigger rendering of 404 message
       });
   }, []);
-
+  console.log(club);
   return (
     <FullPage>
-      {clubs.length > 0 ? (
-        clubs.map((club, index) => (
+      
           <FullClubCard
-            key={index}
+            key={club.id}
+            name={club.name}
             logo={club.logo}
-            name={id}
             officers={club.officers}
             members={club.members}
             posts={club.posts}
@@ -42,10 +43,6 @@ function ClubsSpecific() {
             bio={club.bio}
             cid={club.cid}
           />
-        ))
-      ) : (
-        <h1>404 Error! Please put in a proper club!</h1>
-      )}
     </FullPage>
   );
 }
