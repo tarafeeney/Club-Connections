@@ -19,9 +19,10 @@ function LogIn() {
       return;
     }
 
-    const sid = emailPrefix; // SID is the email prefix
+    const sid = emailPrefix;
+    console.log(emailPrefix);
     try {
-      const response = await fetch(`/db/api/people/sid/${sid}`);
+      const response = await fetch(`/db/api/people/sid?sid=${encodeURIComponent(sid)}`);
       const data = await response.json();
       console.log(response.status);
       if (response.ok) {
