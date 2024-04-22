@@ -7,6 +7,7 @@ import HomePage from './pages/HomePage';
 import Clubs from './pages/Clubs';
 import Students from './pages/Students';
 import Announcements from './pages/Announcements';
+import Feed from './pages/Feed';
 
 import ClubsSpecific from './pages/ClubsSpecific';
 import StudentsSpecific from './pages/StudentsSpecific';
@@ -30,6 +31,7 @@ function App() {
         <Route exact path='/students/:id' element={<StudentsSpecific />} />
         <Route exact path='/announcements/:id' element={<AnnouncementsSpecific />} />
         <Route exact path='/posts/:id' element={<PostsSpecific />} />
+        <Route exact path='/feed' element={<Feed />} />
       </Routes>
     </Router>
   );
