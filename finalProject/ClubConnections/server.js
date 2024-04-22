@@ -119,7 +119,10 @@ app.get('/auth/microsoft', passport.authenticate('microsoft'));
 
 app.get('/auth/microsoft/callback', passport.authenticate('microsoft', { failureRedirect: '/login' }), async (req, res) => {
   if (req.user.emails[0].value.endsWith('@rpi.edu')) {
-    const existingStudent = await db.collection('people').findOne({ sid: req.user.emails[0].value });
+    const email = req.user.emails[0].value;
+    const parts = email.split('@');
+    const username = parts[0]; // This will be the part before '@rpi.edu'
+    const existingStudent = await db.collection('people').findOne({ sid: username });
     if (existingStudent) {
       console.log('User already exists in database:', req.user);
 
@@ -137,9 +140,6 @@ app.get('/auth/microsoft/callback', passport.authenticate('microsoft', { failure
       const collection = db.collection('people');
 
       try {
-        const email = req.user.emails[0].value;
-        const parts = email.split('@');
-        const username = parts[0]; // This will be the part before '@rpi.edu'
         // await client.connect();
         const highestIdDocument = await collection.find().sort({ id: -1 }).limit(1).toArray();
     
