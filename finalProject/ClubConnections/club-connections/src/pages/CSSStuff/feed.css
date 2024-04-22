@@ -83,7 +83,7 @@
 .photo1 {
   width: 30%;
   height: 30%;
-  background: url("images/v9_18.png");
+  background: url("../images/v9_18.png");
   background-repeat: no-repeat;
   background-position: center center;
   background-size: cover;
@@ -172,7 +172,7 @@
 .photo3 {
   width: 80%;
   height: 43%;
-  background: url("images/v9_25.png");
+  background: url("../images/v9_25.png");
   background-repeat: no-repeat;
   background-position: center center;
   background-size: cover;
