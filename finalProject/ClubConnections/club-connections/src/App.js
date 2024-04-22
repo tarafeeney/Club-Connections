@@ -7,6 +7,7 @@ import HomePage from './pages/HomePage';
 import Clubs from './pages/Clubs';
 import Students from './pages/Students';
 import Announcements from './pages/Announcements';
+import Feed from './pages/Feed';
 import Profile from './pages/Profile';
 
 import ClubsSpecific from './pages/ClubsSpecific';
