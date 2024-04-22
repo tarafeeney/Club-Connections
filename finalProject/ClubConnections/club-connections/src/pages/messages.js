@@ -1,5 +1,5 @@
 import React from 'react';
-import './Messages.css';
+import './messages.css';
 import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom';
 
 
