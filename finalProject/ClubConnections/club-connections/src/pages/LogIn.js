@@ -22,7 +22,7 @@ function LogIn() {
     const sid = emailPrefix;
     console.log(emailPrefix);
     try {
-      const response = await fetch(`/db/api/people/sid?sid=${encodeURIComponent(sid)}`);
+      const response = await fetch(`/db/api/people/sid/${encodeURIComponent(sid)}`);
       const data = await response.json();
       console.log(response.status);
       if (response.ok) {

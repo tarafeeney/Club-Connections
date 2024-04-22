@@ -19,6 +19,8 @@ function Setup(data) {
           members={data[key]['members']}
           posts={data[key]['posts']}
           announcements={data[key]['announcements']}
+          bio = {data[key]['bio']}
+          // cid = {data[key]['cid']}
         />
       ))}
     </div>

@@ -603,7 +603,7 @@ app.get('/db/api/clubs/cid', async (req, res) => {
     console.error(e);
   }
 });
-// /get/:id gets a specific person
+// /get/:id gets a specific club
 app.get('/db/api/clubs/cid/:cid', async (req, res) => {
   const collection = db.collection('clubs');
   try {

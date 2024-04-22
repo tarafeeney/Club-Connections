@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import FullPage from '../components/FullPage';
-import ClubCard from '../components/ClubCard';
+import FullClubCard from '../components/FullClubCard';
 
 function ClubsSpecific() {
   let { id } = useParams();
@@ -31,7 +31,7 @@ function ClubsSpecific() {
     <FullPage>
       {clubs.length > 0 ? (
         clubs.map((club, index) => (
-          <ClubCard
+          <FullClubCard
             key={index}
             logo={club.logo}
             name={id}
@@ -39,6 +39,8 @@ function ClubsSpecific() {
             members={club.members}
             posts={club.posts}
             announcements={club.announcements}
+            bio={club.bio}
+            cid={club.cid}
           />
         ))
       ) : (
