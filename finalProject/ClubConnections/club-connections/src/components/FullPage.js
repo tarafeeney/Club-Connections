@@ -6,7 +6,10 @@ function FullPage({ children }) {
   return (
     <div className='box'>
       <div className='box-container'>
-        <div className='down header'>
+        <Header />
+        {children}
+        <Footer />
+        {/* <div className='down header'>
           <Header></Header>
         </div>
         <div className='down content'>
@@ -14,7 +17,7 @@ function FullPage({ children }) {
         </div>
         <div className='down footer'>
           <Footer></Footer>
-        </div>
+        </div> */}
       </div>
     </div>
   );
