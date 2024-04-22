@@ -9,7 +9,7 @@ import Students from './pages/Students';
 import Announcements from './pages/Announcements';
 // import PostCalendar from './pages/PostCalendar';
 import Profile from './pages/Profile';
-import Feed from './pages/Feed';
+import Feed from './pages/Feed.js';
 
 import ClubsSpecific from './pages/ClubsSpecific';
 import StudentsSpecific from './pages/StudentsSpecific';

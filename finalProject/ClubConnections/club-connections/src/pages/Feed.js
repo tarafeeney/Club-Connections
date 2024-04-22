@@ -1,5 +1,5 @@
 import React from 'react';
-import './feed.css';
+import './CSSStuff/feed.css';
 import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom';
 
 const Feed = () => {
