@@ -16,7 +16,7 @@ import AnnouncementsSpecific from './pages/AnnouncementsSpecific';
 import PostsSpecific from './pages/PostsSpecific';
 import Messages from './pages/messages';
 // import ProfilePage from './pages/ProfilePage';
-import Feed from './pages/feed';
+// import Feed from './pages/Feed';
 import LogIn from './pages/LogIn';
 
 import './App.css';
