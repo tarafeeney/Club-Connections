@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import "react-datepicker/dist/react-datepicker.css";
 import $ from 'jquery';
 import DatePickerRange from "./DatePickerRange";
-import { initialize } from "passport";
 
 // Parent component or another component where you want to use DatePicker1
 function MakePost( {cid, sid} ) {
