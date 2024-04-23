@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import FullPage from '../components/FullPage';
+import ProfileCard from '../components/ProfileCard';
 import './Profile.css';
 
 function Profile() {
@@ -39,6 +40,11 @@ function Profile() {
 
   const handleSubmit = (event) => {
     event.preventDefault();
+
+    if (!formValues.firstName.trim() || !formValues.lastName.trim()) {
+      alert('First name and last name cannot be empty.');
+      return;
+    }
     fetch(`db/api/people/sid/kois`, {
       method: 'PUT',
       headers: {
@@ -53,6 +59,12 @@ function Profile() {
       console.log('Profile updated successfully!');
       // Update the profile state with new values after successful PUT request
       setProfile(formValues);
+
+      setFormValues(prevValues => ({
+        ...prevValues,
+        firstName: '',
+        lastName: ''
+      }));
     })
     .catch(error => console.error('Error updating profile:', error));
   };
@@ -124,7 +136,10 @@ function Profile() {
 
   return (
     <FullPage>
-      <div className='profile'>
+      
+      <div className='profileForProfile'>
+        <div className='top-section'>
+        <ProfileCard className="profile-card"/>
         <div className='profile-info'>
           <h1>Welcome to Club Connections, {profile.firstName}!</h1>
           <div><strong>First Name:</strong> {profile.firstName}</div>
@@ -133,6 +148,7 @@ function Profile() {
             <strong>Clubs:</strong>
             {profile.clubs.length > 0 ? profile.clubs.join(', ') : 'Not a member of any clubs yet'}
           </div>
+        </div>
         </div>
         <form onSubmit={handleSubmit}>
           <input
@@ -160,6 +176,7 @@ function Profile() {
           <button type="submit">Update Profile</button>
         </form>
       </div>
+      <ProfileCard />
     </FullPage>
 
   );

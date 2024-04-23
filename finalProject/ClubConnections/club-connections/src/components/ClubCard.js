@@ -28,4 +28,3 @@ function ClubCard({ name, logo, officers, members, posts, announcements, bio, ci
 }
 
 export default ClubCard;
-

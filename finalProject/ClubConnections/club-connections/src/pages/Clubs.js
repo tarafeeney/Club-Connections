@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import FullPage from '../components/FullPage';
 import ClubCard from '../components/ClubCard'; // Import your ClubCard component
+
 import $ from 'jquery'; // If you're using jQuery
 
 function Clubs() {
@@ -63,5 +64,4 @@ function Clubs() {
     </FullPage>
   );
 }
-
 export default Clubs;

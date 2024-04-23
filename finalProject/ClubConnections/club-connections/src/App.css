@@ -3,7 +3,7 @@
 html,
 #root {
   height: 100%;
-  margin: 0;
+  margin: 3%;
 }
 body {
   height: 100%;
@@ -121,6 +121,10 @@ link{
   background-color: rgb(161, 157, 157);
 }
 
+.down.footer {
+  background-color: rgb(74, 70, 70);
+}
+
 /* Old Keyframes */
 
 
@@ -140,8 +144,8 @@ link{
 }
 
 .club-card {
-  width: 30%;
-  margin-bottom: 20px;
+  width: 30%; /* Adjust the width as needed */
+  margin-bottom: 20px; /* Add margin at the bottom for spacing */
 }
 
 @media (max-width: 768px) {
