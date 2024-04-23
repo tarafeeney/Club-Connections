@@ -136,7 +136,10 @@ function Profile() {
 
   return (
     <FullPage>
+      
       <div className='profileForProfile'>
+        <div className='top-section'>
+        <ProfileCard className="profile-card"/>
         <div className='profile-info'>
           <h1>Welcome to Club Connections, {profile.firstName}!</h1>
           <div><strong>First Name:</strong> {profile.firstName}</div>
@@ -145,6 +148,7 @@ function Profile() {
             <strong>Clubs:</strong>
             {profile.clubs.length > 0 ? profile.clubs.join(', ') : 'Not a member of any clubs yet'}
           </div>
+        </div>
         </div>
         <form onSubmit={handleSubmit}>
           <input
