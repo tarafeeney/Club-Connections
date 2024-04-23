@@ -9,6 +9,13 @@ function Navbar() {
     const storedToken = localStorage.getItem('token');
     const [token, setToken] = useState(tokenParam || storedToken);
     const [isLoggedIn, setIsLoggedIn] = useState(!!token);
+    
+    let tokenData;
+    let admin;
+    if (token) {
+        tokenData = JSON.parse(atob(token.split('.')[1]));
+        admin = tokenData.isAdmin;
+    }
 
     return (
         <div id='navbar'>
@@ -20,6 +27,11 @@ function Navbar() {
                 <Link to="/messages">Messages</Link>
                 </>
             ) : null}
+            {admin ? (
+                <Link to="/admin">Admin</Link>
+            ) : (
+                null
+            )}
             <Login></Login>
         </div>
     );

@@ -4,7 +4,6 @@ import MessagesView from "../components/MessagesView";
 import ThreadsList from "../components/ThreadsList";
 import FullPage from '../components/FullPage';
 
-
 function Messages() {
   function formEventToJson(e) {
     e.preventDefault();
@@ -13,7 +12,6 @@ function Messages() {
     console.log(res);
     return res;
   }
-
 
   const [selectedThread, setSelectedThread] = useState(null);
 
