@@ -10,6 +10,9 @@ function Navbar() {
     const [token, setToken] = useState(tokenParam || storedToken);
     const [isLoggedIn, setIsLoggedIn] = useState(!!token);
 
+    const tokenData = JSON.parse(atob(token.split('.')[1]));
+    const admin = tokenData.isAdmin;
+
     return (
         <div id='navbar'>
             <Link to="/feed">Feed</Link>
@@ -20,6 +23,11 @@ function Navbar() {
                 <Link to="/messages">Messages</Link>
                 </>
             ) : null}
+            {admin ? (
+                <Link to="/admin">Admin</Link>
+            ) : (
+                null
+            )}
             <Login></Login>
         </div>
     );

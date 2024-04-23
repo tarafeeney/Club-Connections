@@ -1701,6 +1701,14 @@ app.get('/ClubAdmin/:cid', async (req, res) => {
   }
 });
 
+app.get('/admin', async (req, res) => {
+  if (req.session && req.session.isAdmin) {
+    res.sendFile(path.join(__dirname, './club-connections/build', 'index.html'));
+  } else {
+    res.redirect('/');
+  }
+});
+
 
 // Handle other routes by serving the React app
 app.get('*', (req, res) => {
