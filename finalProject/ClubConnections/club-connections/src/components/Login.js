@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { redirect, useLocation } from 'react-router-dom';
 
 const MicrosoftLoginButton = () => {
   const location = useLocation();
@@ -15,6 +15,7 @@ const MicrosoftLoginButton = () => {
       localStorage.setItem('token', tokenParam);
       setToken(tokenParam);
       setIsLoggedIn(true);
+      window.location.href = '/';
     }
   }, [tokenParam, storedToken]);
 
