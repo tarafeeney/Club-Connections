@@ -18,7 +18,7 @@ function ClubAdmin() {
       <DisplayPosts cid={cid}/>
       <MakePost cid={cid} sid={sid}/>
       <DisplayAnnouncements userClubSet={new Set([cid])}/>
-      <MakeAnnouncements userClubSet={new Set([cid])}/>
+      <MakeAnnouncements cid={cid} sid={sid}/>
     </FullPage>
   );
 }
