@@ -13,15 +13,6 @@ function Messages() {
     return res;
   }
 
-function Messages() {
-  function formEventToJson(e) {
-    e.preventDefault();
-    const formData = new FormData(e.target);
-    const res = Object.fromEntries(formData.entries());
-    console.log(res);
-    return res;
-  }
-
   const [selectedThread, setSelectedThread] = useState(null);
 
   // change this eventually
@@ -34,7 +25,6 @@ function Messages() {
 
 
   return (
-
     <FullPage>
       <div className="container" class="container"> 
       <div className="threadList" class = "threadList">
