@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom';
 
 // Different Pages
@@ -15,7 +15,8 @@ import ClubsSpecific from './pages/ClubsSpecific';
 import StudentsSpecific from './pages/StudentsSpecific';
 import AnnouncementsSpecific from './pages/AnnouncementsSpecific';
 import PostsSpecific from './pages/PostsSpecific';
-import Messages from './pages/messages';
+import Messages from './pages/Messages';
+//import Profile from './pages/profile';
 // import ProfilePage from './pages/ProfilePage';
 import LogIn from './pages/LogIn';
 
@@ -23,6 +24,22 @@ import './App.css';
 
 // The App
 function App() {
+  useEffect(() => {
+    const checkTokenExpiration = () => {
+      const token = localStorage.getItem('token');
+      if (token) {
+        const tokenData = JSON.parse(atob(token.split('.')[1]));
+        const expirationTime = tokenData.exp * 1000;
+        if (expirationTime < Date.now()) {
+          localStorage.removeItem('token');
+          window.location.href = '/logout';
+        }
+      }
+    };
+
+    checkTokenExpiration();
+  }, []);
+
   return (
     <Router>
       <Routes>
