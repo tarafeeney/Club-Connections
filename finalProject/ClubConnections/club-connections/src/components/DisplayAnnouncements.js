@@ -98,6 +98,47 @@ const DisplayAnnouncements = ({ cid }) => {
 };
 
 const EventModal = ({ event, onClose }) => {
+  const [peeps, setPeeps] = useState([]);
+  const [orgs, setOrgs] = useState([]);
+
+  useEffect(() => {
+    Promise.all(event.people.map(sid =>
+      $.ajax({
+        type: 'GET',
+        url: `./db/api/people/sid/${sid}`,
+        dataType: 'json'
+      }).then(response => {
+        // Assuming 'response' has the necessary data and is structured as needed.
+        const { firstName, lastName } = response.document;
+        return `${firstName} ${lastName}`; // Return full name as a string directly.
+      }).catch(error => {
+        console.error(`Error fetching details for post ${sid}:`, error);
+        return null; // Skip this event if there's an error
+      })
+    )).then(results => {
+      // Filter out null values in case of any errors
+      setPeeps(results.filter(name => name !== null)); // Directly set the state filtering out null values
+    });
+  }, [event.people]);
+  useEffect(() => {
+    Promise.all(event.clubs.map(cid =>
+      $.ajax({
+        type: 'GET',
+        url: `./db/api/clubs/cid/${cid}`,
+        dataType: 'json'
+      }).then(response => {
+        // Assuming 'response' has the necessary data and is structured as needed.
+        const { name } = response.document;
+        return name; // Return full name as a string directly.
+      }).catch(error => {
+        console.error(`Error fetching details for post ${cid}:`, error);
+        return null; // Skip this event if there's an error
+      })
+    )).then(results => {
+      // Filter out null values in case of any errors
+      setOrgs(results.filter(name => name !== null)); // Directly set the state filtering out null values
+    });
+  }, [event.clubs]);
   // The modal's content, similar structure can be kept or adjusted as necessary
   return (
     <div className="modal p-6 bg-white rounded-lg shadow-md flex items-center justify-between">
