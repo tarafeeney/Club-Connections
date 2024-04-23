@@ -153,6 +153,7 @@ function Profile() {
         <ProfileCard className="profile-card"/>
         <div className='profile-info'>
           <h1>Welcome to Club Connections, {profile.firstName}!</h1>
+          <br></br>
           <div><strong>First Name:</strong> {profile.firstName}</div>
           <div><strong>Last Name:</strong> {profile.lastName}</div>
           <div>
@@ -182,8 +183,8 @@ function Profile() {
             onChange={(e) => setClubInput(e.target.value)}
             placeholder="Enter club name"
           />
-          <button type="button" onClick={handleAddClub}>Add Club</button>
-          <button type="button" onClick={handleDeleteClub}>Delete Club</button>
+          <button type="button" onClick={handleAddClub}>Add Club</button> <br></br>
+          <button type="button" onClick={handleDeleteClub}>Delete Club</button> <br></br>
           <button type="submit">Update Profile</button>
         </form>
       </div>

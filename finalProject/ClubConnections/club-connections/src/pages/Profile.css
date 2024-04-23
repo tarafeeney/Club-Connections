@@ -7,6 +7,10 @@
   width: 100%; /* Full width */
 }
 
+.h1{
+  text-align : center;
+}
+
 .top-section {
   box-sizing: border-box;
     display: flex;
@@ -18,7 +22,7 @@
 
 .profile-card, .profile-info {
   flex: 1;
-  padding: 10px;
+  padding: 10%;
 }
 
 .profile-card{
@@ -27,6 +31,8 @@
 
 .profile-info{
   font-size: larger;
+  top: '50%'; 
+  left: '50%'; 
 }
 
 .profileForProfile > div {

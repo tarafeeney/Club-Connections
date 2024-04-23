@@ -19,7 +19,6 @@ function Navbar() {
 
     return (
         <div id='navbar'>
-            <Link to="/feed">Feed</Link>
             <Link to="/clubs">Clubs</Link>
             {isLoggedIn ? (
                 <>

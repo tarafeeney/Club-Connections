@@ -50,15 +50,6 @@
   padding: 20px;
 }
 
-.threadlist {
-  width: 30%; /* Adjust width as needed */
-}
-
-.message-container {
-  width: 70%; /* Adjust width as needed */
-  padding-left: 20px; /* Add padding to create space between thread list and message list */
-  border-left: 1px solid #ccc; /* Add border to separate thread list and message list */
-}
 .container {
   display: flex;
   justify-content: space-between; /* Align items with space between */
@@ -82,10 +73,14 @@
 
 .threadList {
   width: 30%; /* Adjust width as needed */
+  overflow-y: auto;
+  /* height: 50%; */
 }
 
 .focusedThread{
   width: 70%; /* Adjust width as needed */
   padding-left: 20px; /* Add padding to create space between thread list and message list */
   border-left: 1px solid #ccc; /* Add border to separate thread list and message list */
+  overflow-y: auto;
+  height: 70%; 
 }
