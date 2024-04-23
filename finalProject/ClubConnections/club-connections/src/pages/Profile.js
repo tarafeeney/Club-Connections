@@ -3,7 +3,10 @@ import FullPage from '../components/FullPage';
 import ProfileCard from '../components/ProfileCard';
 import './Profile.css';
 
+
+
 function Profile() {
+  const [sid, setSid] = useState(null);
   const [profile, setProfile] = useState({
     firstName: '',
     lastName: '',
@@ -15,26 +18,34 @@ function Profile() {
     lastName: '',
     clubs: [],
   });
-
   useEffect(() => {
-  fetch(`/db/api/people/sid/kois`)
-    .then(response => {
-      if (!response.ok) {
-        throw new Error('Network response was not ok');
-      }
-      return response.json();
-    })
-    .then(data => {
-      const profileData = data.document; // Ensure this matches the actual response structure
-      setProfile({
-        firstName: profileData.firstName || '', 
-        lastName: profileData.lastName || '',   
-        clubs: profileData.clubs || [],
-      });
-      // Do not set formValues here if you want the form to start empty
-    })    
-    .catch(error => console.error('Error fetching profile:', error));
-}, []);
+    const token = localStorage.getItem('token');
+    if (token) {
+      const tokenData = JSON.parse(atob(token.split('.')[1]));
+      setSid(tokenData.sid); // Set the sid in state
+    }
+  }, []);
+  
+  useEffect(() => {
+    if (sid) {
+      fetch(`/db/api/people/sid/${sid}`)
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Network response was not ok');
+          }
+          return response.json();
+        })
+        .then(data => {
+          const profileData = data.document; // Make sure the response has this structure
+          setProfile({
+            firstName: profileData.firstName || '',
+            lastName: profileData.lastName || '',
+            clubs: profileData.clubs || [],
+          });
+        })
+        .catch(error => console.error('Error fetching profile:', error));
+    }
+  }, [sid]);
 
 
 
@@ -45,7 +56,7 @@ function Profile() {
       alert('First name and last name cannot be empty.');
       return;
     }
-    fetch(`db/api/people/sid/kois`, {
+    fetch(`db/api/people/sid/${sid}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -74,7 +85,7 @@ function Profile() {
   const [clubInput, setClubInput] = useState('');
 
   const handleUpdateClubs = (updatedClubs) => {
-    fetch(`/db/api/people/sid/kois`, {
+    fetch(`/db/api/people/sid/${sid}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -142,6 +153,7 @@ function Profile() {
         <ProfileCard className="profile-card"/>
         <div className='profile-info'>
           <h1>Welcome to Club Connections, {profile.firstName}!</h1>
+          <br></br>
           <div><strong>First Name:</strong> {profile.firstName}</div>
           <div><strong>Last Name:</strong> {profile.lastName}</div>
           <div>
@@ -171,8 +183,8 @@ function Profile() {
             onChange={(e) => setClubInput(e.target.value)}
             placeholder="Enter club name"
           />
-          <button type="button" onClick={handleAddClub}>Add Club</button>
-          <button type="button" onClick={handleDeleteClub}>Delete Club</button>
+          <button type="button" onClick={handleAddClub}>Add Club</button> <br></br>
+          <button type="button" onClick={handleDeleteClub}>Delete Club</button> <br></br>
           <button type="submit">Update Profile</button>
         </form>
       </div>
