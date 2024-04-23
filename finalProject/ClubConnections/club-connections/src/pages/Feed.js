@@ -1,8 +1,8 @@
 import React from 'react';
-import './feed.css';
+import './CSSStuff/feed.css';
 import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom';
 
-const feed = () => {
+const Feed = () => {
   return( 
     <div>
         <div className="feedBackground"></div>
@@ -29,4 +29,4 @@ const feed = () => {
   </div>
   );
 }
-export default feed;
+export default Feed;

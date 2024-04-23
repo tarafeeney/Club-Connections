@@ -1,53 +1,38 @@
-const express = require('express');
-const cors = require('cors');
-const path = require('path');
-const bodyParser = require('body-parser')
-const urlencodedParser = bodyParser.urlencoded({ extended: false })
-const fs = require('fs');
-const fetch = require('node-fetch');
-const moment = require('moment');
 require('dotenv').config();
 
+// Initialize MongoDB client and database
 const { MongoClient } = require('mongodb');
 const client = new MongoClient(process.env.MONGODB);
 const db = client.db("ClubConnections");
 
+// Import necessary modules
+const express = require('express');
+const cors = require('cors');
+const path = require('path');
+const bodyParser = require('body-parser');
+const session = require('express-session');
+const passport = require('passport');
+const MicrosoftStrategy = require('passport-microsoft').Strategy;
+const MongoDBStore = require('connect-mongodb-session')(session);
+const fs = require('fs');
+const fetch = require('node-fetch');
+const moment = require('moment');
+const urlencodedParser = bodyParser.urlencoded({ extended: false })
+
+// Initialize Express app
 const app = express();
 const port = 3000;
 
-// Prepares data and sends it to user.
+// Use CORS middleware
 app.use(cors());
+
+// Serve static files from the 'build' directory
 app.use('/', express.static(path.join(__dirname, './club-connections/build')));
+
+// Parse JSON bodies
 app.use(bodyParser.json());
 
-async function startServer() {
-  await client.connect();
-  console.log('MongoDB connected.');
-
-  process.on('SIGINT', async () => {
-    await client.close();
-    console.log('MongoDB connection closed.');
-  });
-}
-
-startServer();
-
-// read data file into global data object
-function readDataFile() {
-  data = require('./data.json');
-}
-
-// overwrite data file with contents of global data object
-async function writeDataFile() {
-  let success = true;
-  await fs.writeFile('./data.json', JSON.stringify(data), (err) => {
-    if (err) {
-      success = false;
-    }
-  });
-  return success;
-}
-
+// Student Schema
 const studentSchema = {
   "firstName": "",
   "lastName": "",
@@ -58,13 +43,149 @@ const studentSchema = {
   "announcements": [],
 };
 
-let data = require('./data.json');
-const { sign } = require('crypto');
-
-app.listen(port, () => {
-  console.log(`Server is running at http://localhost:${port}`);
+// Initialize MongoDB session store
+const store = new MongoDBStore({
+  uri: process.env.MONGODB,
+  collection: 'sessions'
 });
 
+// Configure Express session
+app.use(session({
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: true,
+  store: store
+}));
+
+// Initialize Passport and session
+app.use(passport.initialize());
+app.use(passport.session());
+
+// Serialize and deserialize user for Passport
+passport.serializeUser(function(user, done) {
+  done(null, user);
+});
+
+passport.deserializeUser(function(user, done) {
+  done(null, user);
+});
+
+// Configure Microsoft authentication strategy
+passport.use(new MicrosoftStrategy({
+  clientID: process.env.MICROSOFT_CLIENT_ID,
+  clientSecret: process.env.MICROSOFT_CLIENT_SECRET,
+  callbackURL: 'http://localhost:3000/auth/microsoft/callback',
+  authorizationURL: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
+  tokenURL: 'https://login.microsoftonline.com/common/oauth2/v2.0/token',
+  scope: ['https://graph.microsoft.com/user.read']
+}, function(accessToken, refreshToken, profile, done) {
+  return done(null, profile);
+}));
+
+// Start the server and connect to MongoDB
+async function startServer() {
+  await client.connect();
+  console.log('MongoDB connected.');
+
+  process.on('SIGINT', async () => {
+    await client.close();
+    console.log('MongoDB connection closed.');
+  });
+
+  app.listen(port, () => {
+    console.log(`Server is running at http://localhost:${port}`);
+  });
+}
+
+startServer();
+
+const crypto = require('crypto');
+
+const generateSecret = () => {
+  return crypto.randomBytes(64).toString('hex');
+};
+
+console.log(generateSecret());
+
+
+// Kill Switch
+process.on('SIGINT', () => {
+  console.log('Received SIGINT. Shutting down...');
+  process.exit(0);
+});
+
+// Handle authentication routes
+app.get('/auth/microsoft', passport.authenticate('microsoft'));
+
+app.get('/auth/microsoft/callback', passport.authenticate('microsoft', { failureRedirect: '/login' }), async (req, res) => {
+  if (req.user.emails[0].value.endsWith('@rpi.edu')) {
+    const email = req.user.emails[0].value;
+    const parts = email.split('@');
+    const username = parts[0]; // This will be the part before '@rpi.edu'
+    const existingStudent = await db.collection('people').findOne({ sid: username });
+    if (existingStudent) {
+      console.log('User already exists in database:', req.user);
+
+      if (existingStudent.admin) {
+        req.session.isAdmin = true;
+      } else {
+        req.session.isAdmin = false;
+      }
+
+      req.session.officer = existingStudent.officer;
+      console.log('Session:', req.session);
+    } else {
+      console.log('New student:', req.user);
+      
+      const collection = db.collection('people');
+
+      try {
+        // await client.connect();
+        const highestIdDocument = await collection.find().sort({ id: -1 }).limit(1).toArray();
+    
+        let nextId = 0;
+        if (highestIdDocument.length > 0) {
+          nextId = highestIdDocument[0].id + 1;
+        }
+    
+        const person = {
+          firstName: req.user.name.givenName,
+          lastName: req.user.name.familyName,
+          sid: username,
+          admin : false,
+          clubs: [],
+          posts: [],
+          officer : [],
+          announcements: [],
+          messages: [],
+          id: nextId
+        };
+    
+        const result = await collection.insertOne(person);
+    
+        if (result.acknowledged) {
+          console.log('User added to database:', req.user);
+        }
+
+        req.session.isAdmin = false;
+        req.session.officer = [];
+      } catch (e) {
+        console.log('Error user not added to database:', req.user);
+      }
+    }
+  } else {
+    console.log('Unauthorized user:', req.user);
+  }
+  res.redirect('/');
+});
+
+
+// Define a route for logging out
+app.get('/logout', (req, res) => {
+  console.log("Logged out session: " + req.session);
+  req.logout();
+  res.redirect('/');
+});
 
 // Post
 app.post('/posts', (req, res) => {
@@ -311,47 +432,47 @@ app.get('/db/api/people/:id', async (req, res) => {
 
 // post(sign up page)
 // /post - this will be the sign up button, when there are valid fields full, we will allow a person to make an account and have it uploaded to the database
-app.post('/db/api/people', urlencodedParser, async (req, res) => {
-  const collection = db.collection('people');
+// app.post('/db/api/people', urlencodedParser, async (req, res) => {
+//   const collection = db.collection('people');
 
-  if (!req.body.firstName || !req.body.lastName || !req.body.sid || !req.body.password) {
-    res.status(500).json({ error: 'Not all fields filled out' });
-  }
+//   if (!req.body.firstName || !req.body.lastName || !req.body.sid || !req.body.password) {
+//     res.status(500).json({ error: 'Not all fields filled out' });
+//   }
 
-  try {
-    // await client.connect();
-    const highestIdDocument = await collection.find().sort({ id: -1 }).limit(1).toArray();
+//   try {
+//     // await client.connect();
+//     const highestIdDocument = await collection.find().sort({ id: -1 }).limit(1).toArray();
 
-    let nextId = 0;
-    if (highestIdDocument.length > 0) {
-      nextId = highestIdDocument[0].id + 1;
-    }
+//     let nextId = 0;
+//     if (highestIdDocument.length > 0) {
+//       nextId = highestIdDocument[0].id + 1;
+//     }
 
-    const person = {
-      id: nextId,
-      firstName: req.body.firstName,
-      lastName: req.body.lastName,
-      sid: req.body.sid,
-      password: req.body.password,
-      clubs: [],
-      posts: [],
-      announcements: [],
-      messages: []
-    };
+//     const person = {
+//       id: nextId,
+//       firstName: req.body.firstName,
+//       lastName: req.body.lastName,
+//       sid: req.body.sid,
+//       password: req.body.password,
+//       clubs: [],
+//       posts: [],
+//       announcements: [],
+//       messages: []
+//     };
 
-    const result = await collection.insertOne(person);
+//     const result = await collection.insertOne(person);
 
-    if (result.acknowledged) {
-      //console.log('Article successfully appended with id:', result.insertedId);
-      res.status(200).json({ message: 'POST request successful, person added to system!', id: nextId });
-    } else {
-      throw new Error('Insertion of the person was not acknowledged.');
-    }
-  } catch (e) {
-    //console.error('Error with updating article:', e);
-    res.status(500).json({ error: 'Error with adding person.' });
-  }
-});
+//     if (result.acknowledged) {
+//       //console.log('Article successfully appended with id:', result.insertedId);
+//       res.status(200).json({ message: 'POST request successful, person added to system!', id: nextId });
+//     } else {
+//       throw new Error('Insertion of the person was not acknowledged.');
+//     }
+//   } catch (e) {
+//     //console.error('Error with updating article:', e);
+//     res.status(500).json({ error: 'Error with adding person.' });
+//   }
+// });
 
 // put/:id(update profile page)
 //The PUT logic on /db/:number should allow you to update an existing document.
@@ -1479,7 +1600,15 @@ app.post('/api/threads/:threadId', async (req, res) => {
   }
 });
 
+app.get('/home', (req, res) => {
+  res.sendFile(path.join(__dirname, './club-connections/build', 'index.html'));
+});
+
 // Handle other routes by serving the React app
 app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, './club-connections/build', 'index.html'));
+  if (req.session) {
+    res.sendFile(path.join(__dirname, './club-connections/build', 'index.html'));
+  } else {
+    res.redirect('/');
+  }
 });
