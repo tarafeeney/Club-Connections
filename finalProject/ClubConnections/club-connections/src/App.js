@@ -13,7 +13,7 @@ import ClubsSpecific from './pages/ClubsSpecific';
 import StudentsSpecific from './pages/StudentsSpecific';
 import AnnouncementsSpecific from './pages/AnnouncementsSpecific';
 import PostsSpecific from './pages/PostsSpecific';
-import Messages from './pages/messages';
+import Messages from './pages/Messages';
 //import Profile from './pages/profile';
 import Feed from './pages/feed';
 
