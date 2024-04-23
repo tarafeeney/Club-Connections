@@ -176,7 +176,6 @@ function Profile() {
           <button type="submit">Update Profile</button>
         </form>
       </div>
-      <ProfileCard />
     </FullPage>
 
   );
