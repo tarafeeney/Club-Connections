@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import "react-datepicker/dist/react-datepicker.css";
 import $ from 'jquery';
 
-function MakeAnnouncements( {userClubSet} ) {
+function MakeAnnouncements( {cid, sid} ) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [tags, setTags] = useState('');
@@ -13,11 +13,13 @@ function MakeAnnouncements( {userClubSet} ) {
   };
 
   useEffect(() => {
-    if (userClubSet && userClubSet.size > 0) {
-        const initialClubs = Array.from(userClubSet);
-        setClubs(initialClubs);
+    if (cid) {
+      setClubs(clubs => [...clubs, cid]);
     }
-}, [userClubSet]);
+    if (sid) {
+      setPeople(people => [...people, sid]);
+    }
+  }, [cid, sid]);
 
 
   const handleAddClub = () => {
@@ -46,7 +48,7 @@ function MakeAnnouncements( {userClubSet} ) {
     console.log(datum);
     $.ajax({
       type: 'POST',
-      url: './db/api/announcements',
+      url: '../db/api/announcements',
       dataType: "json",
       contentType: "application/json",
       data: JSON.stringify(datum),

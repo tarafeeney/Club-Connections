@@ -22,7 +22,7 @@ const DisplayAnnouncements = ( {userClubsSet} ) => {
     const getEvents = () => {
       $.ajax({
         type: 'GET',
-        url: './db/api/announcements',
+        url: '../db/api/announcements',
         dataType: "json",
         success: function (response) {
           const announcementIds = response.id;
@@ -42,7 +42,7 @@ const DisplayAnnouncements = ( {userClubsSet} ) => {
       Promise.all(announcementIds.map(id =>
         $.ajax({
           type: 'GET',
-          url: `./db/api/announcements/${id}`,
+          url: `../db/api/announcements/${id}`,
           dataType: 'json'
         }).then(response => {
           // Assuming 'response' has the necessary data and is structured as needed.
@@ -106,7 +106,7 @@ const EventModal = ({ event, onClose }) => {
     Promise.all(event.people.map(sid =>
       $.ajax({
         type: 'GET',
-        url: `./db/api/people/sid/${sid}`,
+        url: `../db/api/people/sid/${sid}`,
         dataType: 'json'
       }).then(response => {
         // Assuming 'response' has the necessary data and is structured as needed.
@@ -125,7 +125,7 @@ const EventModal = ({ event, onClose }) => {
     Promise.all(event.clubs.map(cid =>
       $.ajax({
         type: 'GET',
-        url: `./db/api/clubs/cid/${cid}`,
+        url: `../db/api/clubs/cid/${cid}`,
         dataType: 'json'
       }).then(response => {
         // Assuming 'response' has the necessary data and is structured as needed.
