@@ -33,15 +33,15 @@ function FullClubCard({ name, logo, officers, members, posts, announcements, bio
           <img className="w-32 h-32 rounded-full mx-auto" src={logo} alt={name} />
         </div>
         <div className="p-10">
-          <h3 className="text-center text-xl text-gray-900 font-medium leading-8">{name}</h3>
-          <h4 className="text-center text-small text-gray-900 italic font-small leading-8">"{bio}"</h4>
+          <h3 className="text-center text-xl font-semibold font-medium leading-8">{name}</h3>
+          <h4 className="text-gray-400 text-center text-small italic font-small leading-8 pb-10">"{bio}"</h4>
           <ClubButton clubName={`${cid}`} />
           <div className="flex justify-between text-xs font-semibold">
             <div className="w-1/2">
               <h3 className='font-semibold'>Officers:</h3>
-              <p className='text-gray-400'>{officers.join(', ')}</p>
+              <p className='text-gray-400 pb-5'>{officers.join(', ')}</p>
               <h3 className='font-semibold'>Members:</h3>
-              <p className='text-gray-400'>{members.join(', ')}</p>
+              <p className='text-gray-400 pb-5'>{members.join(', ')}</p>
             </div>
             <div className="w-1/2">
               <h3 className='font-semibold'>Announcements:</h3>

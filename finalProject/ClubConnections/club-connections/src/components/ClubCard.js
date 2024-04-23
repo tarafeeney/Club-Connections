@@ -24,9 +24,9 @@ function ClubCard({ name, logo, bio, cid, joined }) {
       </Link>
       <div className="p-10 text-center">
         {joined ? (
-          <div className='text-center font-semibold text-xl text-red-900 font-xl leading-8'><Link to={`/clubs/${cid}`}>{name}</Link></div>
+          <div className='text-center font-semibold text-xl text-red-800 font-xl leading-8'><Link to={`/clubs/${cid}`}>{name}</Link></div>
         ) : (
-          <div className='text-center font-semibold text-xl text-gray-900 font-xl leading-8'><Link to={`/clubs/${cid}`}>{name}</Link></div>
+          <div className='text-center font-semibold text-xl font-xl leading-8'><Link to={`/clubs/${cid}`}>{name}</Link></div>
         )}
         <h4 className="text-center text-small text-gray-900 italic font-small leading-8">"{ensurePeriod(capitalizeFirstLetter(bio))}"</h4>
       </div>
