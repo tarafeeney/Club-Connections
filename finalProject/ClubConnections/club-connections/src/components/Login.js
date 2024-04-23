@@ -31,11 +31,11 @@ const MicrosoftLoginButton = () => {
   return (
     <div>
       {isLoggedIn ? (
-        <button id='log-in' className="btn btn-primary" onClick={handleLogoutClick}>
+        <button id='log-in' className="log-button" onClick={handleLogoutClick}>
           Logout
         </button>
       ) : (
-        <button id='log-in' className="btn btn-primary" onClick={handleLoginClick}>
+        <button id='log-in' className="log-button" onClick={handleLoginClick}>
           Microsoft Log In
         </button>
       )}
