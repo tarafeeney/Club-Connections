@@ -1,10 +1,10 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "react-datepicker/dist/react-datepicker.css";
 import $ from 'jquery';
 import DatePickerRange from "./DatePickerRange";
 
 // Parent component or another component where you want to use DatePicker1
-function MakePost() {
+function MakePost( {userClubSet} ) {
   const [startDate, setStartDate] = useState(new Date());
   const [endDate, setEndDate] = useState(new Date(Date.now() + 30 * 60 * 1000));
   const [title, setTitle] = useState('');
@@ -18,6 +18,13 @@ function MakePost() {
     setStartDate(start);
     setEndDate(end);
   };
+
+  useEffect(() => {
+    if (userClubSet && userClubSet.size > 0) {
+        const initialClubs = Array.from(userClubSet);
+        setClubs(initialClubs);
+    }
+}, [userClubSet]);
 
 
   const handleClubChange = (index, newValue) => {

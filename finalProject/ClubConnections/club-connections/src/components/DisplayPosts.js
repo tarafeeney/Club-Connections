@@ -6,32 +6,31 @@ import $ from 'jquery';
 
 const localizer = momentLocalizer(moment);
 
-const DisplayPost = () => {
+const DisplayPost = ( {userClubsSet} ) => {
   const [eventsList, setEventsList] = useState([]);
   const [displayEventsList, setDisplayEventsList] = useState([]);
   const [selectedEvent, setSelectedEvent] = useState(null);
-  const [filterEvents, setFilterEvents] = useState(false);
-  const [userClubs, setUserClubs] = useState(new Set());
+  // const [filterEvents, setFilterEvents] = useState(false);
 
   const handleEventClick = (event) => {
     setSelectedEvent(event);
   };
 
-  const onToggleFilter = () => {
-    const filterOn = !filterEvents;
-    setFilterEvents(filterOn);
+  // const onToggleFilter = () => {
+  //   const filterOn = !filterEvents;
+  //   setFilterEvents(filterOn);
 
-    if (filterOn) {
-      setDisplayEventsList(eventsList.filter((value) => {
-        const keep = userClubs.has(value.title);
-        if (!keep && value === selectedEvent) 
-          setSelectedEvent(null);
-        return keep;
-      }));
-    } else {
-      setDisplayEventsList(eventsList);
-    }
-  };
+  //   if (filterOn) {
+  //     setDisplayEventsList(eventsList.filter((value) => {
+  //       const keep = userClubs.has(value.title);
+  //       if (!keep && value === selectedEvent) 
+  //         setSelectedEvent(null);
+  //       return keep;
+  //     }));
+  //   } else {
+  //     setDisplayEventsList(eventsList);
+  //   }
+  // };
 
   useEffect(() => {
     const getEvents = () => {
@@ -54,7 +53,7 @@ const DisplayPost = () => {
     };
 
     // temporary dummy clubs
-    setUserClubs(new Set(['Epic Dogos']));
+    // setUserClubs(new Set(['Epic Dogos']));
 
     const fetchPostsDetails = (postIds) => {
       Promise.all(postIds.map(id =>
@@ -83,17 +82,21 @@ const DisplayPost = () => {
       )).then(events => {
         // Filter out null values in case of any errors
         setEventsList(events.filter(event => event));
-        setDisplayEventsList(events.filter(event => event));
+        if (userClubsSet) {
+          setDisplayEventsList(events.filter(event => userClubsSet.has(event.title)));
+        } else {
+          setDisplayEventsList(events); // If userClubsSet is null, show all posts
+        }
       });
     };
 
     getEvents();
-  }, []);
+  }, [userClubsSet]);
 
   return (
     <div>
       <label class="inline-flex items-center cursor-pointer">
-        <input type="checkbox" value="" class="sr-only peer" onChange={onToggleFilter} />
+        <input type="checkbox" value="" class="sr-only peer"  />
         <div class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
         <span class="ms-3 text-sm font-medium text-inherit dark:text-inherit">Only show posts from my clubs</span>
       </label>
