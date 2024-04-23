@@ -54,7 +54,6 @@ function MessagesView({ user, thread }) {
 
   function formatMessages(user, messages) {
     return messages.map((message) => {
-      console.log(message);
       const isFromThisUser = message.senderId === user.id && message.sender.type === user.type;
       return {
         position: isFromThisUser ? 'right' : 'left',
