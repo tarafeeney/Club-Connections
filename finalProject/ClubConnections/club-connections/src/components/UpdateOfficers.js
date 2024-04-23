@@ -37,7 +37,7 @@ function UpdateOfficers( {cid} ) {
     console.log(datum);
     $.ajax({
       type: 'PUT',
-      url: `../db/api/club/updateofficers/${cid}`,
+      url: `../db/api/clubs/updateofficers/${cid}`,
       dataType: "json",
       contentType: "application/json",
       data: JSON.stringify(datum),
