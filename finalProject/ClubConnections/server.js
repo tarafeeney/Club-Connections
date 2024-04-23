@@ -1815,118 +1815,128 @@ app.post('/api/threads', async (req, res) => {
 
 // send a message
 app.post('/api/threads/:threadId', async (req, res) => {
-  try {
-    const body = req.body;
-    const threadId = parseInt(req.params.threadId);
-
-    if (isNaN(threadId)) {
-      res.status(400).send("Invalid thread id");
-      return;
-    }
-
-    const messageRequestSchema = {
-      "messageText": "",
-      "sender": {
-        "id": "",
-        "type": ""
-      },
-      "recipient": {
-        "id": "",
-        "type": ""
+  if (req.session) {
+    try {
+      const body = req.body;
+      const threadId = parseInt(req.params.threadId);
+  
+      if (isNaN(threadId)) {
+        res.status(400).send("Invalid thread id");
+        return;
       }
-    };
-
-
-    const validateRes = validateJsonSchema(body, messageRequestSchema);
-    if (validateRes.valid === false) {
-      res.status(400).send("Invalid body:\n" + validateRes.message);
-      return;
-    }
-
-    if (body.messageText === "") {
-      res.sendStatus(200);
-      return;
-    }
-
-    // check if users exist
-    const validateSender = await validateUser(body.sender);
-    if (validateSender.valid === false) {
-      res.status(400).send("sender invalid: " + validateSender.message);
-      return;
-    }
-
-    const validateRecipient = await validateUser(body.recipient);
-    if (validateRecipient.valid === false) {
-      res.status(400).send("recipient invalid: " + validateRecipient.message);
-      return;
-    }
-
-    body.sender.name = validateSender.name;
-    body.recipient.name = validateRecipient.name;
-
-    // check if thread exists
-    const threadsCollection = db.collection("threads");
-    const thread = await threadsCollection.findOne({
-      $or: [
-        {
-          "participant1.id": body.sender.id,
-          "participant1.type": body.sender.type,
-          "participant1.name": body.sender.name,
-          "participant2.id": body.recipient.id,
-          "participant2.type": body.recipient.type,
-          "participant2.name": body.recipient.name,
-          "id": threadId,
+  
+      const messageRequestSchema = {
+        "messageText": "",
+        "sender": {
+          "id": "",
+          "type": ""
         },
-        {
-          "participant1.id": body.recipient.id,
-          "participant1.type": body.recipient.type,
-          "participant1.name": body.recipient.name,
-          "participant2.id": body.sender.id,
-          "participant2.type": body.sender.type,
-          "participant2.name": body.sender.name,
-          "id": threadId,
-        },
-      ]
-    });
+        "recipient": {
+          "id": "",
+          "type": ""
+        }
+      };
+  
+  
+      const validateRes = validateJsonSchema(body, messageRequestSchema);
+      if (validateRes.valid === false) {
+        res.status(400).send("Invalid body:\n" + validateRes.message);
+        return;
+      }
 
+      if (body.sender.id == req.session.sid || req.session.isAdmin) {
+        if (body.messageText === "") {
+          res.sendStatus(200);
+          return;
+        }
+    
+        // check if users exist
+        const validateSender = await validateUser(body.sender);
+        if (validateSender.valid === false) {
+          res.status(400).send("sender invalid: " + validateSender.message);
+          return;
+        }
+    
+        const validateRecipient = await validateUser(body.recipient);
+        if (validateRecipient.valid === false) {
+          res.status(400).send("recipient invalid: " + validateRecipient.message);
+          return;
+        }
+    
+        body.sender.name = validateSender.name;
+        body.recipient.name = validateRecipient.name;
+    
+        // check if thread exists
+        const threadsCollection = db.collection("threads");
+        const thread = await threadsCollection.findOne({
+          $or: [
+            {
+              "participant1.id": body.sender.id,
+              "participant1.type": body.sender.type,
+              "participant1.name": body.sender.name,
+              "participant2.id": body.recipient.id,
+              "participant2.type": body.recipient.type,
+              "participant2.name": body.recipient.name,
+              "id": threadId,
+            },
+            {
+              "participant1.id": body.recipient.id,
+              "participant1.type": body.recipient.type,
+              "participant1.name": body.recipient.name,
+              "participant2.id": body.sender.id,
+              "participant2.type": body.sender.type,
+              "participant2.name": body.sender.name,
+              "id": threadId,
+            },
+          ]
+        });
+    
+    
+        // check if thread exists
+        if (thread === null) {
+          res.status(400).send("Thread not found.");
+          return;
+        }
+    
+    
+        // create new message
+        const messagesCollection = db.collection("messages");
+    
+        const message = {
+          text: body.messageText,
+          timestamp: new Date(),
+          senderId: body.sender.id,
+          sender: {
+            id: body.sender.id,
+            type: body.sender.type,
+            name: body.sender.name,
+          },
+          recipient: {
+            id: body.recipient.id,
+            type: body.recipient.type,
+            name: body.recipient.name,
+          },
+          threadId: thread.id,
+        }
+    
+        const insertMessageRes = await messagesCollection.insertOne(message);
+    
+        if (insertMessageRes.acknowledged) {
+          res.sendStatus(200);
+        } else {
+          res.status(500).send("Error inserting message");
+        }
+      } else {
+        res.status(401).json({ msg: 'You are unauthorized to make this change!' });
 
-    // check if thread exists
-    if (thread === null) {
-      res.status(400).send("Thread not found.");
-      return;
+      }
+    } catch (e) {
+      console.error(e);
+      res.sendStatus(500);
     }
+  } else {
+    res.status(401).json({ msg: 'You are unauthorized to make this change!' });
 
-
-    // create new message
-    const messagesCollection = db.collection("messages");
-
-    const message = {
-      text: body.messageText,
-      timestamp: new Date(),
-      senderId: body.sender.id,
-      sender: {
-        id: body.sender.id,
-        type: body.sender.type,
-        name: body.sender.name,
-      },
-      recipient: {
-        id: body.recipient.id,
-        type: body.recipient.type,
-        name: body.recipient.name,
-      },
-      threadId: thread.id,
-    }
-
-    const insertMessageRes = await messagesCollection.insertOne(message);
-
-    if (insertMessageRes.acknowledged) {
-      res.sendStatus(200);
-    } else {
-      res.status(500).send("Error inserting message");
-    }
-  } catch (e) {
-    console.error(e);
-    res.sendStatus(500);
   }
 });
 
