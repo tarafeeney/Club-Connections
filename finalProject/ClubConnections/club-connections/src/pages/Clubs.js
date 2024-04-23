@@ -50,6 +50,7 @@ function Clubs() {
         {clubsData.map((club, index) => (
           <ClubCard
             key={index}
+            joined={club.joined}
             name={club.name}
             logo={club.logo}
             officers={club.officers}

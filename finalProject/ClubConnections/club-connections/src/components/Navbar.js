@@ -1,16 +1,28 @@
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import Login from './Login';
-import React from 'react';
 
-function Navbar(){
-    return(
+function Navbar() {
+    const location = useLocation();
+    const searchParams = new URLSearchParams(location.search);
+    const tokenParam = searchParams.get('token');
+    const storedToken = localStorage.getItem('token');
+    const [token, setToken] = useState(tokenParam || storedToken);
+    const [isLoggedIn, setIsLoggedIn] = useState(!!token);
+
+    return (
         <div id='navbar'>
-            <Link to="/profile">Profile</Link>
-            <Link to="/messages">Messages</Link>
             <Link to="/feed">Feed</Link>
+            <Link to="/clubs">Clubs</Link>
+            {isLoggedIn ? (
+                <>
+                <Link to="/profile">Profile</Link>
+                <Link to="/messages">Messages</Link>
+                </>
+            ) : null}
             <Login></Login>
         </div>
-    )
+    );
 }
 
 export default Navbar;

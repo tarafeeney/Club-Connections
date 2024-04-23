@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 
-function ClubCard({ name, logo, bio, cid }) {
+function ClubCard({ name, logo, bio, cid, joined }) {
   // Function to capitalize the first letter of a string
   const capitalizeFirstLetter = (string) => {
     return string.charAt(0).toUpperCase() + string.slice(1);
@@ -23,7 +23,11 @@ function ClubCard({ name, logo, bio, cid }) {
         </div>
       </Link>
       <div className="p-10 text-center">
-        <div className='text-center font-semibold text-xl text-gray-900 font-xl leading-8'><Link to={`/clubs/${cid}`}>{name}</Link></div>
+        {joined ? (
+          <div className='text-center font-semibold text-xl text-red-900 font-xl leading-8'><Link to={`/clubs/${cid}`}>{name}</Link></div>
+        ) : (
+          <div className='text-center font-semibold text-xl text-gray-900 font-xl leading-8'><Link to={`/clubs/${cid}`}>{name}</Link></div>
+        )}
         <h4 className="text-center text-small text-gray-900 italic font-small leading-8">"{ensurePeriod(capitalizeFirstLetter(bio))}"</h4>
       </div>
     </div>
