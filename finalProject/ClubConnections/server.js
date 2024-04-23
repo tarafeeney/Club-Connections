@@ -81,8 +81,9 @@ async function generateToken(profile) {
   const username = parts[0]; // This will be the part before '@rpi.edu'
 
   const clubs = await db.collection('clubs').find({ officers: username }).toArray();
-  const officerPush = clubs.map(club => club.cid); // Assuming club objects have a 'name' field
-  console.log(clubs);
+  const officerPush = clubs.map(club => club.cid); // Assuming club objects have a 'cid' field
+
+  const person = await db.collection('people').findOne({ sid: username });
 
   // Create a payload for the token (can include any user information)
   const payload = {
@@ -90,6 +91,7 @@ async function generateToken(profile) {
     lastName: profile.name.familyName,
     sid: username,
     officer: officerPush,
+    isAdmin: person.admin,
     // Add any other relevant user information here
   };
 
@@ -98,6 +100,7 @@ async function generateToken(profile) {
 
   return token;
 }
+
 
 
 module.exports = { generateToken };
@@ -681,12 +684,24 @@ app.get('/db/api/clubs/cid/:cid', async (req, res) => {
 app.get('/db/api/clubs/', async (req, res) => {
   const collection = db.collection('clubs');
   try {
-    const documents = await collection.find({}, { projection: { _id: 0, id: 1 } }).toArray();
-    const id = documents.map(doc => doc.id);
-    res.json({
-      message: "Club ids of clubs in collection",
-      id
-    });
+    // Get all clubs and include the members array
+    const allClubs = await collection.find({}, { projection: { _id: 0, id: 1, members: 1 } }).toArray();
+
+    if (req.session && req.session.sid) {
+      const userClubs = allClubs.filter(club => club.members.includes(req.session.sid));
+      const userClubIds = userClubs.map(club => club.id);
+      const orderedClubs = [...userClubIds, ...allClubs.map(club => club.id).filter(clubId => !userClubIds.includes(clubId))];
+      res.json({
+        message: "Club ids of clubs in collection",
+        id: orderedClubs
+      });
+    } else {
+      const id = allClubs.map(doc => doc.id);
+      res.json({
+        message: "Club ids of clubs in collection",
+        id
+      });
+    }
   } catch (e) {
     console.error(e);
   }
@@ -699,10 +714,21 @@ app.get('/db/api/clubs/:id', async (req, res) => {
   try {
     const document = await collection.findOne({ id }, { projection: { _id: 0 } });
     if (document) {
-      res.json({
-        message: `${req.params.id} info from club collection`,
-        document
-      });
+      // Check if the user is a member of the club
+      if (req.session && req.session.sid) {
+        const userIsMember = document.members.includes(req.session.sid);
+        // Add the 'joined' field to the document
+        const documentWithJoined = { ...document, joined: userIsMember };
+        res.json({
+          message: `${req.params.id} info from club collection`,
+          document: documentWithJoined
+        });
+      } else {
+        res.json({
+          message: `${req.params.id} info from club collection`,
+          document
+        });
+      }
     } else {
       res.status(404).json({ error: `${req.params.id} info not found in club collection` })
     }

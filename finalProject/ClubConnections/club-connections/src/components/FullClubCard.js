@@ -11,9 +11,10 @@ const ClubButton = ({ clubName }) => {
   // Decode the token to get club information
   const tokenData = JSON.parse(atob(token.split('.')[1]));
   const clubs = tokenData.officer; // Assuming the token contains an 'officer' field with club names
+  const admin = tokenData.isAdmin;
 
   // Check if the clubName is in the list of clubs
-  if (clubs.includes(clubName)) {
+  if (clubs.includes(clubName) || admin) {
     return (
       <Link to={`/ClubAdmin/${clubName}`} className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
         Admin
