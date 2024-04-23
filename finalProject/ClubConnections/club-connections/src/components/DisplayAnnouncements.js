@@ -62,7 +62,7 @@ const DisplayAnnouncements = ( {userClubsSet} ) => {
         events.sort((a, b) => b.date - a.date);
         setEventsList(events.filter(event => event));
         if (userClubsSet) {
-          setDisplayEventsList(events.filter(event => userClubsSet.has(event.title)));
+          setDisplayEventsList(events.filter(event => event.clubs.has(userClubsSet)));
         } else {
           setDisplayEventsList(events); // If userClubsSet is null, show all posts
         }
@@ -75,7 +75,7 @@ const DisplayAnnouncements = ( {userClubsSet} ) => {
   return (
     <div>
       <VerticalTimeline>
-        {eventsList.map(event => (
+        {displayEventsList.map(event => (
           <VerticalTimelineElement
             key={event.id}
             date={formatDate(event.date)}
