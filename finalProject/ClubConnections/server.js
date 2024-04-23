@@ -63,11 +63,11 @@ app.use(passport.initialize());
 app.use(passport.session());
 
 // Serialize and deserialize user for Passport
-passport.serializeUser(function(user, done) {
+passport.serializeUser(function (user, done) {
   done(null, user);
 });
 
-passport.deserializeUser(function(user, done) {
+passport.deserializeUser(function (user, done) {
   done(null, user);
 });
 
@@ -118,10 +118,10 @@ passport.use(new MicrosoftStrategy({
   authorizationURL: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
   tokenURL: 'https://login.microsoftonline.com/common/oauth2/v2.0/token',
   scope: ['https://graph.microsoft.com/user.read']
-}, async function(accessToken, refreshToken, profile, done) {
+}, async function (accessToken, refreshToken, profile, done) {
   const token = await generateToken(profile);
 
-  return done(null, {profile, token});
+  return done(null, { profile, token });
 }));
 
 // Start the server and connect to MongoDB
@@ -181,32 +181,32 @@ app.get('/auth/microsoft/callback', passport.authenticate('microsoft', { failure
 
     } else {
       console.log('New student:', req.user.profile);
-      
+
       const collection = db.collection('people');
 
       try {
         // await client.connect();
         const highestIdDocument = await collection.find().sort({ id: -1 }).limit(1).toArray();
-    
+
         let nextId = 0;
         if (highestIdDocument.length > 0) {
           nextId = highestIdDocument[0].id + 1;
         }
-    
+
         const person = {
           firstName: req.user.profile.name.givenName,
           lastName: req.user.profile.name.familyName,
           sid: username,
-          admin : false,
+          admin: false,
           clubs: [],
           posts: [],
           announcements: [],
           messages: [],
           id: nextId
         };
-    
+
         const result = await collection.insertOne(person);
-    
+
         if (result.acknowledged) {
           console.log('User added to database:', req.user.profile);
         }
@@ -542,7 +542,7 @@ app.put('/db/api/people/sid/:sid', urlencodedParser, async (req, res) => {
     if (username == req.params.sid || req.session.isAdmin) {
       try {
         // await client.connect();
-    
+
         const document = await collection.findOne({ sid: req.params.sid }, { projection: { _id: 0 } });
         if (!document) {
           res.status(404).json({ error: `Document with sid ${req.params.sid} from the people collection not found` })
@@ -562,7 +562,7 @@ app.put('/db/api/people/sid/:sid', urlencodedParser, async (req, res) => {
               }
             }
           );
-    
+
           if (result.acknowledged) {
             res.status(200).json({ message: `PUT request successful, ${document.firstName} successfully updated!` });
           } else {
@@ -573,8 +573,8 @@ app.put('/db/api/people/sid/:sid', urlencodedParser, async (req, res) => {
         console.error('Error with updating the persons info:', e);
         res.status(500).json({ error: 'Error with updating the person.' });
       }
-    } else{
-      res.status(401).json({msg : 'You are unauthorized to make this change!'});
+    } else {
+      res.status(401).json({ msg: 'You are unauthorized to make this change!' });
     }
   }
 });
@@ -830,41 +830,10 @@ app.put('/db/api/clubs/cid/:cid', urlencodedParser, async (req, res) => {
 //update member list
 app.put('/db/api/clubs/updatemembers/:cid', urlencodedParser, async (req, res) => {
   const collection = db.collection('clubs');
+  const peopleCollection = db.collection('people');
+  let errorMessage = '';
+
   try {
-    const document = await collection.findOne({ cid: req.params.cid });
-    if (!document) {
-      res.status(404).json({ error: `Document with cid ${req.params.cid} not found in clubs collection` });
-      return;
-    }
-
-    const { add = [], remove = [] } = req.body;
-
-    const result = await collection.updateOne(
-      { cid: req.params.cid },
-      {
-        $addToSet: { members: { $each: add } }, 
-        $pullAll: { members: remove }
-      }
-    );
-
-    if (result.modifiedCount === 1) {
-      res.status(200).json({ message: `Club members updated successfully for cid ${req.params.cid}` });
-    } else if (result.matchedCount === 1) {
-      res.status(200).json({ message: `No changes were made to the club members for cid ${req.params.cid}` });
-    } else {
-      throw new Error('Update operation failed to execute properly.');
-    }
-  } catch (e) {
-    console.error('Error with updating the club members:', e);
-    res.status(500).json({ error: 'Error with updating the club members.' });
-  }
-});
-
-//update officer list
-app.put('/db/api/clubs/updateofficers/:cid', urlencodedParser, async (req, res) => {
-  const collection = db.collection('clubs');
-  try {
-    // Finding the document to ensure it exists before updating
     const document = await collection.findOne({ cid: req.params.cid });
     if (!document) {
       res.status(404).json({ error: `Document with cid ${req.params.cid} not found in clubs collection` });
@@ -873,26 +842,152 @@ app.put('/db/api/clubs/updateofficers/:cid', urlencodedParser, async (req, res) 
 
     // Members to add or remove received in the request body
     const { add = [], remove = [] } = req.body;
+    let badPeeps = [];
 
-    // Update the document to add new members and remove specified members
-    const result = await collection.updateOne(
+    // Check validity of members to add
+    const validAdders = await Promise.all(add.map(async (peep) => {
+      const person = await peopleCollection.findOne({ sid: peep });
+      if (!person) {
+        badPeeps.push(peep);
+        return false;
+      }
+      return true;
+    }));
+
+    // Check validity of members to remove
+    const validDetractors = await Promise.all(remove.map(async (peep) => {
+      const person = await collection.findOne({ sid: peep });
+      if (!person) {
+        badPeeps.push(peep);
+        return false;
+      }
+      return true;
+    }));
+
+    // Create error messages based on validation
+    if (!validAdders.every(Boolean)) {
+      errorMessage += "There are invalid individuals being added. ";
+    }
+    if (!validDetractors.every(Boolean)) {
+      errorMessage += "There are invalid members being removed. ";
+    }
+
+    if (errorMessage) {
+      res.status(400).json({ error: errorMessage, badPeople: badPeeps });
+      return;
+    }
+
+    // Execute member update operations if validations pass
+    const removalResult = await collection.updateOne(
       { cid: req.params.cid },
       {
-        $addToSet: { officers: { $each: add } }, // Adds new members ensuring no duplicates
-        $pullAll: { officers: remove } // Removes all specified members
+        $pullAll: { members: remove }
       }
     );
 
-    if (result.modifiedCount === 1) {
-      res.status(200).json({ message: `Club officers updated successfully for cid ${req.params.cid}` });
-    } else if (result.matchedCount === 1) {
-      res.status(200).json({ message: `No changes were made to the club officers for cid ${req.params.cid}` });
+    let addResult = { acknowledged: false };
+    if (removalResult.acknowledged && add.length > 0) {
+      addResult = await collection.updateOne(
+        { cid: req.params.cid },
+        {
+          $addToSet: { members: { $each: add } }
+        }
+      );
+    }
+
+    if (addResult.acknowledged) {
+      res.status(200).json({ message: `Club members updated successfully for CID ${req.params.cid}` });
+    } else if (removalResult.acknowledged && add.length === 0) {
+      res.status(200).json({ message: `Members removed successfully, no new members to add for CID ${req.params.cid}` });
     } else {
       throw new Error('Update operation failed to execute properly.');
     }
   } catch (e) {
-    console.error('Error with updating the club officer:', e);
-    res.status(500).json({ error: 'Error with updating the club members.' });
+    console.error('Error with updating the club members:', e);
+    res.status(500).json({ error: 'Internal server error with updating the club members.' });
+  }
+});
+
+
+
+//update officer list
+app.put('/db/api/clubs/updateofficers/:cid', urlencodedParser, async (req, res) => {
+  const collection = db.collection('clubs');
+  const peopleCollection = db.collection('people');
+  let errorMessage = '';
+
+  try {
+    const document = await collection.findOne({ cid: req.params.cid });
+    if (!document) {
+      res.status(404).json({ error: `Document with cid ${req.params.cid} not found in clubs collection` });
+      return;
+    }
+
+    // Officers to add or remove received in the request body
+    const { add = [], remove = [] } = req.body;
+    let badPeeps = [];
+
+    // Check validity of officers to add
+    const validAdders = await Promise.all(add.map(async (peep) => {
+      const person = await peopleCollection.findOne({ sid: peep });
+      if (!person) {
+        badPeeps.push(peep);
+        return false;
+      }
+      return true;
+    }));
+
+    // Check validity of officers to remove
+    const validDetractors = await Promise.all(remove.map(async (peep) => {
+      const person = await collection.findOne({ sid: peep });
+      if (!person) {
+        badPeeps.push(peep);
+        return false;
+      }
+      return true;
+    }));
+
+    // Create error messages based on validation
+    if (!validAdders.every(Boolean)) {
+      errorMessage += "There are invalid individuals being added. ";
+    }
+    if (!validDetractors.every(Boolean)) {
+      errorMessage += "There are invalid officers being removed. ";
+    }
+
+    if (errorMessage) {
+      res.status(400).json({ error: errorMessage, badPeople: badPeeps });
+      return;
+    }
+
+    // Execute member update operations if validations pass
+    const removalResult = await collection.updateOne(
+      { cid: req.params.cid },
+      {
+        $pullAll: { officers: remove }
+      }
+    );
+
+    let addResult = { acknowledged: false };
+    if (removalResult.acknowledged && add.length > 0) {
+      addResult = await collection.updateOne(
+        { cid: req.params.cid },
+        {
+          $addToSet: { officers: { $each: add } }
+        }
+      );
+    }
+
+    if (addResult.acknowledged) {
+      res.status(200).json({ message: `Club officers updated successfully for CID ${req.params.cid}` });
+    } else if (removalResult.acknowledged && add.length === 0) {
+      res.status(200).json({ message: `Officers removed successfully, no new officers to add for CID ${req.params.cid}` });
+    } else {
+      throw new Error('Update operation failed to execute properly.');
+    }
+  } catch (e) {
+    console.error('Error with updating the club officers:', e);
+    res.status(500).json({ error: 'Internal server error with updating the club officers.' });
   }
 });
 
@@ -1028,11 +1123,11 @@ app.post('/db/api/announcements', urlencodedParser, async (req, res) => {
   } else {
 
     try {
-      people.forEach(async function(person) {
+      people.forEach(async function (person) {
         document = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
         if (!document) { validPeople = false; }
       });
-      clubs.forEach(async function(club) {
+      clubs.forEach(async function (club) {
         document = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
         if (!document) { validClubs = false; }
       });
@@ -1062,7 +1157,7 @@ app.post('/db/api/announcements', urlencodedParser, async (req, res) => {
 
         if (result.acknowledged) {
           //console.log('Article successfully appended with id:', result.insertedId);        
-          people.forEach(async function(person) {
+          people.forEach(async function (person) {
             document = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
             const miniresult = await peopleCollection.updateOne(
               { sid: person },
@@ -1075,7 +1170,7 @@ app.post('/db/api/announcements', urlencodedParser, async (req, res) => {
             if (!miniresult.acknowledged) { res.status(500).json({ error: "announcement not added to author" }); }
           });
 
-          clubs.forEach(async function(club) {
+          clubs.forEach(async function (club) {
             clubDocument = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
             const miniresult = await clubsCollection.updateOne(
               { cid: club },
@@ -1146,7 +1241,7 @@ app.delete('/db/api/announcements/:id', async (req, res) => {
   try {
     const document = await collection.findOne({ id }, { projection: { _id: 0 } });
     if (document) {
-      (document.people).forEach(async function(person) {
+      (document.people).forEach(async function (person) {
         const personDocument = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
         const miniresult = await peopleCollection.updateOne(
           { sid: person },
@@ -1155,7 +1250,7 @@ app.delete('/db/api/announcements/:id', async (req, res) => {
         if (!miniresult.acknowledged) { res.status(500).json({ error: "announcement not added to author" }); }
       });
 
-      (document.clubs).forEach(async function(club) {
+      (document.clubs).forEach(async function (club) {
         const clubDocument = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
         const miniresult = await clubsCollection.updateOne(
           { cid: club },
@@ -1245,11 +1340,11 @@ app.post('/db/api/posts', urlencodedParser, async (req, res) => {
   } else {
 
     try {
-      people.forEach(async function(person) {
+      people.forEach(async function (person) {
         document = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
         if (!document) { validPeople = false; }
       });
-      clubs.forEach(async function(club) {
+      clubs.forEach(async function (club) {
         document = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
         if (!document) { validClubs = false; }
       });
@@ -1284,7 +1379,7 @@ app.post('/db/api/posts', urlencodedParser, async (req, res) => {
 
         if (result.acknowledged) {
           //console.log('Article successfully appended with id:', result.insertedId);        
-          people.forEach(async function(person) {
+          people.forEach(async function (person) {
             document = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
             const miniresult = await peopleCollection.updateOne(
               { sid: person },
@@ -1297,7 +1392,7 @@ app.post('/db/api/posts', urlencodedParser, async (req, res) => {
             if (!miniresult.acknowledged) { res.status(500).json({ error: "announcement not added to author" }); }
           });
 
-          clubs.forEach(async function(club) {
+          clubs.forEach(async function (club) {
             clubDocument = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
             const miniresult = await clubsCollection.updateOne(
               { cid: club },
@@ -1329,7 +1424,7 @@ app.delete('/db/api/posts/:id', async (req, res) => {
   try {
     const document = await collection.findOne({ id }, { projection: { _id: 0 } });
     if (document) {
-      (document.people).forEach(async function(person) {
+      (document.people).forEach(async function (person) {
         const personDocument = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
         const miniresult = await peopleCollection.updateOne(
           { sid: person },
@@ -1338,7 +1433,7 @@ app.delete('/db/api/posts/:id', async (req, res) => {
         if (!miniresult.acknowledged) { res.status(500).json({ error: "post not added to author" }); }
       });
 
-      (document.clubs).forEach(async function(club) {
+      (document.clubs).forEach(async function (club) {
         const clubDocument = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
         const miniresult = await clubsCollection.updateOne(
           { cid: club },

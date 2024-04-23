@@ -48,7 +48,9 @@ function UpdateOfficers( {cid} ) {
         window.location.reload();
       },
       error: function (jqXHR) {
-        const message = 'Error ' + jqXHR.status + ': ' + jqXHR.responseJSON.error;
+        let message = 'Error ' + jqXHR.status + ': ' + jqXHR.responseJSON.error;
+        if (jqXHR.responseJSON.badPeople)
+        message += 'The following people are invalid: ' + jqXHR.responseJSON.badPeople;
         alert(message);
       }
     });
@@ -56,7 +58,7 @@ function UpdateOfficers( {cid} ) {
 
   return (
     <div className="flex flex-col space-y-4 bg-gray-300">
-      <div className="text-lg font-semibold">Update Members</div>
+      <div className="text-lg font-semibold">Update Officers</div>
       <div>
         <h3>Officers to Add</h3>
         {adders.map((club, index) => (

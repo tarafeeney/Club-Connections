@@ -50,7 +50,9 @@ function UpdateMembers( {cid} ) {
         window.location.reload();
       },
       error: function (jqXHR) {
-        const message = 'Error ' + jqXHR.status + ': ' + jqXHR.responseJSON.error;
+        let message = 'Error ' + jqXHR.status + ': ' + jqXHR.responseJSON.error;
+        if (jqXHR.responseJSON.badPeople)
+        message += 'The following people are invalid: ' + jqXHR.responseJSON.badPeople;
         alert(message);
       }
     });
