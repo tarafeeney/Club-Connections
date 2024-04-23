@@ -10,6 +10,7 @@ import FullPage from '../components/FullPage';
   * type is either 'student' or 'club'
   */
 function Messages({ userId, userType }) {
+
   const [selectedThread, setSelectedThread] = useState(null);
 
   return (
