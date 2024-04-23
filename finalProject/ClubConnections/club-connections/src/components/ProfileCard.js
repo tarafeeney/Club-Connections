@@ -11,7 +11,7 @@ const ProfileCard = () => {
           <div className="p-2">
             <h3 className="text-center text-xl text-gray-900 font-medium leading-8">John Doe</h3>
             <div className="text-center text-gray-400 text-xs font-semibold">
-              <p>President of RPI Robotics</p>
+              <p>No Title</p>
             </div>
             <table className="text-xs my-3">
               <tbody>
