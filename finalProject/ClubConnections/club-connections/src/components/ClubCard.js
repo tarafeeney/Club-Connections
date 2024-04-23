@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 
 function ClubCard({ name, logo, officers, members, posts, announcements, bio, cid }) {
   return (
-    
     <div className="club-card max-w-md bg-white shadow-xl rounded-lg overflow-hidden m-4">
       <Link to={`/clubs/${cid}`}>
         <div className="photo-wrapper p-2">
@@ -11,13 +10,17 @@ function ClubCard({ name, logo, officers, members, posts, announcements, bio, ci
         </div>
       </Link>
       <div className="p-2 text-center">
-        <Link to={`/clubs/${cid}`}>{name}</Link>
-        <h2 className="text-center text-xl text-gray-900 italic font-medium leading-8">{bio}</h2>
-        <div className="text-center text-gray-400 text-xs font-semibold">
-          <h3>Officers:</h3><p>{officers.join(', ')}</p>
-          <h3>Members:</h3><p>{members.join(', ')}</p>
-          <h3>Posts:</h3><p>{posts.join(', ')}</p>
-          <h3>Announcements:</h3><p>{announcements.join(', ')}</p>
+        <div className='text-center text-xl text-gray-900 font-medium leading-8'><Link to={`/clubs/${cid}`}>{name}</Link></div>
+        <h4 className="text-center text-small text-gray-900 italic font-small leading-8">"{bio}"</h4>
+        <div className="text-center text-xs">
+          <h3 className='font-semibold'>Officers:</h3>
+          <p className='text-gray-400'>{officers.join(', ')}</p>
+          <h3 className='font-semibold'>Members:</h3>
+          <p className='text-gray-400'> {members.join(', ')}</p>
+          <h3 className='font-semibold'>Posts:</h3>
+          <p className='text-gray-400'>{posts.join(', ')}</p>
+          <h3 className='font-semibold'>Announcements:</h3>
+          <p className='text-gray-400'>{announcements.join(', ')}</p>
         </div>
       </div>
     </div>
