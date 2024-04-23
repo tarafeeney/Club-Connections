@@ -17,6 +17,7 @@ import StudentsSpecific from './pages/StudentsSpecific';
 // import PostsSpecific from './pages/PostsSpecific';
 import Messages from './pages/messages'; //SHOULD BE CAPITALIZED
 //import Profile from './pages/profile';
+import Admin from './pages/Admin';
 
 // import ProfilePage from './pages/ProfilePage';
 import LogIn from './pages/LogIn';
@@ -55,6 +56,7 @@ function App() {
         <Route exact path='/feed' element={<Feed />} />
         <Route exact path='/login' element={<LogIn />} />
         <Route exact path='/ClubAdmin/:cid' element={<ClubAdmin />} />
+        <Route exact path='/admin' element={<Admin />}/>
       </Routes>
     </Router>
   );
