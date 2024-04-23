@@ -536,10 +536,7 @@ app.get('/db/api/people/:id', async (req, res) => {
 app.put('/db/api/people/sid/:sid', urlencodedParser, async (req, res) => {
   const collection = db.collection('people');
   if (req.session) {
-    const email = req.user.profile.emails[0].value;
-    const parts = email.split('@');
-    const username = parts[0]; // This will be the part before '@rpi.edu'
-    if (username == req.params.sid || req.session.isAdmin) {
+    if (req.session.sid == req.params.sid || req.session.isAdmin) {
       try {
         // await client.connect();
 
@@ -563,6 +560,19 @@ app.put('/db/api/people/sid/:sid', urlencodedParser, async (req, res) => {
             }
           );
 
+          if (req.body.clubs) {
+            for (let i = 0; i < req.body.clubs.length; i++) {
+              const club = await db.collection('clubs').findOne({ sid: req.body.clubs[i] });
+              if (club) {
+                await db.collection('clubs').updateOne(
+                  { sid: req.body.clubs[i] },
+                  {
+                    $pull: { officers: req.params.sid, members: req.params.sid }
+                  }
+                );
+              }
+            }
+          }
           if (result.acknowledged) {
             res.status(200).json({ message: `PUT request successful, ${document.firstName} successfully updated!` });
           } else {
@@ -576,46 +586,56 @@ app.put('/db/api/people/sid/:sid', urlencodedParser, async (req, res) => {
     } else {
       res.status(401).json({ msg: 'You are unauthorized to make this change!' });
     }
+  } else {
+    res.status(401).json({error : 'Permission denied!' });
   }
 });
 // /put/:id - can make updates to your personal info
 app.put('/db/api/people/:id', urlencodedParser, async (req, res) => {
   const collection = db.collection('people');
   const id = parseInt(req.params.id);
-  try {
-    // await client.connect();
-
-    const document = await collection.findOne({ id }, { projection: { _id: 0 } });
-    if (!document) {
-      res.status(404).json({ error: "Document with id from the people collection not found" })
-      console.error("Document not found", 404);
-    }
-    else {
-      const result = await collection.updateOne(
-        { id },
-        {
-          $set: {
-            firstName: req.body.firstName ? req.body.firstName : document.firstName,
-            lastName: req.body.lastName ? req.body.lastName : document.lastName,
-            password: req.body.password ? req.body.password : document.password,
-            officers: req.body.officers ? req.body.officers : document.officers,
-            members: req.body.officers ? req.body.officers : document.officers,
-            posts: req.body.posts ? (req.body.posts) : document.posts,//document.posts.concat(req.body.posts) : document.posts,
-            announcements: req.body.announcements ? (req.body.announcements) : document.announcements,//document.announcements.concat(req.body.announcements) : document.announcements,
-            messages: req.body.messages ? (req.body.messages) : document.messages,//document.messages.concat(req.body.messages) : document.messages,
+  if (req.session) {
+    if (req.session.sid == req.params.sid || req.session.isAdmin) {
+      try {
+        // await client.connect();
+    
+        const document = await collection.findOne({ id }, { projection: { _id: 0 } });
+        if (!document) {
+          res.status(404).json({ error: "Document with id from the people collection not found" })
+          console.error("Document not found", 404);
+        }
+        else {
+          const result = await collection.updateOne(
+            { id },
+            {
+              $set: {
+                firstName: req.body.firstName ? req.body.firstName : document.firstName,
+                lastName: req.body.lastName ? req.body.lastName : document.lastName,
+                password: req.body.password ? req.body.password : document.password,
+                officers: req.body.officers ? req.body.officers : document.officers,
+                members: req.body.officers ? req.body.officers : document.officers,
+                posts: req.body.posts ? (req.body.posts) : document.posts,//document.posts.concat(req.body.posts) : document.posts,
+                announcements: req.body.announcements ? (req.body.announcements) : document.announcements,//document.announcements.concat(req.body.announcements) : document.announcements,
+                messages: req.body.messages ? (req.body.messages) : document.messages,//document.messages.concat(req.body.messages) : document.messages,
+              }
+            }
+          );
+    
+          if (result.acknowledged) {
+            res.status(200).json({ message: `PUT request successful, ${document.name} successfully updated!` });
+          } else {
+            throw new Error('Persons info update not acknowledged');
           }
         }
-      );
-
-      if (result.acknowledged) {
-        res.status(200).json({ message: `PUT request successful, ${document.name} successfully updated!` });
-      } else {
-        throw new Error('Persons info update not acknowledged');
+      } catch (e) {
+        console.error('Error with updating the persons info:', e);
+        res.status(500).json({ error: 'Error with updating the persons info.' });
       }
+    } else {
+      res.status(401).json({error : 'Permission denied!' });
     }
-  } catch (e) {
-    console.error('Error with updating the persons info:', e);
-    res.status(500).json({ error: 'Error with updating the persons info.' });
+  } else {
+    res.status(401).json({error : 'Permission denied!' });
   }
 });
 
