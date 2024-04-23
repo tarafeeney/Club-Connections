@@ -36,7 +36,7 @@ const MicrosoftLoginButton = () => {
         </button>
       ) : (
         <button id='log-in' className="log-button" onClick={handleLoginClick}>
-          Microsoft Log In
+          Log In
         </button>
       )}
     </div>
