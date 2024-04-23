@@ -18,17 +18,10 @@ function FullPage({ children }) {
     <div className='box'>
       <div className='box-container'>
         <Header />
-        {children}
-        <Footer />
-        {/* <div className='down header'>
-          <Header></Header>
-        </div>
-        <div className='down content'>
+        <div className='midpage-content'>
           {children}
         </div>
-        <div className='down footer'>
-          <Footer></Footer>
-        </div> */}
+        <Footer />
       </div>
     </div>
   );
