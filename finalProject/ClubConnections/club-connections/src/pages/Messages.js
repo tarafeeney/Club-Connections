@@ -12,7 +12,6 @@ import FullPage from '../components/FullPage';
 function Messages({ userId, userType }) {
 
   const [selectedThread, setSelectedThread] = useState(null);
-  const [threads, setThreads] = useState([]); // State to store the list of threads
 
   return (
     <FullPage>
