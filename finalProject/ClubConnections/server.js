@@ -762,6 +762,36 @@ app.get('/db/api/clubs/:id', async (req, res) => {
   }
 });
 
+app.get('/db/api/clubs/announcements/:cid', async (req, res) => {
+  //returns the announcements for a specific club based on the cid entered
+  const collection = db.collection('announcements');
+  const cid = req.params.cid;
+
+  try {
+    const announcements = await collection.find({ clubs: cid }).toArray();
+
+    res.json(announcements);
+  } catch (e) {
+    console.error('Error:', e);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+app.get('/db/api/clubs/posts/:cid', async (req, res) => {
+  //returns the posts for a specific club based on the cid entered
+  const collection = db.collection('posts');
+  const cid = req.params.cid;
+
+  try {
+    const posts = await collection.find({ clubs: cid }).toArray();
+
+    res.json(posts);
+  } catch (e) {
+    console.error('Error:', e);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
 // post register a new clubs
 app.post('/db/api/clubs', urlencodedParser, async (req, res) => {
   if (req.session && req.session.isAdmin) {

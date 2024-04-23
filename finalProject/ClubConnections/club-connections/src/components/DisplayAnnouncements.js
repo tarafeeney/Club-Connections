@@ -100,11 +100,42 @@ const DisplayAnnouncements = ({ cid }) => {
 const EventModal = ({ event, onClose }) => {
   // The modal's content, similar structure can be kept or adjusted as necessary
   return (
-    <div className="modal">
-      <h2>{event.title}</h2>
-      <p>{event.description}</p>
-      <button onClick={onClose}>Close</button>
+    <div className="modal p-6 bg-white rounded-lg shadow-md flex items-center justify-between">
+      <div className="flex-1 mr-6">
+        <h2 className="text-xl font-semibold mb-4">{event.title}</h2>
+        <p className="text-gray-600 mb-4">{event.description}</p>
+        
+        <div className="mb-6">
+          <p className="text-gray-400 mb-2">Makers of the Announcement</p>
+          <ul>
+            {peeps.map(name => (
+              <li key={name} className="mb-1">{name}</li>
+            ))}
+          </ul>
+        </div>
+        
+        <div className="mb-6">
+          <p className="text-gray-400 mb-2">Hosts of the Announcement</p>
+          <ul>
+            {orgs.map(name => (
+              <li key={name} className="mb-1">{name}</li>
+            ))}
+          </ul>
+        </div>
+        
+        <div className="mb-4">
+          <p className="text-gray-400 mb-2">Tags:</p>
+          <div className="flex flex-wrap">
+            {event.tags.split(',').map(tag => (
+              <span key={tag.trim()} className="inline-block bg-gray-300 rounded-full px-3 py-1 text-sm font-semibold text-gray-700 mr-2 mb-2">{tag.trim()}</span>
+            ))}
+          </div>
+        </div>
+        
+        <button onClick={onClose} className="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-md">Close</button>
+      </div>
     </div>
+
   );
 };
 
