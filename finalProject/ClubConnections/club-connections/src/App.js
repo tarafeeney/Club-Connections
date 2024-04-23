@@ -13,7 +13,10 @@ import Feed from './pages/Feed';
 import ClubsSpecific from './pages/ClubsSpecific';
 import ClubAdmin from './pages/ClubAdmin';
 import StudentsSpecific from './pages/StudentsSpecific';
-import Messages from './pages/messages';
+// import AnnouncementsSpecific from './pages/AnnouncementsSpecific';
+// import PostsSpecific from './pages/PostsSpecific';
+import Messages from './pages/messages'; //SHOULD BE CAPITALIZED
+//import Profile from './pages/profile';
 
 // import ProfilePage from './pages/ProfilePage';
 import LogIn from './pages/LogIn';
