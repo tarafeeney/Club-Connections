@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 
 
@@ -25,11 +25,14 @@ import './App.css';
 
 // The App
 function App() {
+  const [sid, setSid] = useState("");
+
   useEffect(() => {
     const checkTokenExpiration = () => {
       const token = localStorage.getItem('token');
       if (token) {
         const tokenData = JSON.parse(atob(token.split('.')[1]));
+        setSid(tokenData.sid);
         const expirationTime = tokenData.exp * 1000;
         if (expirationTime < Date.now()) {
           localStorage.removeItem('token');
@@ -50,7 +53,7 @@ function App() {
         <Route exact path='/profile' element={<Profile />} />
         <Route exact path='/clubs/:id' element={<ClubsSpecific />} />
         <Route exact path='/students/:id' element={<StudentsSpecific />} />
-        <Route exact path='/messages' element={<Messages userId="henrim3" userType="student" />} />
+        <Route exact path='/messages' element={<Messages userId={sid} userType="student" />} />
         {/* <Route exact path='/profile' element={<ProfilePage />} /> */}
         <Route exact path='/feed' element={<Feed />} />
         <Route exact path='/login' element={<LogIn />} />

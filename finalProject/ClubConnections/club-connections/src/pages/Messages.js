@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import './Messages.css';
 import MessagesView from "../components/MessagesView";
 import ThreadsList from "../components/ThreadsList";
@@ -14,14 +14,14 @@ function Messages({ userId, userType }) {
 
   return (
     <FullPage>
-      <div className="container" class="container">
+      {userId !== null && userType !== null && <div className="container" class="container">
         <div className="threadList" class="threadList">
           <ThreadsList user={{ id: userId, type: userType }} onSelectThread={setSelectedThread} />
         </div>
         <div className="focusedThread" class="focusedThread">
           <MessagesView user={{ id: userId, type: userType }} thread={selectedThread} />
         </div>
-      </div>
+      </div>}
     </FullPage>
   );
 }
