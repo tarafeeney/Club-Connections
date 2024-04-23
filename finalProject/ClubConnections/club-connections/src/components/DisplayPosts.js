@@ -6,12 +6,12 @@ import $ from 'jquery';
 
 const localizer = momentLocalizer(moment);
 
-const DisplayPost = ( { cid, sid }) => {
+const DisplayPost = ({ cid, sid }) => {
   const [eventsList, setEventsList] = useState([]);
   const [displayEventsList, setDisplayEventsList] = useState([]);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [filterEvents, setFilterEvents] = useState(false);
-  const [userClubs, setUserClubs] = useState(new Set());
+  const [userClubs, setUserClubs] = useState(new Set([]));
 
   const handleEventClick = (event) => {
     setSelectedEvent(event);
@@ -23,10 +23,15 @@ const DisplayPost = ( { cid, sid }) => {
 
     if (filterOn) {
       setDisplayEventsList(eventsList.filter((value) => {
-        const keep = userClubs.has(value.title);
-        if (!keep && value === selectedEvent) 
+        for (const club of value.clubs) {
+          if (userClubs.has(club)) {
+            return true;
+          }
+        }
+        if (value === selectedEvent) {
           setSelectedEvent(null);
-        return keep;
+        }
+        return false;
       }));
     } else {
       setDisplayEventsList(eventsList);
@@ -39,8 +44,7 @@ const DisplayPost = ( { cid, sid }) => {
       setUserClubs(new Set([cid]));
     }
   }, [cid]); // Only depends on `cid`
-  console.log(userClubs)
-  
+
   useEffect(() => {
     // This effect runs only once on mount or when `sid` changes
     if (sid) {
@@ -76,7 +80,7 @@ const DisplayPost = ( { cid, sid }) => {
         }
       });
     };
-    
+
 
     const fetchPostsDetails = (postIds) => {
       Promise.all(postIds.map(id =>
@@ -110,15 +114,15 @@ const DisplayPost = ( { cid, sid }) => {
     };
 
     getEvents();
-  });
+  }, []);
 
   return (
     <div>
-      <label class="inline-flex items-center cursor-pointer">
+      {userClubs.size !== 0 && (cid != null || sid != null) && <label class="inline-flex items-center cursor-pointer">
         <input type="checkbox" value="" class="sr-only peer" onChange={onToggleFilter} />
         <div class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
         <span class="ms-3 text-sm font-medium text-inherit dark:text-inherit">Only show posts from my clubs</span>
-      </label>
+      </label>}
 
       <Calendar
         localizer={localizer}
@@ -186,7 +190,7 @@ const EventModal = ({ event, onClose }) => {
       <div className="flex-1 mr-6">
         <h2 className="text-xl font-semibold mb-4">{event.title}</h2>
         <p className="text-gray-600 mb-4">{event.description}</p>
-        
+
         <div className="mb-6">
           <p className="text-gray-400 mb-2">Makers of the Post</p>
           <ul>
@@ -195,7 +199,7 @@ const EventModal = ({ event, onClose }) => {
             ))}
           </ul>
         </div>
-        
+
         <div className="mb-6">
           <p className="text-gray-400 mb-2">Hosts of the Posts</p>
           <ul>
@@ -204,7 +208,7 @@ const EventModal = ({ event, onClose }) => {
             ))}
           </ul>
         </div>
-        
+
         <div className="mb-4">
           <p className="text-gray-400 mb-2">Tags:</p>
           <div className="flex flex-wrap">
@@ -213,7 +217,7 @@ const EventModal = ({ event, onClose }) => {
             ))}
           </div>
         </div>
-        
+
         <button onClick={onClose} className="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-md">Close</button>
       </div>
 

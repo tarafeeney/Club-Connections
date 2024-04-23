@@ -7,6 +7,7 @@ import MakeAnnouncements from '../components/MakeAnnouncements';
 import DisplayAnnouncements from '../components/DisplayAnnouncements';
 import UpdateMembers from '../components/UpdateMembers';
 import UpdateOfficers from '../components/UpdateOfficers';
+import DeletePosts from '../components/DeletePosts';
 
 function ClubAdmin() {
   // Using useParams hook to extract 'cid' from the route parameter
@@ -21,7 +22,8 @@ function ClubAdmin() {
       <UpdateOfficers cid={cid}/>
       <DisplayPosts cid={cid}/>
       <MakePost cid={cid} sid={sid}/>
-      <DisplayAnnouncements userClubSet={new Set([cid])}/>
+      <DeletePosts cid={cid} />
+      <DisplayAnnouncements cid={cid}/>
       <MakeAnnouncements cid={cid} sid={sid}/>
     </FullPage>
   );
