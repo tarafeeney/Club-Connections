@@ -3,13 +3,15 @@ import { Link } from 'react-router-dom';
 
 function ClubCard({ name, logo, officers, members, posts, announcements, bio, cid }) {
   return (
-    <Link to={`/clubs/${cid}`} className="text-xl text-gray-900 font-medium leading-8">
+    
     <div className="club-card max-w-md bg-white shadow-xl rounded-lg overflow-hidden m-4">
-      <div className="photo-wrapper p-2">
-        <img className="w-32 h-32 rounded-full mx-auto" src={logo} alt={name} />
-      </div>
+      <Link to={`/clubs/${cid}`}>
+        <div className="photo-wrapper p-2">
+          <img className="w-32 h-32 rounded-full mx-auto" src={logo} alt={name} />
+        </div>
+      </Link>
       <div className="p-2 text-center">
-          {name}
+        <Link to={`/clubs/${cid}`}>{name}</Link>
         <h2 className="text-center text-xl text-gray-900 italic font-medium leading-8">{bio}</h2>
         <div className="text-center text-gray-400 text-xs font-semibold">
           <h3>Officers:</h3><p>{officers.join(', ')}</p>
@@ -19,7 +21,6 @@ function ClubCard({ name, logo, officers, members, posts, announcements, bio, ci
         </div>
       </div>
     </div>
-    </Link>
   );
 }
 
