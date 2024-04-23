@@ -63,11 +63,11 @@ app.use(passport.initialize());
 app.use(passport.session());
 
 // Serialize and deserialize user for Passport
-passport.serializeUser(function(user, done) {
+passport.serializeUser(function (user, done) {
   done(null, user);
 });
 
-passport.deserializeUser(function(user, done) {
+passport.deserializeUser(function (user, done) {
   done(null, user);
 });
 
@@ -118,10 +118,10 @@ passport.use(new MicrosoftStrategy({
   authorizationURL: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
   tokenURL: 'https://login.microsoftonline.com/common/oauth2/v2.0/token',
   scope: ['https://graph.microsoft.com/user.read']
-}, async function(accessToken, refreshToken, profile, done) {
+}, async function (accessToken, refreshToken, profile, done) {
   const token = await generateToken(profile);
 
-  return done(null, {profile, token});
+  return done(null, { profile, token });
 }));
 
 // Start the server and connect to MongoDB
@@ -181,32 +181,32 @@ app.get('/auth/microsoft/callback', passport.authenticate('microsoft', { failure
 
     } else {
       console.log('New student:', req.user.profile);
-      
+
       const collection = db.collection('people');
 
       try {
         // await client.connect();
         const highestIdDocument = await collection.find().sort({ id: -1 }).limit(1).toArray();
-    
+
         let nextId = 0;
         if (highestIdDocument.length > 0) {
           nextId = highestIdDocument[0].id + 1;
         }
-    
+
         const person = {
           firstName: req.user.profile.name.givenName,
           lastName: req.user.profile.name.familyName,
           sid: username,
-          admin : false,
+          admin: false,
           clubs: [],
           posts: [],
           announcements: [],
           messages: [],
           id: nextId
         };
-    
+
         const result = await collection.insertOne(person);
-    
+
         if (result.acknowledged) {
           console.log('User added to database:', req.user.profile);
         }
@@ -536,13 +536,10 @@ app.get('/db/api/people/:id', async (req, res) => {
 app.put('/db/api/people/sid/:sid', urlencodedParser, async (req, res) => {
   const collection = db.collection('people');
   if (req.session) {
-    const email = req.user.profile.emails[0].value;
-    const parts = email.split('@');
-    const username = parts[0]; // This will be the part before '@rpi.edu'
-    if (username == req.params.sid || req.session.isAdmin) {
+    if (req.session.sid == req.params.sid || req.session.isAdmin) {
       try {
         // await client.connect();
-    
+
         const document = await collection.findOne({ sid: req.params.sid }, { projection: { _id: 0 } });
         if (!document) {
           res.status(404).json({ error: `Document with sid ${req.params.sid} from the people collection not found` })
@@ -562,7 +559,20 @@ app.put('/db/api/people/sid/:sid', urlencodedParser, async (req, res) => {
               }
             }
           );
-    
+
+          if (req.body.clubs) {
+            for (let i = 0; i < req.body.clubs.length; i++) {
+              const club = await db.collection('clubs').findOne({ sid: req.body.clubs[i] });
+              if (club) {
+                await db.collection('clubs').updateOne(
+                  { sid: req.body.clubs[i] },
+                  {
+                    $pull: { officers: req.params.sid, members: req.params.sid }
+                  }
+                );
+              }
+            }
+          }
           if (result.acknowledged) {
             res.status(200).json({ message: `PUT request successful, ${document.firstName} successfully updated!` });
           } else {
@@ -573,49 +583,59 @@ app.put('/db/api/people/sid/:sid', urlencodedParser, async (req, res) => {
         console.error('Error with updating the persons info:', e);
         res.status(500).json({ error: 'Error with updating the person.' });
       }
-    } else{
-      res.status(401).json({msg : 'You are unauthorized to make this change!'});
+    } else {
+      res.status(401).json({ msg: 'You are unauthorized to make this change!' });
     }
+  } else {
+    res.status(401).json({error : 'Permission denied!' });
   }
 });
 // /put/:id - can make updates to your personal info
 app.put('/db/api/people/:id', urlencodedParser, async (req, res) => {
   const collection = db.collection('people');
   const id = parseInt(req.params.id);
-  try {
-    // await client.connect();
-
-    const document = await collection.findOne({ id }, { projection: { _id: 0 } });
-    if (!document) {
-      res.status(404).json({ error: "Document with id from the people collection not found" })
-      console.error("Document not found", 404);
-    }
-    else {
-      const result = await collection.updateOne(
-        { id },
-        {
-          $set: {
-            firstName: req.body.firstName ? req.body.firstName : document.firstName,
-            lastName: req.body.lastName ? req.body.lastName : document.lastName,
-            password: req.body.password ? req.body.password : document.password,
-            officers: req.body.officers ? req.body.officers : document.officers,
-            members: req.body.officers ? req.body.officers : document.officers,
-            posts: req.body.posts ? (req.body.posts) : document.posts,//document.posts.concat(req.body.posts) : document.posts,
-            announcements: req.body.announcements ? (req.body.announcements) : document.announcements,//document.announcements.concat(req.body.announcements) : document.announcements,
-            messages: req.body.messages ? (req.body.messages) : document.messages,//document.messages.concat(req.body.messages) : document.messages,
+  if (req.session) {
+    if (req.session.sid == req.params.sid || req.session.isAdmin) {
+      try {
+        // await client.connect();
+    
+        const document = await collection.findOne({ id }, { projection: { _id: 0 } });
+        if (!document) {
+          res.status(404).json({ error: "Document with id from the people collection not found" })
+          console.error("Document not found", 404);
+        }
+        else {
+          const result = await collection.updateOne(
+            { id },
+            {
+              $set: {
+                firstName: req.body.firstName ? req.body.firstName : document.firstName,
+                lastName: req.body.lastName ? req.body.lastName : document.lastName,
+                password: req.body.password ? req.body.password : document.password,
+                officers: req.body.officers ? req.body.officers : document.officers,
+                members: req.body.officers ? req.body.officers : document.officers,
+                posts: req.body.posts ? (req.body.posts) : document.posts,//document.posts.concat(req.body.posts) : document.posts,
+                announcements: req.body.announcements ? (req.body.announcements) : document.announcements,//document.announcements.concat(req.body.announcements) : document.announcements,
+                messages: req.body.messages ? (req.body.messages) : document.messages,//document.messages.concat(req.body.messages) : document.messages,
+              }
+            }
+          );
+    
+          if (result.acknowledged) {
+            res.status(200).json({ message: `PUT request successful, ${document.name} successfully updated!` });
+          } else {
+            throw new Error('Persons info update not acknowledged');
           }
         }
-      );
-
-      if (result.acknowledged) {
-        res.status(200).json({ message: `PUT request successful, ${document.name} successfully updated!` });
-      } else {
-        throw new Error('Persons info update not acknowledged');
+      } catch (e) {
+        console.error('Error with updating the persons info:', e);
+        res.status(500).json({ error: 'Error with updating the persons info.' });
       }
+    } else {
+      res.status(401).json({error : 'Permission denied!' });
     }
-  } catch (e) {
-    console.error('Error with updating the persons info:', e);
-    res.status(500).json({ error: 'Error with updating the persons info.' });
+  } else {
+    res.status(401).json({error : 'Permission denied!' });
   }
 });
 
@@ -774,129 +794,347 @@ app.get('/db/api/clubs/posts/:cid', async (req, res) => {
 
 // post register a new clubs
 app.post('/db/api/clubs', urlencodedParser, async (req, res) => {
-  const collection = db.collection('clubs');
-
-  if (!req.body.name || !req.body.logo || !req.body.bio || !req.body.cid) {
-    res.status(500).json({ error: 'Not all fields filled out' });
-  }
-
-  try {
-    const document = await collection.findOne({ cid: req.params.cid }, { projection: { _id: 0 } });
-    if ((req.body.cid).length != 3 || document) {
-      res.status(500).json({ error: 'Invalid cid' });
-    } else {
-      const highestIdDocument = await collection.find().sort({ id: -1 }).limit(1).toArray();
-
-      let nextId = 0;
-      if (highestIdDocument.length > 0) {
-        nextId = highestIdDocument[0].id + 1;
-      }
-
-      const club = {
-        id: nextId,
-        name: req.body.name,
-        cid: req.body.cid,
-        logo: req.body.logo,
-        bio: req.body.bio,
-        officers: [],
-        members: [],
-        posts: [],
-        announcements: [],
-        messages: []
-      };
-
-      const result = await collection.insertOne(club);
-
-      if (result.acknowledged) {
-        //console.log('Article successfully appended with id:', result.insertedId);
-        res.status(200).json({ message: 'POST request successful, club added to system!', id: nextId });
-      } else {
-        throw new Error('Club insertion to people not acknowledged.');
-      }
+  if (req.session && req.session.isAdmin) {
+    const collection = db.collection('clubs');
+  
+    if (!req.body.name || !req.body.logo || !req.body.bio || !req.body.cid) {
+      res.status(500).json({ error: 'Not all fields filled out' });
     }
-  } catch (e) {
-    res.status(500).json({ error: 'Error with adding club.' });
+  
+    try {
+      const document = await collection.findOne({ cid: req.params.cid }, { projection: { _id: 0 } });
+      if ((req.body.cid).length != 3 || document) {
+        res.status(500).json({ error: 'Invalid cid' });
+      } else {
+        const highestIdDocument = await collection.find().sort({ id: -1 }).limit(1).toArray();
+  
+        let nextId = 0;
+        if (highestIdDocument.length > 0) {
+          nextId = highestIdDocument[0].id + 1;
+        }
+  
+        const club = {
+          id: nextId,
+          name: req.body.name,
+          cid: req.body.cid,
+          logo: req.body.logo,
+          bio: req.body.bio,
+          officers: [],
+          members: [],
+          posts: [],
+          announcements: [],
+          messages: []
+        };
+  
+        const result = await collection.insertOne(club);
+  
+        if (result.acknowledged) {
+          //console.log('Article successfully appended with id:', result.insertedId);
+          res.status(200).json({ message: 'POST request successful, club added to system!', id: nextId });
+        } else {
+          throw new Error('Club insertion to people not acknowledged.');
+        }
+      }
+    } catch (e) {
+      res.status(500).json({ error: 'Error with adding club.' });
+    }
+  } else {
+    res.status(401).json({error : 'Permission denied!' });
   }
 });
 
 // put/:cid(update clubs info)
-app.put('/db/api/clubs/cid/:sid', urlencodedParser, async (req, res) => {
-  const collection = db.collection('clubs');
-  try {
-    const document = await collection.findOne({ sid: req.params.sid }, { projection: { _id: 0 } });
-    if (!document) {
-      res.status(404).json({ error: `Document with sid ${req.params.sid} from the people collection not found` })
-      console.error("Document not found", 404);
-    }
-    else {
-      const result = await collection.updateOne(
-        { sid: req.params.sid },
-        {
-          $set: {
-            name: req.body.name ? req.body.name : document.name,
-            logo: req.body.logo ? req.body.logo : document.logo,
-            bio: req.body.bio ? req.body.bio : document.bio,
-            officers: req.body.officers ? (req.body.officers) : document.officers,
-            members: req.body.members ? req.body.members : document.members,
-            // posts: req.body.posts ? document.posts.concat(req.body.posts) : document.posts,
-            // announcements: req.body.announcements ? document.announcements.concat(req.body.announcements) : document.announcements,
-            // messages: req.body.messages ? document.messages.concat(req.body.messages) : document.messages,
-          }
-        }
-      );
-
-      if (result.acknowledged) {
-        res.status(200).json({ message: `PUT request successful, ${document.name} successfully updated!` });
-      } else {
-        throw new Error('Club info update not acknowledged');
+app.put('/db/api/clubs/cid/:cid', urlencodedParser, async (req, res) => {
+  if (req.session) {
+    const collection = db.collection('clubs');
+    try {
+      const document = await collection.findOne({ cid: req.params.cid }, { projection: { _id: 0 } });
+      if (!document) {
+        res.status(404).json({ error: `Document with cid ${req.params.cid} from the clubs collection not found` })
+        console.error("Document not found", 404);
       }
+      else {
+        const result = await collection.updateOne(
+          { cid: req.params.cid },
+          {
+            $set: {
+              name: req.body.name ? req.body.name : document.name,
+              logo: req.body.logo ? req.body.logo : document.logo,
+              bio: req.body.bio ? req.body.bio : document.bio,
+              officers: req.body.officers ? (req.body.officers) : document.officers,
+              members: req.body.members ? req.body.members : document.members,
+              // posts: req.body.posts ? document.posts.concat(req.body.posts) : document.posts,
+              // announcements: req.body.announcements ? document.announcements.concat(req.body.announcements) : document.announcements,
+              // messages: req.body.messages ? document.messages.concat(req.body.messages) : document.messages,
+            }
+          }
+        );
+  
+        if (result.acknowledged) {
+          res.status(200).json({ message: `PUT request successful, ${document.name} successfully updated!` });
+        } else {
+          throw new Error('Club info update not acknowledged');
+        }
+      }
+    } catch (e) {
+      console.error('Error with updating the club info:', e);
+      res.status(500).json({ error: 'Error with updating the club info.' });
     }
-  } catch (e) {
-    console.error('Error with updating the club info:', e);
-    res.status(500).json({ error: 'Error with updating the club info.' });
+  } else {
+    res.status(401).json({error : 'Permission denied!' });
   }
 });
+
+// Update member list
+app.put('/db/api/clubs/updatemembers/:cid', urlencodedParser, async (req, res) => {
+  if (req.session) {
+    const collection = db.collection('clubs');
+    const peopleCollection = db.collection('people');
+    let errorMessage = '';
+
+    try {
+      const document = await collection.findOne({ cid: req.params.cid });
+      if (!document) {
+        res.status(404).json({ error: `Document with cid ${req.params.cid} not found in clubs collection` });
+        return;
+      }
+
+      // Check if the current user is an officer of the club or an admin
+      if (document.officers.includes(req.session.sid) || req.session.isAdmin) {
+        // Members to add or remove received in the request body
+        const { add = [], remove = [] } = req.body;
+        let badPeeps = [];
+
+        // Check validity of members to add
+        const validAdders = await Promise.all(add.map(async (peep) => {
+          const person = await peopleCollection.findOne({ sid: peep });
+          if (!person) {
+            badPeeps.push(peep);
+            return false;
+          }
+          return true;
+        }));
+
+        // Check validity of members to remove
+        const validDetractors = await Promise.all(remove.map(async (peep) => {
+          const person = await peopleCollection.findOne({ sid: peep });
+          if (!person) {
+            badPeeps.push(peep);
+            return false;
+          }
+          return true;
+        }));
+
+        // Create error messages based on validation
+        if (!validAdders.every(Boolean)) {
+          errorMessage += "There are invalid individuals being added. ";
+        }
+        if (!validDetractors.every(Boolean)) {
+          errorMessage += "There are invalid members being removed. ";
+        }
+
+        if (errorMessage) {
+          res.status(400).json({ error: errorMessage, badPeople: badPeeps });
+          return;
+        }
+
+        // Execute member update operations if validations pass
+        const removalResult = await collection.updateOne(
+          { cid: req.params.cid },
+          {
+            $pullAll: { members: remove, officers: remove }
+          }
+        );
+
+        // Remove the club from the clubs list of removed members
+        await peopleCollection.updateMany(
+          { sid: { $in: remove } },
+          {
+            $pull: { clubs: req.params.cid }
+          }
+        );
+
+        if (removalResult.acknowledged) {
+          res.status(200).json({ message: `Club members updated successfully for CID ${req.params.cid}` });
+        } else {
+          throw new Error('Update operation failed to execute properly.');
+        }
+      } else {
+        res.status(401).json({ error: 'Permission denied!' });
+      }
+    } catch (e) {
+      console.error('Error with updating the club members:', e);
+      res.status(500).json({ error: 'Internal server error with updating the club members.' });
+    }
+  } else {
+    res.status(401).json({ error: 'Permission denied!' });
+  }
+});
+
+
+
+//update officer list
+app.put('/db/api/clubs/updateofficers/:cid', urlencodedParser, async (req, res) => {
+  if (req.session) {
+    const collection = db.collection('clubs');
+    const peopleCollection = db.collection('people');
+    let errorMessage = '';
+  
+    try {
+      const document = await collection.findOne({ cid: req.params.cid });
+      if (!document) {
+        res.status(404).json({ error: `Document with cid ${req.params.cid} not found in clubs collection` });
+        return;
+      }
+
+      // Check if the current user is an officer of the club or an admin
+      if (document.officers.includes(req.session.sid) || req.session.isAdmin) {
+        // Officers to add or remove received in the request body
+        const { add = [], remove = [] } = req.body;
+        let badPeeps = [];
+    
+        // Check validity of officers to add
+        const validAdders = await Promise.all(add.map(async (peep) => {
+          const person = await peopleCollection.findOne({ sid: peep });
+          if (!person) {
+            badPeeps.push(peep);
+            return false;
+          }
+          return true;
+        }));
+    
+        // Check validity of officers to remove
+        const validDetractors = await Promise.all(remove.map(async (peep) => {
+          const person = await collection.findOne({ sid: peep });
+          if (!person) {
+            badPeeps.push(peep);
+            return false;
+          }
+          return true;
+        }));
+    
+        // Create error messages based on validation
+        if (!validAdders.every(Boolean)) {
+          errorMessage += "There are invalid individuals being added. ";
+        }
+        if (!validDetractors.every(Boolean)) {
+          errorMessage += "There are invalid officers being removed. ";
+        }
+    
+        if (errorMessage) {
+          res.status(400).json({ error: errorMessage, badPeople: badPeeps });
+          return;
+        }
+    
+        // Execute member update operations if validations pass
+        const removalResult = await collection.updateOne(
+          { cid: req.params.cid },
+          {
+            $pullAll: { officers: remove }
+          }
+        );
+    
+        let addResult = { acknowledged: false };
+        if (removalResult.acknowledged && add.length > 0) {
+          // Add new officers to members if they are not already members
+          const newMembers = add.filter(peep => !document.members.includes(peep));
+          if (newMembers.length > 0) {
+            await collection.updateOne(
+              { cid: req.params.cid },
+              {
+                $addToSet: { members: { $each: newMembers } }
+              }
+            );
+    
+            // Add the club CID to new members' clubs array
+            await peopleCollection.updateMany(
+              { sid: { $in: newMembers } },
+              {
+                $addToSet: { clubs: req.params.cid }
+              }
+            );
+          }
+    
+          // Add new officers
+          addResult = await collection.updateOne(
+            { cid: req.params.cid },
+            {
+              $addToSet: { officers: { $each: add } }
+            }
+          );
+        }
+    
+        if (addResult.acknowledged) {
+          res.status(200).json({ message: `Club officers updated successfully for CID ${req.params.cid}` });
+        } else if (removalResult.acknowledged && add.length === 0) {
+          res.status(200).json({ message: `Officers removed successfully, no new officers to add for CID ${req.params.cid}` });
+        } else {
+          throw new Error('Update operation failed to execute properly.');
+        }
+      } else {
+        res.status(401).json({ error: 'Permission denied!' });
+      }
+    } catch (e) {
+      console.error('Error with updating the club officers:', e);
+      res.status(500).json({ error: 'Internal server error with updating the club officers.' });
+    }
+  } else {
+    res.status(401).json({ error: 'Permission denied!' });
+  }
+});
+
+
+
 // /put/:id - (update clubs info)
 app.put('/db/api/clubs/:id', urlencodedParser, async (req, res) => {
-  const collection = db.collection('clubs');
-  const id = parseInt(req.params.id);
-
-  try {
-    const document = await collection.findOne({ id }, { projection: { _id: 0 } });
-    if (!document) {
-      res.status(404).json({ error: `Document with id ${req.params.id} from the people collection not found` })
-      console.error("Document not found", 404);
-    }
-    else {
-      const result = await collection.updateOne(
-        { id },
-        {
-          $set: {
-            name: req.body.name ? req.body.name : document.name,
-            logo: req.body.logo ? req.body.logo : document.logo,
-            bio: req.body.bio ? req.body.bio : document.bio,
-            officers: req.body.officers ? req.body.officers : document.officers,
-            members: req.body.members ? req.body.members : document.members,
-            // posts: req.body.posts ? document.posts.concat(req.body.posts) : document.posts,
-            // announcements: req.body.announcements ? document.announcements.concat(req.body.announcements) : document.announcements,
-            // messages: req.body.messages ? document.messages.concat(req.body.messages) : document.messages,
-          }
-        }
-      );
-
-      if (result.acknowledged) {
-        res.status(200).json({ message: `PUT request successful, ${document.firstName} successfully updated!` });
-      } else {
-        throw new Error('Club info update not acknowledged');
+  if (req.session) {
+    const collection = db.collection('clubs');
+    const id = parseInt(req.params.id);
+    try {
+      const document = await collection.findOne({ id }, { projection: { _id: 0 } });
+      if (!document) {
+        res.status(404).json({ error: `Document with id ${req.params.id} from the people collection not found` })
+        console.error("Document not found", 404);
+        return;
       }
+
+      // Check if the current user is an officer of the club or an admin
+      if (document.officers.includes(req.session.sid) || req.session.isAdmin) {
+        const result = await collection.updateOne(
+          { id },
+          {
+            $set: {
+              name: req.body.name ? req.body.name : document.name,
+              logo: req.body.logo ? req.body.logo : document.logo,
+              bio: req.body.bio ? req.body.bio : document.bio,
+              officers: req.body.officers ? req.body.officers : document.officers,
+              members: req.body.members ? req.body.members : document.members,
+              // posts: req.body.posts ? document.posts.concat(req.body.posts) : document.posts,
+              // announcements: req.body.announcements ? document.announcements.concat(req.body.announcements) : document.announcements,
+              // messages: req.body.messages ? document.messages.concat(req.body.messages) : document.messages,
+            }
+          }
+        );
+
+        if (result.acknowledged) {
+          res.status(200).json({ message: `PUT request successful, ${document.firstName} successfully updated!` });
+        } else {
+          throw new Error('Club info update not acknowledged');
+        }
+      } else {
+        res.status(401).json({ error: 'Permission denied!' });
+      }
+    } catch (e) {
+      console.error('Error with updating the person club info:', e);
+      res.status(500).json({ error: 'Error with updating the club info.' });
     }
-  } catch (e) {
-    console.error('Error with updating the person club info:', e);
-    res.status(500).json({ error: 'Error with updating the club info.' });
+  } else {
+    res.status(401).json({ error: 'Permission denied!' });
   }
 });
 
-// delete/sid/:cid(delete club account)
+
+// delete/cid/:cid(delete club account)
 app.delete('/db/api/clubs/cid/:cid', async (req, res) => {
   const collection = db.collection('clubs');
   try {
@@ -913,18 +1151,22 @@ app.delete('/db/api/clubs/cid/:cid', async (req, res) => {
 });
 // delete/:id(delete club account)
 app.delete('/db/api/clubs/:id', async (req, res) => {
-  const collection = db.collection('clubs');
-  const id = parseInt(req.params.id);
-  try {
-    const document = await collection.findOne({ id }, { projection: { _id: 0 } });
-    if (document) {
-      const result = await collection.deleteOne({ id });
-      res.json({ message: `DELETE request successful, person document deleted!` });
-    } else {
-      res.json({ message: "OK" })
+  if (req.session && req.session.isAdmin) {
+    const collection = db.collection('clubs');
+    const id = parseInt(req.params.id);
+    try {
+      const document = await collection.findOne({ id }, { projection: { _id: 0 } });
+      if (document) {
+        const result = await collection.deleteOne({ id });
+        res.json({ message: `DELETE request successful, person document deleted!` });
+      } else {
+        res.json({ message: "OK" })
+      }
+    } catch (e) {
+      console.error(e);
     }
-  } catch (e) {
-    console.error(e);
+  } else {
+    res.status(401).json({error : 'Permission denied!' });
   }
 });
 
@@ -987,11 +1229,11 @@ app.post('/db/api/announcements', urlencodedParser, async (req, res) => {
   } else {
 
     try {
-      people.forEach(async function(person) {
+      people.forEach(async function (person) {
         document = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
         if (!document) { validPeople = false; }
       });
-      clubs.forEach(async function(club) {
+      clubs.forEach(async function (club) {
         document = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
         if (!document) { validClubs = false; }
       });
@@ -1021,7 +1263,7 @@ app.post('/db/api/announcements', urlencodedParser, async (req, res) => {
 
         if (result.acknowledged) {
           //console.log('Article successfully appended with id:', result.insertedId);        
-          people.forEach(async function(person) {
+          people.forEach(async function (person) {
             document = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
             const miniresult = await peopleCollection.updateOne(
               { sid: person },
@@ -1034,7 +1276,7 @@ app.post('/db/api/announcements', urlencodedParser, async (req, res) => {
             if (!miniresult.acknowledged) { res.status(500).json({ error: "announcement not added to author" }); }
           });
 
-          clubs.forEach(async function(club) {
+          clubs.forEach(async function (club) {
             clubDocument = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
             const miniresult = await clubsCollection.updateOne(
               { cid: club },
@@ -1105,7 +1347,7 @@ app.delete('/db/api/announcements/:id', async (req, res) => {
   try {
     const document = await collection.findOne({ id }, { projection: { _id: 0 } });
     if (document) {
-      (document.people).forEach(async function(person) {
+      (document.people).forEach(async function (person) {
         const personDocument = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
         const miniresult = await peopleCollection.updateOne(
           { sid: person },
@@ -1114,7 +1356,7 @@ app.delete('/db/api/announcements/:id', async (req, res) => {
         if (!miniresult.acknowledged) { res.status(500).json({ error: "announcement not added to author" }); }
       });
 
-      (document.clubs).forEach(async function(club) {
+      (document.clubs).forEach(async function (club) {
         const clubDocument = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
         const miniresult = await clubsCollection.updateOne(
           { cid: club },
@@ -1204,11 +1446,11 @@ app.post('/db/api/posts', urlencodedParser, async (req, res) => {
   } else {
 
     try {
-      people.forEach(async function(person) {
+      people.forEach(async function (person) {
         document = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
         if (!document) { validPeople = false; }
       });
-      clubs.forEach(async function(club) {
+      clubs.forEach(async function (club) {
         document = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
         if (!document) { validClubs = false; }
       });
@@ -1243,7 +1485,7 @@ app.post('/db/api/posts', urlencodedParser, async (req, res) => {
 
         if (result.acknowledged) {
           //console.log('Article successfully appended with id:', result.insertedId);        
-          people.forEach(async function(person) {
+          people.forEach(async function (person) {
             document = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
             const miniresult = await peopleCollection.updateOne(
               { sid: person },
@@ -1256,7 +1498,7 @@ app.post('/db/api/posts', urlencodedParser, async (req, res) => {
             if (!miniresult.acknowledged) { res.status(500).json({ error: "announcement not added to author" }); }
           });
 
-          clubs.forEach(async function(club) {
+          clubs.forEach(async function (club) {
             clubDocument = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
             const miniresult = await clubsCollection.updateOne(
               { cid: club },
@@ -1288,7 +1530,7 @@ app.delete('/db/api/posts/:id', async (req, res) => {
   try {
     const document = await collection.findOne({ id }, { projection: { _id: 0 } });
     if (document) {
-      (document.people).forEach(async function(person) {
+      (document.people).forEach(async function (person) {
         const personDocument = await peopleCollection.findOne({ sid: person }, { projection: { _id: 0 } });
         const miniresult = await peopleCollection.updateOne(
           { sid: person },
@@ -1297,7 +1539,7 @@ app.delete('/db/api/posts/:id', async (req, res) => {
         if (!miniresult.acknowledged) { res.status(500).json({ error: "post not added to author" }); }
       });
 
-      (document.clubs).forEach(async function(club) {
+      (document.clubs).forEach(async function (club) {
         const clubDocument = await clubsCollection.findOne({ cid: club }, { projection: { _id: 0 } });
         const miniresult = await clubsCollection.updateOne(
           { cid: club },
@@ -1603,118 +1845,128 @@ app.post('/api/threads', async (req, res) => {
 
 // send a message
 app.post('/api/threads/:threadId', async (req, res) => {
-  try {
-    const body = req.body;
-    const threadId = parseInt(req.params.threadId);
-
-    if (isNaN(threadId)) {
-      res.status(400).send("Invalid thread id");
-      return;
-    }
-
-    const messageRequestSchema = {
-      "messageText": "",
-      "sender": {
-        "id": "",
-        "type": ""
-      },
-      "recipient": {
-        "id": "",
-        "type": ""
+  if (req.session) {
+    try {
+      const body = req.body;
+      const threadId = parseInt(req.params.threadId);
+  
+      if (isNaN(threadId)) {
+        res.status(400).send("Invalid thread id");
+        return;
       }
-    };
-
-
-    const validateRes = validateJsonSchema(body, messageRequestSchema);
-    if (validateRes.valid === false) {
-      res.status(400).send("Invalid body:\n" + validateRes.message);
-      return;
-    }
-
-    if (body.messageText === "") {
-      res.sendStatus(200);
-      return;
-    }
-
-    // check if users exist
-    const validateSender = await validateUser(body.sender);
-    if (validateSender.valid === false) {
-      res.status(400).send("sender invalid: " + validateSender.message);
-      return;
-    }
-
-    const validateRecipient = await validateUser(body.recipient);
-    if (validateRecipient.valid === false) {
-      res.status(400).send("recipient invalid: " + validateRecipient.message);
-      return;
-    }
-
-    body.sender.name = validateSender.name;
-    body.recipient.name = validateRecipient.name;
-
-    // check if thread exists
-    const threadsCollection = db.collection("threads");
-    const thread = await threadsCollection.findOne({
-      $or: [
-        {
-          "participant1.id": body.sender.id,
-          "participant1.type": body.sender.type,
-          "participant1.name": body.sender.name,
-          "participant2.id": body.recipient.id,
-          "participant2.type": body.recipient.type,
-          "participant2.name": body.recipient.name,
-          "id": threadId,
+  
+      const messageRequestSchema = {
+        "messageText": "",
+        "sender": {
+          "id": "",
+          "type": ""
         },
-        {
-          "participant1.id": body.recipient.id,
-          "participant1.type": body.recipient.type,
-          "participant1.name": body.recipient.name,
-          "participant2.id": body.sender.id,
-          "participant2.type": body.sender.type,
-          "participant2.name": body.sender.name,
-          "id": threadId,
-        },
-      ]
-    });
+        "recipient": {
+          "id": "",
+          "type": ""
+        }
+      };
+  
+  
+      const validateRes = validateJsonSchema(body, messageRequestSchema);
+      if (validateRes.valid === false) {
+        res.status(400).send("Invalid body:\n" + validateRes.message);
+        return;
+      }
 
+      if (body.sender.id == req.session.sid || req.session.isAdmin) {
+        if (body.messageText === "") {
+          res.sendStatus(200);
+          return;
+        }
+    
+        // check if users exist
+        const validateSender = await validateUser(body.sender);
+        if (validateSender.valid === false) {
+          res.status(400).send("sender invalid: " + validateSender.message);
+          return;
+        }
+    
+        const validateRecipient = await validateUser(body.recipient);
+        if (validateRecipient.valid === false) {
+          res.status(400).send("recipient invalid: " + validateRecipient.message);
+          return;
+        }
+    
+        body.sender.name = validateSender.name;
+        body.recipient.name = validateRecipient.name;
+    
+        // check if thread exists
+        const threadsCollection = db.collection("threads");
+        const thread = await threadsCollection.findOne({
+          $or: [
+            {
+              "participant1.id": body.sender.id,
+              "participant1.type": body.sender.type,
+              "participant1.name": body.sender.name,
+              "participant2.id": body.recipient.id,
+              "participant2.type": body.recipient.type,
+              "participant2.name": body.recipient.name,
+              "id": threadId,
+            },
+            {
+              "participant1.id": body.recipient.id,
+              "participant1.type": body.recipient.type,
+              "participant1.name": body.recipient.name,
+              "participant2.id": body.sender.id,
+              "participant2.type": body.sender.type,
+              "participant2.name": body.sender.name,
+              "id": threadId,
+            },
+          ]
+        });
+    
+    
+        // check if thread exists
+        if (thread === null) {
+          res.status(400).send("Thread not found.");
+          return;
+        }
+    
+    
+        // create new message
+        const messagesCollection = db.collection("messages");
+    
+        const message = {
+          text: body.messageText,
+          timestamp: new Date(),
+          senderId: body.sender.id,
+          sender: {
+            id: body.sender.id,
+            type: body.sender.type,
+            name: body.sender.name,
+          },
+          recipient: {
+            id: body.recipient.id,
+            type: body.recipient.type,
+            name: body.recipient.name,
+          },
+          threadId: thread.id,
+        }
+    
+        const insertMessageRes = await messagesCollection.insertOne(message);
+    
+        if (insertMessageRes.acknowledged) {
+          res.sendStatus(200);
+        } else {
+          res.status(500).send("Error inserting message");
+        }
+      } else {
+        res.status(401).json({ msg: 'You are unauthorized to make this change!' });
 
-    // check if thread exists
-    if (thread === null) {
-      res.status(400).send("Thread not found.");
-      return;
+      }
+    } catch (e) {
+      console.error(e);
+      res.sendStatus(500);
     }
+  } else {
+    res.status(401).json({ msg: 'You are unauthorized to make this change!' });
 
-
-    // create new message
-    const messagesCollection = db.collection("messages");
-
-    const message = {
-      text: body.messageText,
-      timestamp: new Date(),
-      senderId: body.sender.id,
-      sender: {
-        id: body.sender.id,
-        type: body.sender.type,
-        name: body.sender.name,
-      },
-      recipient: {
-        id: body.recipient.id,
-        type: body.recipient.type,
-        name: body.recipient.name,
-      },
-      threadId: thread.id,
-    }
-
-    const insertMessageRes = await messagesCollection.insertOne(message);
-
-    if (insertMessageRes.acknowledged) {
-      res.sendStatus(200);
-    } else {
-      res.status(500).send("Error inserting message");
-    }
-  } catch (e) {
-    console.error(e);
-    res.sendStatus(500);
   }
 });
 

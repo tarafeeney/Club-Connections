@@ -25,6 +25,7 @@
     "react-scripts": "5.0.1",
     "react-vertical-timeline-component": "^3.6.0",
     "sort-by": "^1.2.0",
+    "stream-http": "^3.2.0",
     "styled-jsx": "^5.1.2",
     "styled-jsx-plugin-postcss": "^4.0.1",
     "web-vitals": "^2.1.4"

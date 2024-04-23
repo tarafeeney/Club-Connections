@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from "react";
-import { VerticalTimeline, VerticalTimelineElement }  from 'react-vertical-timeline-component';
+import { VerticalTimeline, VerticalTimelineElement } from 'react-vertical-timeline-component';
 import 'react-vertical-timeline-component/style.min.css';
-import { BiCalendarEvent } from "react-icons/bi"; // Just an example icon
+import { BiCalendarEvent } from "react-icons/bi";
 import moment from 'moment';
 import $ from 'jquery';
 
-const DisplayAnnouncements = ( {userClubsSet} ) => {
+const DisplayAnnouncements = ({ cid }) => {
   const [eventsList, setEventsList] = useState([]);
-  const [displayEventsList, setDisplayEventsList] = useState([])
+  const [displayEventsList, setDisplayEventsList] = useState([]);
   const [selectedEvent, setSelectedEvent] = useState(null);
 
   const handleEventClick = (event) => {
@@ -16,13 +16,13 @@ const DisplayAnnouncements = ( {userClubsSet} ) => {
 
   const formatDate = (date) => {
     return moment(date).format('LT on dddd, M/D/YYYY');
-  }
+  };
 
   useEffect(() => {
     const getEvents = () => {
       $.ajax({
         type: 'GET',
-        url: './db/api/announcements',
+        url: '../db/api/announcements',
         dataType: "json",
         success: function (response) {
           const announcementIds = response.id;
@@ -42,35 +42,34 @@ const DisplayAnnouncements = ( {userClubsSet} ) => {
       Promise.all(announcementIds.map(id =>
         $.ajax({
           type: 'GET',
-          url: `./db/api/announcements/${id}`,
+          url: `../db/api/announcements/${id}`,
           dataType: 'json'
         }).then(response => {
-          // Assuming 'response' has the necessary data and is structured as needed.
-          const { title, description, date } = response.document;
+          const { title, description, date, clubs } = response.document;
           return {
             id,
             title,
             description,
-            date: new Date(date)
+            date: new Date(date),
+            clubs
           };
         }).catch(error => {
           console.error(`Error fetching details for announcement ${id}:`, error);
           return null; // Skip this event if there's an error
         })
       )).then(events => {
-        // Filter out null values in case of any errors
         events.sort((a, b) => b.date - a.date);
-        setEventsList(events.filter(event => event));
-        if (userClubsSet) {
-          setDisplayEventsList(events.filter(event => event.clubs.has(userClubsSet)));
+        setEventsList(events);
+        if(cid) {
+          setDisplayEventsList(events.filter(event => event.clubs && event.clubs.includes(cid))); // Filter based on cid
         } else {
-          setDisplayEventsList(events); // If userClubsSet is null, show all posts
+          setDisplayEventsList(events)
         }
       });
     };
 
     getEvents();
-  }, [userClubsSet]);
+  }, [cid]); // Reacts to changes in cid
 
   return (
     <div>
@@ -99,47 +98,7 @@ const DisplayAnnouncements = ( {userClubsSet} ) => {
 };
 
 const EventModal = ({ event, onClose }) => {
-  const [peeps, setPeeps] = useState([]);
-  const [orgs, setOrgs] = useState([]);
-
-  useEffect(() => {
-    Promise.all(event.people.map(sid =>
-      $.ajax({
-        type: 'GET',
-        url: `./db/api/people/sid/${sid}`,
-        dataType: 'json'
-      }).then(response => {
-        // Assuming 'response' has the necessary data and is structured as needed.
-        const { firstName, lastName } = response.document;
-        return `${firstName} ${lastName}`; // Return full name as a string directly.
-      }).catch(error => {
-        console.error(`Error fetching details for post ${sid}:`, error);
-        return null; // Skip this event if there's an error
-      })
-    )).then(results => {
-      // Filter out null values in case of any errors
-      setPeeps(results.filter(name => name !== null)); // Directly set the state filtering out null values
-    });
-  }, [event.people]);
-  useEffect(() => {
-    Promise.all(event.clubs.map(cid =>
-      $.ajax({
-        type: 'GET',
-        url: `./db/api/clubs/cid/${cid}`,
-        dataType: 'json'
-      }).then(response => {
-        // Assuming 'response' has the necessary data and is structured as needed.
-        const { name } = response.document;
-        return name; // Return full name as a string directly.
-      }).catch(error => {
-        console.error(`Error fetching details for post ${cid}:`, error);
-        return null; // Skip this event if there's an error
-      })
-    )).then(results => {
-      // Filter out null values in case of any errors
-      setOrgs(results.filter(name => name !== null)); // Directly set the state filtering out null values
-    });
-  }, [event.clubs]);
+  // The modal's content, similar structure can be kept or adjusted as necessary
   return (
     <div className="modal p-6 bg-white rounded-lg shadow-md flex items-center justify-between">
       <div className="flex-1 mr-6">
