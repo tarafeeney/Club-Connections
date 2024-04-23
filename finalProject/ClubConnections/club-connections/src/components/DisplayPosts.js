@@ -146,10 +146,10 @@ const EventModal = ({ event, onClose }) => {
     <div className="modal p-6 bg-white rounded-lg shadow-md flex items-center justify-between">
       <div className="flex-1 mr-6">
         <h2 className="text-xl font-semibold mb-4">{event.title}</h2>
-        <p className="text-gray-700 mb-4">{event.description}</p>
+        <p className="text-gray-600 mb-4">{event.description}</p>
         
         <div className="mb-6">
-          <p className="text-gray-600 mb-2">Makers of the Post</p>
+          <p className="text-gray-400 mb-2">Makers of the Post</p>
           <ul>
             {peeps.map(name => (
               <li key={name} className="mb-1">{name}</li>
@@ -158,7 +158,7 @@ const EventModal = ({ event, onClose }) => {
         </div>
         
         <div className="mb-6">
-          <p className="text-gray-600 mb-2">Hosts of the Posts</p>
+          <p className="text-gray-400 mb-2">Hosts of the Posts</p>
           <ul>
             {orgs.map(name => (
               <li key={name} className="mb-1">{name}</li>
@@ -167,7 +167,7 @@ const EventModal = ({ event, onClose }) => {
         </div>
         
         <div className="mb-4">
-          <p className="text-gray-600 mb-2">Tags:</p>
+          <p className="text-gray-400 mb-2">Tags:</p>
           <div className="flex flex-wrap">
             {event.tags.split(',').map(tag => (
               <span key={tag.trim()} className="inline-block bg-gray-300 rounded-full px-3 py-1 text-sm font-semibold text-gray-700 mr-2 mb-2">{tag.trim()}</span>
