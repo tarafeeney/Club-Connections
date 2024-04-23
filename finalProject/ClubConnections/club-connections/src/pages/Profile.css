@@ -4,6 +4,29 @@
   flex-direction: column;
   align-items: center;
   padding: 20px;
+  width: 100%; /* Full width */
+}
+
+.top-section {
+  box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    margin-left: 10%;
+    max-width: 960px;
+    width: calc(100% - 40px);
+}
+
+.profile-card, .profile-info {
+  flex: 1;
+  padding: 10px;
+}
+
+.profile-card{
+  width: 30%;
+}
+
+.profile-info{
+  font-size: larger;
 }
 
 .profileForProfile > div {
@@ -13,7 +36,6 @@
 
 .profileForProfile form {
   width: 300px;
-  margin-top: 15%;
   display: flex;
   flex-direction: column;
 }

@@ -4,44 +4,48 @@ import FullPage from '../components/FullPage';
 import FullClubCard from '../components/FullClubCard';
 
 function ClubsSpecific() {
-  let { id } = useParams();
-  console.log(id);
-  const [club, setClub] = useState();
+  const { id } = useParams();
+  const [clubData, setClubData] = useState(null);
 
   useEffect(() => {
-    console.log(`./db/api/clubs/cid/${id}`)
-    fetch(`./db/api/clubs/cid/${id}`)
-      .then(response => {
+    const fetchClubData = async () => {
+      try {
+        console.log('Club ID:', id); // Add console log to check id value
+        const response = await fetch(`/db/api/clubs/cid/${id}`);
+        const data = await response.json();
+        
         if (!response.ok) {
           throw new Error('Network response was not ok');
         }
-        console.log("response: ", response);
-        return response.document;
-      })
-      .then(data => {
-        console.log('Successfully got Data!');
-        console.log(data);
-        setClub(data); // Wrap single club data in an array
-      })
-      .catch(error => {
-        console.error('Error fetching page data:', error);
-        setClub(); // Set empty array to trigger rendering of 404 message
-      });
-  }, []);
-  console.log(club);
+        // const data = await response.json();
+        console.log('Successfully got Data!', data);
+        if (data && data.document) {
+          setClubData(data.document);
+        } else {
+          console.error('Invalid server response:', data);
+        }
+      } catch (error) {
+        console.error('Error fetching club data:', error);
+      }
+    };
+
+    fetchClubData();
+  }, [id]);
+
   return (
     <FullPage>
-      <FullClubCard
-        key={club.id}
-        name={club.name}
-        logo={club.logo}
-        officers={club.officers}
-        members={club.members}
-        posts={club.posts}
-        announcements={club.announcements}
-        bio={club.bio}
-        cid={club.cid}
-      />
+      {clubData && (
+        <FullClubCard
+          name={clubData.name}
+          logo={clubData.logo}
+          officers={clubData.officers}
+          members={clubData.members}
+          posts={clubData.posts}
+          announcements={clubData.announcements}
+          bio={clubData.bio}
+          cid={clubData.cid}
+        />
+      )}
     </FullPage>
   );
 }

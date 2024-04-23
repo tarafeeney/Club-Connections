@@ -1,5 +1,28 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import ContactCard from './ContactCard'
+
+const ClubButton = ({ clubName }) => {
+  const token = localStorage.getItem('token');
+  if (!token) {
+    return null; // No token, so don't render the button
+  }
+
+  // Decode the token to get club information
+  const tokenData = JSON.parse(atob(token.split('.')[1]));
+  const clubs = tokenData.officer; // Assuming the token contains an 'officer' field with club names
+
+  // Check if the clubName is in the list of clubs
+  if (clubs.includes(clubName)) {
+    return (
+      <Link to={`/ClubAdmin/${clubName}`} className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+        Admin
+      </Link>
+    );
+  } else {
+    return null; // Club not found in the user's clubs, so don't render the button
+  }
+};
 
 function FullClubCard({ name, logo, officers, members, posts, announcements, bio, cid }) {
   return (
@@ -10,24 +33,22 @@ function FullClubCard({ name, logo, officers, members, posts, announcements, bio
         </div>
         <div className="p-10">
           <h3 className="text-center text-xl text-gray-900 font-medium leading-8">{name}</h3>
-          <h4>{bio}</h4>
-          <ContactCard
-            cid = {cid}
-          />
+          <h4 className="text-center text-small text-gray-900 italic font-small leading-8">"{bio}"</h4>
+          <ClubButton clubName={`${cid}`} />
           <div className="flex justify-between text-xs font-semibold">
             <div className="w-1/2">
-              <h3>Officers:</h3>
+              <h3 className='font-semibold'>Officers:</h3>
               <p className='text-gray-400'>{officers.join(', ')}</p>
-              <h3>Members:</h3>
+              <h3 className='font-semibold'>Members:</h3>
               <p className='text-gray-400'>{members.join(', ')}</p>
             </div>
             <div className="w-1/2">
-              <h3>Announcements:</h3>
+              <h3 className='font-semibold'>Announcements:</h3>
               <p className='text-gray-400'>{announcements.join(', ')}</p>
             </div>
           </div>
           <div className="mt-10">
-            <h3>Posts:</h3>
+            <h3 className='font-semibold'>Posts:</h3>
             <p>{posts.join(', ')}</p>
           </div>
         </div>

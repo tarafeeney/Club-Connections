@@ -6,31 +6,14 @@ import $ from 'jquery';
 
 const localizer = momentLocalizer(moment);
 
-const DisplayPost = () => {
+const DisplayPost = ({ userClubsSet }) => {
   const [eventsList, setEventsList] = useState([]);
   const [displayEventsList, setDisplayEventsList] = useState([]);
   const [selectedEvent, setSelectedEvent] = useState(null);
-  const [filterEvents, setFilterEvents] = useState(false);
-  const [userClubs, setUserClubs] = useState(new Set());
 
   const handleEventClick = (event) => {
     setSelectedEvent(event);
-  };
-
-  const onToggleFilter = () => {
-    const filterOn = !filterEvents;
-    setFilterEvents(filterOn);
-
-    if (filterOn) {
-      setDisplayEventsList(eventsList.filter((value) => {
-        const keep = userClubs.has(value.title);
-        if (!keep && value === selectedEvent) 
-          setSelectedEvent(null);
-        return keep;
-      }));
-    } else {
-      setDisplayEventsList(eventsList);
-    }
+    console.log("Event selected:", event);
   };
 
   useEffect(() => {
@@ -40,6 +23,7 @@ const DisplayPost = () => {
         url: './db/api/posts',
         dataType: "json",
         success: function(response) {
+          console.log("Fetch response:", response);
           const postIds = response.id;
           if (Array.isArray(postIds)) {
             fetchPostsDetails(postIds);
@@ -53,9 +37,6 @@ const DisplayPost = () => {
       });
     };
 
-    // temporary dummy clubs
-    setUserClubs(new Set(['Epic Dogos']));
-
     const fetchPostsDetails = (postIds) => {
       Promise.all(postIds.map(id =>
         $.ajax({
@@ -63,7 +44,7 @@ const DisplayPost = () => {
           url: `./db/api/posts/${id}`,
           dataType: 'json'
         }).then(response => {
-          // Assuming 'response' has the necessary data and is structured as needed.
+          console.log("Post details:", response);
           const { title, description, image, people, clubs, tags, startDate, endDate } = response.document;
           return {
             id,
@@ -81,23 +62,24 @@ const DisplayPost = () => {
           return null; // Skip this event if there's an error
         })
       )).then(events => {
-        // Filter out null values in case of any errors
+        console.log("Filtered events:", events);
         setEventsList(events.filter(event => event));
-        setDisplayEventsList(events.filter(event => event));
+        if (userClubsSet && userClubsSet.size > 0 && userClubsSet[0]) {
+          console.log("true: ", userClubsSet)
+          setDisplayEventsList(events.filter(event => event.clubs.has(userClubsSet)));
+        } else {
+          console.log(false)
+          setDisplayEventsList(events); // If userClubsSet is null or empty, show all posts
+        }
+        console.log(displayEventsList)
       });
     };
 
     getEvents();
-  }, []);
+  }, [userClubsSet]); // Ensure userClubsSet is passed as a dependency
 
   return (
     <div>
-      <label class="inline-flex items-center cursor-pointer">
-        <input type="checkbox" value="" class="sr-only peer" onChange={onToggleFilter} />
-        <div class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
-        <span class="ms-3 text-sm font-medium text-inherit dark:text-inherit">Only show posts from my clubs</span>
-      </label>
-
       <Calendar
         localizer={localizer}
         events={displayEventsList}
@@ -115,6 +97,7 @@ const DisplayPost = () => {
     </div>
   );
 };
+
 
 const EventModal = ({ event, onClose }) => {
   const [peeps, setPeeps] = useState([]);

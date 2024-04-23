@@ -2,7 +2,7 @@ import React from 'react';
 import ProfilePic from '../pages/images/people.png'
 const ProfileCard = () => {
   return (
-    <div className="flex items-center h-screen w-full justify-center">
+    <div className="flex items-center justify-center">
       <div className="max-w-xs">
         <div className="bg-white shadow-xl rounded-lg py-3">
           <div className="photo-wrapper p-2">

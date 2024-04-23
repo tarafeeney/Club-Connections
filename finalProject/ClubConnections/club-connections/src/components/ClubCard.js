@@ -1,25 +1,32 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 
-function ClubCard({ name, logo, officers, members, posts, announcements, bio, cid }) {
+function ClubCard({ name, logo, bio, cid }) {
+  // Function to capitalize the first letter of a string
+  const capitalizeFirstLetter = (string) => {
+    return string.charAt(0).toUpperCase() + string.slice(1);
+  };
+
+  // Function to ensure the string ends with a period
+  const ensurePeriod = (string) => {
+    if (!string.endsWith('.')) {
+      return string + '.';
+    }
+    return string;
+  };
+
   return (
-    <Link to={`/clubs/${cid}`} className="text-xl text-gray-900 font-medium leading-8">
     <div className="club-card max-w-md bg-white shadow-xl rounded-lg overflow-hidden m-4">
-      <div className="photo-wrapper p-2">
-        <img className="w-32 h-32 rounded-full mx-auto" src={logo} alt={name} />
-      </div>
-      <div className="p-2 text-center">
-          {name}
-        <h2 className="text-center text-xl text-gray-900 italic font-medium leading-8">{bio}</h2>
-        <div className="text-center text-gray-400 text-xs font-semibold">
-          <h3>Officers:</h3><p>{officers.join(', ')}</p>
-          <h3>Members:</h3><p>{members.join(', ')}</p>
-          <h3>Posts:</h3><p>{posts.join(', ')}</p>
-          <h3>Announcements:</h3><p>{announcements.join(', ')}</p>
+      <Link to={`/clubs/${cid}`}>
+        <div className="photo-wrapper p-2">
+          <img className="w-32 h-32 rounded-full mx-auto" src={logo} alt={name} />
         </div>
+      </Link>
+      <div className="p-10 text-center">
+        <div className='text-center font-semibold text-xl text-gray-900 font-xl leading-8'><Link to={`/clubs/${cid}`}>{name}</Link></div>
+        <h4 className="text-center text-small text-gray-900 italic font-small leading-8">"{ensurePeriod(capitalizeFirstLetter(bio))}"</h4>
       </div>
     </div>
-    </Link>
   );
 }
 
