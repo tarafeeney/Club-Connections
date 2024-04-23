@@ -5,6 +5,8 @@ import MakePost from '../components/MakePost'
 import DisplayPosts from '../components/DisplayPosts';
 import MakeAnnouncements from '../components/MakeAnnouncements';
 import DisplayAnnouncements from '../components/DisplayAnnouncements';
+import UpdateMembers from '../components/UpdateMembers';
+import UpdateOfficers from '../components/UpdateOfficers';
 
 function ClubAdmin() {
   // Using useParams hook to extract 'cid' from the route parameter
@@ -15,6 +17,8 @@ function ClubAdmin() {
   return (
     <FullPage>
       {/* Pass the cid as a prop to MakeAnnouncements and DisplayAnnouncements */}
+      <UpdateMembers cid={cid} />
+      <UpdateOfficers cid={cid}/>
       <DisplayPosts cid={cid}/>
       <MakePost cid={cid} sid={sid}/>
       <DisplayAnnouncements userClubSet={new Set([cid])}/>

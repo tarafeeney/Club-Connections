@@ -826,6 +826,77 @@ app.put('/db/api/clubs/cid/:sid', urlencodedParser, async (req, res) => {
     res.status(500).json({ error: 'Error with updating the club info.' });
   }
 });
+
+//update member list
+app.put('/db/api/clubs/updatemembers/:sid', urlencodedParser, async (req, res) => {
+  const collection = db.collection('clubs');
+  try {
+    const document = await collection.findOne({ sid: req.params.sid });
+    if (!document) {
+      res.status(404).json({ error: `Document with sid ${req.params.sid} not found in clubs collection` });
+      return;
+    }
+
+    const { add = [], remove = [] } = req.body;
+
+    const result = await collection.updateOne(
+      { sid: req.params.sid },
+      {
+        $addToSet: { members: { $each: add } }, 
+        $pullAll: { members: remove }
+      }
+    );
+
+    if (result.modifiedCount === 1) {
+      res.status(200).json({ message: `Club members updated successfully for SID ${req.params.sid}` });
+    } else if (result.matchedCount === 1) {
+      res.status(200).json({ message: `No changes were made to the club members for SID ${req.params.sid}` });
+    } else {
+      throw new Error('Update operation failed to execute properly.');
+    }
+  } catch (e) {
+    console.error('Error with updating the club members:', e);
+    res.status(500).json({ error: 'Error with updating the club members.' });
+  }
+});
+
+//update officer list
+app.put('/db/api/clubs/updateofficers/:sid', urlencodedParser, async (req, res) => {
+  const collection = db.collection('clubs');
+  try {
+    // Finding the document to ensure it exists before updating
+    const document = await collection.findOne({ sid: req.params.sid });
+    if (!document) {
+      res.status(404).json({ error: `Document with sid ${req.params.sid} not found in clubs collection` });
+      return;
+    }
+
+    // Members to add or remove received in the request body
+    const { add = [], remove = [] } = req.body;
+
+    // Update the document to add new members and remove specified members
+    const result = await collection.updateOne(
+      { sid: req.params.sid },
+      {
+        $addToSet: { officers: { $each: add } }, // Adds new members ensuring no duplicates
+        $pullAll: { officers: remove } // Removes all specified members
+      }
+    );
+
+    if (result.modifiedCount === 1) {
+      res.status(200).json({ message: `Club members updated successfully for SID ${req.params.sid}` });
+    } else if (result.matchedCount === 1) {
+      res.status(200).json({ message: `No changes were made to the club members for SID ${req.params.sid}` });
+    } else {
+      throw new Error('Update operation failed to execute properly.');
+    }
+  } catch (e) {
+    console.error('Error with updating the club members:', e);
+    res.status(500).json({ error: 'Error with updating the club members.' });
+  }
+});
+
+
 // /put/:id - (update clubs info)
 app.put('/db/api/clubs/:id', urlencodedParser, async (req, res) => {
   const collection = db.collection('clubs');
