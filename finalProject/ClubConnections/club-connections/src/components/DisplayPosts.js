@@ -39,6 +39,7 @@ const DisplayPost = ( { cid, sid }) => {
       setUserClubs(new Set([cid]));
     }
   }, [cid]); // Only depends on `cid`
+  console.log(userClubs)
   
   useEffect(() => {
     // This effect runs only once on mount or when `sid` changes
