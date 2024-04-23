@@ -196,3 +196,24 @@ link{
 }
 
 
+#display-club-post{
+  background: linear-gradient(to left, #55C1FE 40%, #FFFFFF);
+  color: white;
+}
+
+#display-club-announcement{
+  background-color: #FB5757;
+  color: white;
+}
+
+#display-post-desc {
+  color: #c8ebff; 
+}
+
+#display-announcement-desc {
+  color:  #ffafaf;
+}
+
+#display-tags {
+  background-color: white;
+}

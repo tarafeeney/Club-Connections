@@ -743,11 +743,11 @@ app.get('/db/api/clubs/:id', async (req, res) => {
 });
 
 app.get('/db/api/clubs/announcements/:cid', async (req, res) => {
+  //returns the announcements for a specific club based on the cid entered
   const collection = db.collection('announcements');
-  const cid = req.params.cid; // Extract cid from URL parameter
+  const cid = req.params.cid;
 
   try {
-    // Find announcements where the clubs array contains the specified cid
     const announcements = await collection.find({ clubs: cid }).toArray();
 
     res.json(announcements);
@@ -758,11 +758,11 @@ app.get('/db/api/clubs/announcements/:cid', async (req, res) => {
 });
 
 app.get('/db/api/clubs/posts/:cid', async (req, res) => {
+  //returns the posts for a specific club based on the cid entered
   const collection = db.collection('posts');
-  const cid = req.params.cid; // Extract cid from URL parameter
+  const cid = req.params.cid;
 
   try {
-    // Find announcements where the clubs array contains the specified cid
     const posts = await collection.find({ clubs: cid }).toArray();
 
     res.json(posts);

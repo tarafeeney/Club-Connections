@@ -47,7 +47,6 @@ function FullClubCard({ name, logo, officers, members, posts, announcements, bio
             </div>
             <div className="w-1/2">
               <h3 className='font-semibold'>Announcements:</h3>
-              {/* <p className='text-gray-400'>{announcements.join(', ')}</p> */}
               <DisplayClubAnnouncements
                 cid={cid}
               />
@@ -56,7 +55,6 @@ function FullClubCard({ name, logo, officers, members, posts, announcements, bio
           </div>
           <div className="mt-10">
             <h3 className='font-semibold'>Posts:</h3>
-            {/* <p>{posts.join(', ')}</p> */}
             <DisplayClubPosts cid={cid}/>
           </div>
         </div>
