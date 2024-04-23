@@ -4,8 +4,19 @@ import { useLocation } from 'react-router-dom';
 const MicrosoftLoginButton = () => {
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
-  const token = searchParams.get('token');
+  const tokenParam = searchParams.get('token');
+  const storedToken = localStorage.getItem('token');
+  const [token, setToken] = useState(tokenParam || storedToken);
   const [isLoggedIn, setIsLoggedIn] = useState(!!token);
+
+  useEffect(() => {
+    if (tokenParam && !storedToken) {
+      // Set the token in local storage if it's in the URL but not stored yet
+      localStorage.setItem('token', tokenParam);
+      setToken(tokenParam);
+      setIsLoggedIn(true);
+    }
+  }, [tokenParam, storedToken]);
 
   const handleLoginClick = () => {
     window.location.href = '/auth/microsoft';

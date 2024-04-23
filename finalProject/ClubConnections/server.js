@@ -75,15 +75,21 @@ passport.deserializeUser(function(user, done) {
 // Secret key for JWT
 const secretKey = process.env.JWT_KEY;
 
-function generateToken(profile) {
+async function generateToken(profile) {
   const email = profile.userPrincipalName;
   const parts = email.split('@');
   const username = parts[0]; // This will be the part before '@rpi.edu'
+
+  const clubs = await db.collection('clubs').find({ officers: username }).toArray();
+  const officerPush = clubs.map(club => club.cid); // Assuming club objects have a 'name' field
+  console.log(clubs);
+
   // Create a payload for the token (can include any user information)
   const payload = {
     firstName: profile.name.givenName,
     lastName: profile.name.familyName,
     sid: username,
+    officer: officerPush,
     // Add any other relevant user information here
   };
 
@@ -92,6 +98,7 @@ function generateToken(profile) {
 
   return token;
 }
+
 
 module.exports = { generateToken };
 
@@ -103,8 +110,8 @@ passport.use(new MicrosoftStrategy({
   authorizationURL: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
   tokenURL: 'https://login.microsoftonline.com/common/oauth2/v2.0/token',
   scope: ['https://graph.microsoft.com/user.read']
-}, function(accessToken, refreshToken, profile, done) {
-  const token = generateToken(profile);
+}, async function(accessToken, refreshToken, profile, done) {
+  const token = await generateToken(profile);
 
   return done(null, {profile, token});
 }));
@@ -116,6 +123,7 @@ async function startServer() {
 
   process.on('SIGINT', async () => {
     await client.close();
+    await store.close();
     console.log('MongoDB connection closed.');
   });
 
@@ -125,15 +133,6 @@ async function startServer() {
 }
 
 startServer();
-
-// const crypto = require('crypto');
-
-// const generateSecret = () => {
-//   return crypto.randomBytes(32).toString('hex');
-// };
-
-// console.log(generateSecret());
-
 
 // Kill Switch
 process.on('SIGINT', () => {
@@ -154,12 +153,21 @@ app.get('/auth/microsoft/callback', passport.authenticate('microsoft', { failure
       console.log('User already exists in database:', req.user.profile);
 
       req.session.isAdmin = existingStudent.admin;
-      req.session.officer = existingStudent.officer;
       req.session.sid = existingStudent.sid;
       console.log('Session:', req.session);
 
       // Assume token is available in req.user.token
       const token = req.user.token;
+
+      const jwt = require('jsonwebtoken');
+
+      const decodedToken = jwt.decode(token, { complete: true });
+
+      // Access the payload
+      const payload = decodedToken.payload;
+
+      // Print the payload
+      console.log(payload);
 
       res.redirect(`/?token=${token}`);
 
@@ -199,6 +207,8 @@ app.get('/auth/microsoft/callback', passport.authenticate('microsoft', { failure
         req.session.sid = username;
 
         const token = req.user.token;
+
+        console.log(token);
 
         res.redirect(`/?token=${token}`);
 
@@ -1650,6 +1660,21 @@ app.post('/api/threads/:threadId', async (req, res) => {
 app.get('/home', (req, res) => {
   res.sendFile(path.join(__dirname, './club-connections/build', 'index.html'));
 });
+
+app.get('/ClubAdmin/:cid', async (req, res) => {
+  let cidCheck = req.params.cid;
+  if (req.session) {
+    const club = await db.collection('clubs').findOne({ cid: cidCheck });
+    if (req.session.isAdmin || (club && club.officers.includes(req.session.sid))) {
+      res.sendFile(path.join(__dirname, './club-connections/build', 'index.html'));
+    } else {
+      res.redirect('/');
+    }
+  } else {
+    res.redirect('/');
+  }
+});
+
 
 // Handle other routes by serving the React app
 app.get('*', (req, res) => {

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 
 
@@ -51,7 +51,7 @@ function App() {
         {/* <Route exact path='/profile' element={<ProfilePage />} /> */}
         <Route exact path='/feed' element={<Feed />} />
         <Route exact path='/login' element={<LogIn />} />
-        <Route exact path='/ClubAdmin' element={<ClubAdmin />} />
+        <Route exact path='/ClubAdmin/:cid' element={<ClubAdmin />} />
       </Routes>
     </Router>
   );
