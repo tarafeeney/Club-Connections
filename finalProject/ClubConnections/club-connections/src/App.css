@@ -44,8 +44,8 @@ footer {
 }
 
 #navbar {
-  width: 40%;
-  padding-top:5px;
+  width: 30%;
+  padding-top:10px;
   display: flex;
   flex-direction: row;
   justify-content: space-between;

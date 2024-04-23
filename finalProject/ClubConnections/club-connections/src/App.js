@@ -8,7 +8,6 @@ import Clubs from './pages/Clubs';
 import Students from './pages/Students';
 // import PostCalendar from './pages/PostCalendar';
 import Profile from './pages/Profile';
-import Feed from './pages/Feed';
 
 import ClubsSpecific from './pages/ClubsSpecific';
 import ClubAdmin from './pages/ClubAdmin';
@@ -56,7 +55,6 @@ function App() {
         <Route exact path='/students/:id' element={<StudentsSpecific />} />
         <Route exact path='/messages' element={<Messages userId={sid} userType="student" />} />
         {/* <Route exact path='/profile' element={<ProfilePage />} /> */}
-        <Route exact path='/feed' element={<Feed />} />
         <Route exact path='/login' element={<LogIn />} />
         <Route exact path='/ClubAdmin/:cid' element={<ClubAdmin />} />
         <Route exact path='/admin' element={<Admin />}/>
