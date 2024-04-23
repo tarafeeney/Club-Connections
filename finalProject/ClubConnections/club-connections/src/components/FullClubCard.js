@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import ContactCard from './ContactCard'
+import DisplayClubAnnouncements from './DisplayClubAnnouncements';
+import DisplayClubPosts from './DisplayClubPosts';
 
 const ClubButton = ({ clubName }) => {
   const token = localStorage.getItem('token');
@@ -28,7 +30,7 @@ const ClubButton = ({ clubName }) => {
 function FullClubCard({ name, logo, officers, members, posts, announcements, bio, cid }) {
   return (
     <div className="flex justify-center">
-      <div className="club-card max-w-md bg-white shadow-xl rounded-lg overflow-hidden m-4">
+      <div id='fullcard' className="club-card bg-white shadow-xl rounded-lg overflow-hidden m-4">
         <div className="photo-wrapper p-2">
           <img className="w-32 h-32 rounded-full mx-auto" src={logo} alt={name} />
         </div>
@@ -45,12 +47,17 @@ function FullClubCard({ name, logo, officers, members, posts, announcements, bio
             </div>
             <div className="w-1/2">
               <h3 className='font-semibold'>Announcements:</h3>
-              <p className='text-gray-400'>{announcements.join(', ')}</p>
+              {/* <p className='text-gray-400'>{announcements.join(', ')}</p> */}
+              <DisplayClubAnnouncements
+                cid={cid}
+              />
+
             </div>
           </div>
           <div className="mt-10">
             <h3 className='font-semibold'>Posts:</h3>
-            <p>{posts.join(', ')}</p>
+            {/* <p>{posts.join(', ')}</p> */}
+            <DisplayClubPosts cid={cid}/>
           </div>
         </div>
       </div>

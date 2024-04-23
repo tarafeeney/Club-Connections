@@ -16,7 +16,7 @@ function ClubCard({ name, logo, bio, cid, joined }) {
   };
 
   return (
-    <div className="club-card max-w-md bg-white shadow-xl rounded-lg overflow-hidden m-4">
+    <div className="club-card max-w-sm bg-white shadow-xl rounded-lg overflow-hidden m-4">
       <Link to={`/clubs/${cid}`}>
         <div className="photo-wrapper p-2">
           <img className="w-32 h-32 rounded-full mx-auto" src={logo} alt={name} />
