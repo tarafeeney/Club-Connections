@@ -18,6 +18,7 @@ const fs = require('fs');
 const fetch = require('node-fetch');
 const moment = require('moment');
 const urlencodedParser = bodyParser.urlencoded({ extended: false })
+const jwt = require('jsonwebtoken');
 
 // Initialize Express app
 const app = express();
@@ -70,6 +71,30 @@ passport.deserializeUser(function(user, done) {
   done(null, user);
 });
 
+// JWT Setup
+// Secret key for JWT
+const secretKey = process.env.JWT_KEY;
+
+function generateToken(profile) {
+  const email = profile.userPrincipalName;
+  const parts = email.split('@');
+  const username = parts[0]; // This will be the part before '@rpi.edu'
+  // Create a payload for the token (can include any user information)
+  const payload = {
+    firstName: profile.name.givenName,
+    lastName: profile.name.familyName,
+    sid: username,
+    // Add any other relevant user information here
+  };
+
+  // Generate a JWT with the payload and secret key
+  const token = jwt.sign(payload, secretKey, { expiresIn: '1h' });
+
+  return token;
+}
+
+module.exports = { generateToken };
+
 // Configure Microsoft authentication strategy
 passport.use(new MicrosoftStrategy({
   clientID: process.env.MICROSOFT_CLIENT_ID,
@@ -79,7 +104,9 @@ passport.use(new MicrosoftStrategy({
   tokenURL: 'https://login.microsoftonline.com/common/oauth2/v2.0/token',
   scope: ['https://graph.microsoft.com/user.read']
 }, function(accessToken, refreshToken, profile, done) {
-  return done(null, profile);
+  const token = generateToken(profile);
+
+  return done(null, {profile, token});
 }));
 
 // Start the server and connect to MongoDB
@@ -99,13 +126,13 @@ async function startServer() {
 
 startServer();
 
-const crypto = require('crypto');
+// const crypto = require('crypto');
 
-const generateSecret = () => {
-  return crypto.randomBytes(64).toString('hex');
-};
+// const generateSecret = () => {
+//   return crypto.randomBytes(32).toString('hex');
+// };
 
-console.log(generateSecret());
+// console.log(generateSecret());
 
 
 // Kill Switch
@@ -117,25 +144,27 @@ process.on('SIGINT', () => {
 // Handle authentication routes
 app.get('/auth/microsoft', passport.authenticate('microsoft'));
 
-app.get('/auth/microsoft/callback', passport.authenticate('microsoft', { failureRedirect: '/login' }), async (req, res) => {
-  if (req.user.emails[0].value.endsWith('@rpi.edu')) {
-    const email = req.user.emails[0].value;
+app.get('/auth/microsoft/callback', passport.authenticate('microsoft', { failureRedirect: '/' }), async (req, res) => {
+  if (req.user.profile && req.user.profile.emails && req.user.profile.emails.length > 0 && req.user.profile.emails[0].value.endsWith('@rpi.edu')) {
+    const email = req.user.profile.emails[0].value;
     const parts = email.split('@');
     const username = parts[0]; // This will be the part before '@rpi.edu'
     const existingStudent = await db.collection('people').findOne({ sid: username });
     if (existingStudent) {
-      console.log('User already exists in database:', req.user);
+      console.log('User already exists in database:', req.user.profile);
 
-      if (existingStudent.admin) {
-        req.session.isAdmin = true;
-      } else {
-        req.session.isAdmin = false;
-      }
-
+      req.session.isAdmin = existingStudent.admin;
       req.session.officer = existingStudent.officer;
+      req.session.sid = existingStudent.sid;
       console.log('Session:', req.session);
+
+      // Assume token is available in req.user.token
+      const token = req.user.token;
+
+      res.redirect(`/?token=${token}`);
+
     } else {
-      console.log('New student:', req.user);
+      console.log('New student:', req.user.profile);
       
       const collection = db.collection('people');
 
@@ -149,13 +178,12 @@ app.get('/auth/microsoft/callback', passport.authenticate('microsoft', { failure
         }
     
         const person = {
-          firstName: req.user.name.givenName,
-          lastName: req.user.name.familyName,
+          firstName: req.user.profile.name.givenName,
+          lastName: req.user.profile.name.familyName,
           sid: username,
           admin : false,
           clubs: [],
           posts: [],
-          officer : [],
           announcements: [],
           messages: [],
           id: nextId
@@ -164,27 +192,38 @@ app.get('/auth/microsoft/callback', passport.authenticate('microsoft', { failure
         const result = await collection.insertOne(person);
     
         if (result.acknowledged) {
-          console.log('User added to database:', req.user);
+          console.log('User added to database:', req.user.profile);
         }
 
         req.session.isAdmin = false;
-        req.session.officer = [];
+        req.session.sid = username;
+
+        const token = req.user.token;
+
+        res.redirect(`/?token=${token}`);
+
       } catch (e) {
-        console.log('Error user not added to database:', req.user);
+        console.log('Error user not added to database:', req.user.profile);
+        res.redirect('/');
       }
     }
   } else {
-    console.log('Unauthorized user:', req.user);
+    console.log('Unauthorized user:', req.user.profile);
+    res.redirect('/');
   }
-  res.redirect('/');
 });
 
 
 // Define a route for logging out
 app.get('/logout', (req, res) => {
-  console.log("Logged out session: " + req.session);
-  req.logout();
-  res.redirect('/');
+  console.log("Logged out session: ", req.session);
+  req.logout((err) => {
+    if (err) {
+      console.error('Error during logout:', err);
+      return res.status(500).send('Logout failed');
+    }
+    res.redirect('/');
+  });
 });
 
 // Post
@@ -478,39 +517,47 @@ app.get('/db/api/people/:id', async (req, res) => {
 //The PUT logic on /db/:number should allow you to update an existing document.
 app.put('/db/api/people/sid/:sid', urlencodedParser, async (req, res) => {
   const collection = db.collection('people');
-  try {
-    // await client.connect();
-
-    const document = await collection.findOne({ sid: req.params.sid }, { projection: { _id: 0 } });
-    if (!document) {
-      res.status(404).json({ error: `Document with sid ${req.params.sid} from the people collection not found` })
-      console.error("Document not found", 404);
-    }
-    else {
-      const result = await collection.updateOne(
-        { sid: req.params.sid },
-        {
-          $set: {
-            firstName: req.body.firstName ? req.body.firstName : document.firstName,
-            lastName: req.body.lastName ? req.body.lastName : document.lastName,
-            password: req.body.password ? req.body.password : document.password,
-            clubs: req.body.clubs ? (req.body.clubs) : document.clubs,//document.clubs.concat(req.body.clubs) : document.clubs,
-            // posts: req.body.posts ? (req.body.posts) : document.posts,//document.posts.concat(req.body.posts) : document.posts,
-            // announcements: req.body.announcements ? (req.body.announcements) : document.announcements,//document.announcements.concat(req.body.announcements) : document.announcements,
-            // messages: req.body.messages ? (req.body.messages) : document.messages,//document.messages.concat(req.body.messages) : document.messages,
+  if (req.session) {
+    const email = req.user.profile.emails[0].value;
+    const parts = email.split('@');
+    const username = parts[0]; // This will be the part before '@rpi.edu'
+    if (username == req.params.sid || req.session.isAdmin) {
+      try {
+        // await client.connect();
+    
+        const document = await collection.findOne({ sid: req.params.sid }, { projection: { _id: 0 } });
+        if (!document) {
+          res.status(404).json({ error: `Document with sid ${req.params.sid} from the people collection not found` })
+          console.error("Document not found", 404);
+        }
+        else {
+          const result = await collection.updateOne(
+            { sid: req.params.sid },
+            {
+              $set: {
+                firstName: req.body.firstName ? req.body.firstName : document.firstName,
+                lastName: req.body.lastName ? req.body.lastName : document.lastName,
+                clubs: req.body.clubs ? (req.body.clubs) : document.clubs,//document.clubs.concat(req.body.clubs) : document.clubs,
+                // posts: req.body.posts ? (req.body.posts) : document.posts,//document.posts.concat(req.body.posts) : document.posts,
+                // announcements: req.body.announcements ? (req.body.announcements) : document.announcements,//document.announcements.concat(req.body.announcements) : document.announcements,
+                // messages: req.body.messages ? (req.body.messages) : document.messages,//document.messages.concat(req.body.messages) : document.messages,
+              }
+            }
+          );
+    
+          if (result.acknowledged) {
+            res.status(200).json({ message: `PUT request successful, ${document.firstName} successfully updated!` });
+          } else {
+            throw new Error('Persons info update not acknowledged.');
           }
         }
-      );
-
-      if (result.acknowledged) {
-        res.status(200).json({ message: `PUT request successful, ${document.firstName} successfully updated!` });
-      } else {
-        throw new Error('Persons info update not acknowledged.');
+      } catch (e) {
+        console.error('Error with updating the persons info:', e);
+        res.status(500).json({ error: 'Error with updating the person.' });
       }
+    } else{
+      res.status(401).json({msg : 'You are unauthorized to make this change!'});
     }
-  } catch (e) {
-    console.error('Error with updating the persons info:', e);
-    res.status(500).json({ error: 'Error with updating the person.' });
   }
 });
 // /put/:id - can make updates to your personal info
@@ -603,7 +650,7 @@ app.get('/db/api/clubs/cid', async (req, res) => {
     console.error(e);
   }
 });
-// /get/:id gets a specific person
+// /get/:id gets a specific club
 app.get('/db/api/clubs/cid/:cid', async (req, res) => {
   const collection = db.collection('clubs');
   try {
@@ -702,7 +749,7 @@ app.post('/db/api/clubs', urlencodedParser, async (req, res) => {
 });
 
 // put/:cid(update clubs info)
-app.put('/db/api/clubs/sid/:sid', urlencodedParser, async (req, res) => {
+app.put('/db/api/clubs/cid/:sid', urlencodedParser, async (req, res) => {
   const collection = db.collection('clubs');
   try {
     const document = await collection.findOne({ sid: req.params.sid }, { projection: { _id: 0 } });
@@ -779,7 +826,7 @@ app.put('/db/api/clubs/:id', urlencodedParser, async (req, res) => {
 });
 
 // delete/sid/:cid(delete club account)
-app.delete('/db/api/clubs/sid/:cid', async (req, res) => {
+app.delete('/db/api/clubs/cid/:cid', async (req, res) => {
   const collection = db.collection('clubs');
   try {
     const document = await collection.findOne({ cid: req.params.cid }, { projection: { _id: 0 } });
@@ -1328,8 +1375,14 @@ app.get('/api/threads', async (req, res) => {
     const threadsCollection = db.collection("threads");
     const query = {
       $or: [
-        { participant1: { id: id, type: type } },
-        { participant2: { id: id, type: type } },
+        {
+          "participant1.id": id,
+          "participant1.type": type
+        },
+        {
+          "participant2.id": id,
+          "participant2.type": type
+        }
       ],
     };
 
@@ -1477,7 +1530,7 @@ app.post('/api/threads', async (req, res) => {
   }
 })
 
-// send messages in a thread
+// send a message
 app.post('/api/threads/:threadId', async (req, res) => {
   try {
     const body = req.body;
@@ -1500,11 +1553,33 @@ app.post('/api/threads/:threadId', async (req, res) => {
       }
     };
 
+
     const validateRes = validateJsonSchema(body, messageRequestSchema);
     if (validateRes.valid === false) {
       res.status(400).send("Invalid body:\n" + validateRes.message);
       return;
     }
+
+    if (body.messageText === "") {
+      res.sendStatus(200);
+      return;
+    }
+
+    // check if users exist
+    const validateSender = await validateUser(body.sender);
+    if (validateSender.valid === false) {
+      res.status(400).send("sender invalid: " + validateSender.message);
+      return;
+    }
+
+    const validateRecipient = await validateUser(body.recipient);
+    if (validateRecipient.valid === false) {
+      res.status(400).send("recipient invalid: " + validateRecipient.message);
+      return;
+    }
+
+    body.sender.name = validateSender.name;
+    body.recipient.name = validateRecipient.name;
 
     // check if thread exists
     const threadsCollection = db.collection("threads");
@@ -1513,15 +1588,19 @@ app.post('/api/threads/:threadId', async (req, res) => {
         {
           "participant1.id": body.sender.id,
           "participant1.type": body.sender.type,
+          "participant1.name": body.sender.name,
           "participant2.id": body.recipient.id,
           "participant2.type": body.recipient.type,
+          "participant2.name": body.recipient.name,
           "id": threadId,
         },
         {
           "participant1.id": body.recipient.id,
           "participant1.type": body.recipient.type,
+          "participant1.name": body.recipient.name,
           "participant2.id": body.sender.id,
           "participant2.type": body.sender.type,
+          "participant2.name": body.sender.name,
           "id": threadId,
         },
       ]
@@ -1542,7 +1621,16 @@ app.post('/api/threads/:threadId', async (req, res) => {
       text: body.messageText,
       timestamp: new Date(),
       senderId: body.sender.id,
-      recipientId: body.recipient.id,
+      sender: {
+        id: body.sender.id,
+        type: body.sender.type,
+        name: body.sender.name,
+      },
+      recipient: {
+        id: body.recipient.id,
+        type: body.recipient.type,
+        name: body.recipient.name,
+      },
       threadId: thread.id,
     }
 
