@@ -135,7 +135,7 @@ function Profile() {
 
   return (
     <FullPage>
-      <div className='profile'>
+      <div className='profileForProfile'>
         <div className='profile-info'>
           <h1>Welcome to Club Connections, {profile.firstName}!</h1>
           <div><strong>First Name:</strong> {profile.firstName}</div>
