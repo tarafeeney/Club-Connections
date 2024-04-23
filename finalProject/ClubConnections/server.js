@@ -1328,8 +1328,14 @@ app.get('/api/threads', async (req, res) => {
     const threadsCollection = db.collection("threads");
     const query = {
       $or: [
-        { participant1: { id: id, type: type } },
-        { participant2: { id: id, type: type } },
+        {
+          "participant1.id": id,
+          "participant1.type": type
+        },
+        {
+          "participant2.id": id,
+          "participant2.type": type
+        }
       ],
     };
 
@@ -1477,7 +1483,7 @@ app.post('/api/threads', async (req, res) => {
   }
 })
 
-// send messages in a thread
+// send a message
 app.post('/api/threads/:threadId', async (req, res) => {
   try {
     const body = req.body;
@@ -1500,11 +1506,33 @@ app.post('/api/threads/:threadId', async (req, res) => {
       }
     };
 
+
     const validateRes = validateJsonSchema(body, messageRequestSchema);
     if (validateRes.valid === false) {
       res.status(400).send("Invalid body:\n" + validateRes.message);
       return;
     }
+
+    if (body.messageText === "") {
+      res.sendStatus(200);
+      return;
+    }
+
+    // check if users exist
+    const validateSender = await validateUser(body.sender);
+    if (validateSender.valid === false) {
+      res.status(400).send("sender invalid: " + validateSender.message);
+      return;
+    }
+
+    const validateRecipient = await validateUser(body.recipient);
+    if (validateRecipient.valid === false) {
+      res.status(400).send("recipient invalid: " + validateRecipient.message);
+      return;
+    }
+
+    body.sender.name = validateSender.name;
+    body.recipient.name = validateRecipient.name;
 
     // check if thread exists
     const threadsCollection = db.collection("threads");
@@ -1513,15 +1541,19 @@ app.post('/api/threads/:threadId', async (req, res) => {
         {
           "participant1.id": body.sender.id,
           "participant1.type": body.sender.type,
+          "participant1.name": body.sender.name,
           "participant2.id": body.recipient.id,
           "participant2.type": body.recipient.type,
+          "participant2.name": body.recipient.name,
           "id": threadId,
         },
         {
           "participant1.id": body.recipient.id,
           "participant1.type": body.recipient.type,
+          "participant1.name": body.recipient.name,
           "participant2.id": body.sender.id,
           "participant2.type": body.sender.type,
+          "participant2.name": body.sender.name,
           "id": threadId,
         },
       ]
@@ -1542,7 +1574,16 @@ app.post('/api/threads/:threadId', async (req, res) => {
       text: body.messageText,
       timestamp: new Date(),
       senderId: body.sender.id,
-      recipientId: body.recipient.id,
+      sender: {
+        id: body.sender.id,
+        type: body.sender.type,
+        name: body.sender.name,
+      },
+      recipient: {
+        id: body.recipient.id,
+        type: body.recipient.type,
+        name: body.recipient.name,
+      },
       threadId: thread.id,
     }
 

@@ -31,18 +31,17 @@ function ClubsSpecific() {
   console.log(club);
   return (
     <FullPage>
-      
-          <FullClubCard
-            key={club.id}
-            name={club.name}
-            logo={club.logo}
-            officers={club.officers}
-            members={club.members}
-            posts={club.posts}
-            announcements={club.announcements}
-            bio={club.bio}
-            cid={club.cid}
-          />
+      <FullClubCard
+        key={club.id}
+        name={club.name}
+        logo={club.logo}
+        officers={club.officers}
+        members={club.members}
+        posts={club.posts}
+        announcements={club.announcements}
+        bio={club.bio}
+        cid={club.cid}
+      />
     </FullPage>
   );
 }
