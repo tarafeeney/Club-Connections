@@ -39,6 +39,11 @@ function Profile() {
 
   const handleSubmit = (event) => {
     event.preventDefault();
+
+    if (!formValues.firstName.trim() || !formValues.lastName.trim()) {
+      alert('First name and last name cannot be empty.');
+      return;
+    }
     fetch(`db/api/people/sid/kois`, {
       method: 'PUT',
       headers: {
@@ -53,6 +58,12 @@ function Profile() {
       console.log('Profile updated successfully!');
       // Update the profile state with new values after successful PUT request
       setProfile(formValues);
+
+      setFormValues(prevValues => ({
+        ...prevValues,
+        firstName: '',
+        lastName: ''
+      }));
     })
     .catch(error => console.error('Error updating profile:', error));
   };
