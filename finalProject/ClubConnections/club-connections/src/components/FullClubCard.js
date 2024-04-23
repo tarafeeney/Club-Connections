@@ -10,24 +10,24 @@ function FullClubCard({ name, logo, officers, members, posts, announcements, bio
         </div>
         <div className="p-10">
           <h3 className="text-center text-xl text-gray-900 font-medium leading-8">{name}</h3>
-          <h4>{bio}</h4>
+          <h4 className="text-center text-small text-gray-900 italic font-small leading-8">"{bio}"</h4>
           <ContactCard
             cid = {cid}
           />
           <div className="flex justify-between text-xs font-semibold">
             <div className="w-1/2">
-              <h3>Officers:</h3>
+              <h3 className='font-semibold'>Officers:</h3>
               <p className='text-gray-400'>{officers.join(', ')}</p>
-              <h3>Members:</h3>
+              <h3 className='font-semibold'>Members:</h3>
               <p className='text-gray-400'>{members.join(', ')}</p>
             </div>
             <div className="w-1/2">
-              <h3>Announcements:</h3>
+              <h3 className='font-semibold'>Announcements:</h3>
               <p className='text-gray-400'>{announcements.join(', ')}</p>
             </div>
           </div>
           <div className="mt-10">
-            <h3>Posts:</h3>
+            <h3 className='font-semibold'>Posts:</h3>
             <p>{posts.join(', ')}</p>
           </div>
         </div>
