@@ -1,198 +1,91 @@
-/* Messages.css */
+.message-input {
+  border: 2px solid #ccc; /* Gray border */
+  border-radius: 5px; /* Rounded corners */
+  padding: 10px; /* Padding */
+  font-size: 16px; /* Font size */
+  width: 85%; /* Width (adjust as needed) */
+  margin-right: 10px; /* Right margin */
+  margin-top: 5%;
+}
 
-.v960 {
-    position: relative;
-  }
-  
-  .messageBackground {
-    width: 11%;
-    height: 5%;
-    background: rgba(85, 193, 254, 0.25);
-    opacity: 1;
-    position: absolute;
-    top: 9.2%;
-    left: 42.5%;
-    border-radius: 50px;
-    overflow: hidden;
-  }
-  
-  .message {
-    color: rgba(255, 255, 255, 1);
-    position: absolute;
-    top: 9.5%;
-    left: 44%;
-    font-family: Sora;
-    font-weight: SemiBold;
-    font-size: 20px;
-    opacity: 1;
-    text-align: left;
-  }
-  
-  .header {
-    width: 100%;
-    height: 8%;
-    background: linear-gradient(rgba(85, 192, 253, 1), rgba(85, 192, 253, 0));
-    opacity: 1;
-    position: absolute;
-    top: 0;
-    left: 0;
-    overflow: hidden;
-  }
-  
-  .profile {
-    color: rgba(255, 255, 255, 1);
-    position: absolute;
-    top: 2.5%;
-    left: 80%;
-    font-family: Sora;
-    font-weight: SemiBold;
-    font-size: 15px;
-    opacity: 1;
-    text-align: center;
-  }
-  
-  .feed {
-    color: rgba(255, 255, 255, 1);
-    position: absolute;
-    top: 2.5%;
-    left: 86%;
-    font-family: Sora;
-    font-weight: SemiBold;
-    font-size: 15px;
-    opacity: 1;
-    text-align: center;
-  }
-  
-  .logoutBackground {
-    width: 6%;
-    height: 4%;
-    background: rgba(251, 87, 87, 1);
-    opacity: 1;
-    position: absolute;
-    top: 2%;
-    left: 90.75%;
-    border-radius: 50px;
-    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
-    overflow: hidden;
-  }
-  
-  .logoutTxt {
-    color: rgba(255, 255, 255, 1);
-    position: absolute;
-    top: 2.2%;
-    left: 91.5%;
-    font-family: Sora;
-    font-weight: SemiBold;
-    font-size: 15px;
-    opacity: 1;
-    text-align: left;
-  }
-  
-  .headerText {
-    color: rgba(255, 255, 255, 1);
-    position: absolute;
-    top: 2%;
-    left: 1%;
-    text-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
-    font-family: Sora;
-    font-weight: SemiBold;
-    font-size: 20px;
-    opacity: 1;
-    text-align: left;
-  }
-  
-  .message1Background {
-    width: 100%;
-    height: 5.5%;
-    background: rgba(127, 239, 108, 0.25);
-    opacity: 1;
-    position: absolute;
-    top: 18%;
-    border-radius: 50px;
-    overflow: hidden;
-  }
-  
-  .message4Background {
-    width: 100%;
-    height: 5.5%;
-    background: rgba(85, 193, 254, 0.25);
-    opacity: 1;
-    position: absolute;
-    top: 40%;
-    border-radius: 50px;
-    overflow: hidden;
-  }
-  
-  .message2Background {
-    width: 100%;
-    height: 5.5%;
-    background: rgba(127, 239, 108, 0.25);
-    opacity: 1;
-    position: absolute;
-    top: 25.5%;
-    border-radius: 50px;
-    overflow: hidden;
-  }
-  
-  .message3Background {
-    width: 100%;
-    height: 5.5%;
-    background: rgba(85, 193, 254, 0.25);
-    opacity: 1;
-    position: absolute;
-    top: 33%;
-    border-radius: 50px;
-    overflow: hidden;
-  }
-  
-  .message1 {
-    position: absolute;
-    top: 18.4%;
-    left: 3%;
-    font-family: Sora;
-    font-weight: ExtraBold;
-    font-size: 18px;
-    opacity: 1;
-    text-align: left;
-  }
-  
-  .message2 {
-    position: absolute;
-    top: 26%;
-    left: 3%;
-    font-family: Sora;
-    font-weight: ExtraBold;
-    font-size: 18px;
-    opacity: 1;
-    text-align: left;
-  }
-  
-  .message3 {
-    position: absolute;
-    top: 33.6%;
-    left: 3%;
-    font-size: 18px;
-    opacity: 1;
-    text-align: left;
-  }
-  
-  .message4 {
-    position: absolute;
-    top: 41.2%;
-    left: 3%;
-    font-size: 18px;
-    opacity: 1;
-    text-align: left;
-  }
+.send-button {
+  background-color: #4CAF50; /* Green background */
+  color: white; /* White text */
+  padding: 10px 20px; /* Padding */
+  font-size: 16px; /* Font size */
+  border: none; /* No border */
+  border-radius: 5px; /* Rounded corners */
+  cursor: pointer; /* Cursor on hover */
+  margin-top: 5%;
+}
 
-  .threadList {
-    width: 30%;
-    display: inline-block;
-  }
+.send-button:hover {
+  background-color: #45a049; /* Darker green on hover */
+}
 
-  .focusedThread {
-    width: 70%;
-    display: inline-block;
-    padding: 10px;
-  }
-  
+.message-input:focus {
+  outline: none; /* Remove focus outline */
+  border-color: #4CAF50; /* Green border on focus */
+}
+
+.thread-button {
+  display: block;
+  width: 200px; /* Adjust width as needed */
+  margin: 10px 0; /* Adjust margin as needed */
+  padding: 10px;
+  border: 1px solid #ccc; /* Border color */
+  border-radius: 5px; /* Rounded corners */
+  background-color: #f5f5f5; /* Light grey background */
+  text-align: left; /* Align text to the left */
+  cursor: pointer; /* Cursor on hover */
+}
+
+.thread-button:hover {
+  background-color: #e0e0e0; /* Darker grey background on hover */
+}
+
+.container {
+  display: flex;
+  justify-content: space-between; /* Align items with space between */
+  padding: 20px;
+}
+
+.threadlist {
+  width: 30%; /* Adjust width as needed */
+}
+
+.message-container {
+  width: 70%; /* Adjust width as needed */
+  padding-left: 20px; /* Add padding to create space between thread list and message list */
+  border-left: 1px solid #ccc; /* Add border to separate thread list and message list */
+}
+.container {
+  display: flex;
+  justify-content: space-between; /* Align items with space between */
+  padding: 20px;
+}
+
+.thread-list {
+  width: 30%; /* Adjust width as needed */
+}
+
+.message-container {
+  width: 70%; /* Adjust width as needed */
+  padding-left: 20px; /* Add padding to create space between thread list and message list */
+  border-left: 1px solid #ccc; /* Add border to separate thread list and message list */
+}
+.container {
+  display: flex;
+  justify-content: space-between; /* Align items with space between */
+  padding: 20px;
+}
+
+.threadList {
+  width: 30%; /* Adjust width as needed */
+}
+
+.focusedThread{
+  width: 70%; /* Adjust width as needed */
+  padding-left: 20px; /* Add padding to create space between thread list and message list */
+  border-left: 1px solid #ccc; /* Add border to separate thread list and message list */
+}

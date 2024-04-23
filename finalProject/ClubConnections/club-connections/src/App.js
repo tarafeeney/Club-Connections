@@ -15,7 +15,7 @@ import ClubsSpecific from './pages/ClubsSpecific';
 import StudentsSpecific from './pages/StudentsSpecific';
 import AnnouncementsSpecific from './pages/AnnouncementsSpecific';
 import PostsSpecific from './pages/PostsSpecific';
-import Messages from './pages/Messages';
+import Messages from './pages/messages'; //SHOULD BE CAPITALIZED
 //import Profile from './pages/profile';
 // import ProfilePage from './pages/ProfilePage';
 import LogIn from './pages/LogIn';
