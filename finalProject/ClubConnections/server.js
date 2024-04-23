@@ -85,13 +85,18 @@ async function generateToken(profile) {
 
   const person = await db.collection('people').findOne({ sid: username });
 
+  let admin = false;
+  if (person) {
+    admin = person.admin;
+  }
+
   // Create a payload for the token (can include any user information)
   const payload = {
     firstName: profile.name.givenName,
     lastName: profile.name.familyName,
     sid: username,
     officer: officerPush,
-    isAdmin: person.admin,
+    isAdmin: admin,
     // Add any other relevant user information here
   };
 
