@@ -11,8 +11,7 @@ function ClubAdmin() {
   const { cid } = useParams();
   const token = localStorage.getItem('token');
   const tokenData = JSON.parse(atob(token.split('.')[1]));
-  const sid = tokenData.sid; // Assuming the token contains an 'officer' field with club names
-  // const sid = "robbh"
+  const sid = tokenData.sid;
   return (
     <FullPage>
       {/* Pass the cid as a prop to MakeAnnouncements and DisplayAnnouncements */}
@@ -25,5 +24,3 @@ function ClubAdmin() {
 }
 
 export default ClubAdmin;
-
-

@@ -46,7 +46,7 @@ function MakeAnnouncements( {userClubSet} ) {
     console.log(datum);
     $.ajax({
       type: 'POST',
-      url: './db/api/announcements',
+      url: '../db/api/announcements',
       dataType: "json",
       contentType: "application/json",
       data: JSON.stringify(datum),

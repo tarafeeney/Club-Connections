@@ -34,10 +34,33 @@ const DisplayPost = ( { cid, sid }) => {
   };
 
   useEffect(() => {
+    // This effect runs only once on mount to set the initial state
+    if (cid) {
+      setUserClubs(new Set([cid]));
+    }
+  }, [cid]); // Only depends on `cid`
+  
+  useEffect(() => {
+    // This effect runs only once on mount or when `sid` changes
+    if (sid) {
+      $.ajax({
+        type: 'GET',
+        url: `../db/api/posts/sid/${sid}`,
+        dataType: 'json'
+      }).then(response => {
+        const { clubs } = response.document;
+        setUserClubs(new Set(clubs));
+      }).catch(error => {
+        console.error(`Error fetching details for post ${sid}:`, error);
+      });
+    }
+  }, [sid]);
+
+  useEffect(() => {
     const getEvents = () => {
       $.ajax({
         type: 'GET',
-        url: './db/api/posts',
+        url: '../db/api/posts',
         dataType: "json",
         success: function(response) {
           const postIds = response.id;
@@ -52,23 +75,6 @@ const DisplayPost = ( { cid, sid }) => {
         }
       });
     };
-
-    if (cid) {
-      setUserClubs(new Set([cid]));
-    } else if (sid) {
-      $.ajax({
-        type: 'GET',
-        url: `../db/api/posts/sid/${sid}`,
-        dataType: 'json'
-      }).then(response => {
-        // Assuming 'response' has the necessary data and is structured as needed.
-        const { clubs } = response.document;
-        setUserClubs(new Set(clubs))
-      }).catch(error => {
-        console.error(`Error fetching details for post ${sid}:`, error);
-        return null; // Skip this event if there's an error
-      })
-    }
     
 
     const fetchPostsDetails = (postIds) => {
@@ -103,7 +109,7 @@ const DisplayPost = ( { cid, sid }) => {
     };
 
     getEvents();
-  }, [cid, sid]);
+  });
 
   return (
     <div>
@@ -139,7 +145,7 @@ const EventModal = ({ event, onClose }) => {
     Promise.all(event.people.map(sid =>
       $.ajax({
         type: 'GET',
-        url: `./db/api/people/sid/${sid}`,
+        url: `../db/api/people/sid/${sid}`,
         dataType: 'json'
       }).then(response => {
         // Assuming 'response' has the necessary data and is structured as needed.
@@ -158,7 +164,7 @@ const EventModal = ({ event, onClose }) => {
     Promise.all(event.clubs.map(cid =>
       $.ajax({
         type: 'GET',
-        url: `./db/api/clubs/cid/${cid}`,
+        url: `../db/api/clubs/cid/${cid}`,
         dataType: 'json'
       }).then(response => {
         // Assuming 'response' has the necessary data and is structured as needed.
