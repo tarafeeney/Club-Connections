@@ -1,9 +1,8 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "react-datepicker/dist/react-datepicker.css";
 import $ from 'jquery';
 
-// Parent component or another component where you want to use DatePicker1
-function MakeAnnouncements() {
+function MakeAnnouncements( {userClubSet} ) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [tags, setTags] = useState('');
@@ -12,6 +11,14 @@ function MakeAnnouncements() {
   const handleClubChange = (index, newValue) => {
     setClubs(clubs.map((club, idx) => idx === index ? newValue : club));
   };
+
+  useEffect(() => {
+    if (userClubSet && userClubSet.size > 0) {
+        const initialClubs = Array.from(userClubSet);
+        setClubs(initialClubs);
+    }
+}, [userClubSet]);
+
 
   const handleAddClub = () => {
     setClubs([...clubs, '']);

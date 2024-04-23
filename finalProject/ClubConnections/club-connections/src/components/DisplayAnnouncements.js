@@ -5,8 +5,9 @@ import { BiCalendarEvent } from "react-icons/bi"; // Just an example icon
 import moment from 'moment';
 import $ from 'jquery';
 
-const DisplayAnnouncements = () => {
+const DisplayAnnouncements = ( {userClubsSet} ) => {
   const [eventsList, setEventsList] = useState([]);
+  const [displayEventsList, setDisplayEventsList] = useState([])
   const [selectedEvent, setSelectedEvent] = useState(null);
 
   const handleEventClick = (event) => {
@@ -60,11 +61,16 @@ const DisplayAnnouncements = () => {
         // Filter out null values in case of any errors
         events.sort((a, b) => b.date - a.date);
         setEventsList(events.filter(event => event));
+        if (userClubsSet) {
+          setDisplayEventsList(events.filter(event => userClubsSet.has(event.title)));
+        } else {
+          setDisplayEventsList(events); // If userClubsSet is null, show all posts
+        }
       });
     };
 
     getEvents();
-  }, []);
+  }, [userClubsSet]);
 
   return (
     <div>
