@@ -34,8 +34,8 @@ function DisplayClubPosts({ cid }) {
           </div>
           <div className="w-1/2">
             <h3 className="text-xl font-semibold mb-2">{post.title}</h3>
-            <p className="mb-2 font-semibold" id='display-post-desc'>{post.description}</p>
-            <p className="mb-2 font-semibold">Date: {formatDate(post.startDate)}</p>
+            <p className=" text-md mb-2 font-semibold" id='display-post-desc'>{post.description}</p>
+            <p className="text-md mb-2 font-semibold">Date: {formatDate(post.startDate)}</p>
             <div className="flex flex-wrap">
               {post.tags.split(',').map(tag => (
                 <span key={tag.trim()} id='display-tags' className="inline-block rounded-full px-3 py-1 text-xs font-semibold text-gray-700 mr-2 mb-2">{tag.trim()}</span>
