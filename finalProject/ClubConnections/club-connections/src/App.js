@@ -15,7 +15,7 @@ import ClubAdmin from './pages/ClubAdmin';
 import StudentsSpecific from './pages/StudentsSpecific';
 // import AnnouncementsSpecific from './pages/AnnouncementsSpecific';
 // import PostsSpecific from './pages/PostsSpecific';
-import Messages from './pages/messages'; //SHOULD BE CAPITALIZED
+import Messages from './pages/Messages'; //SHOULD BE CAPITALIZED
 //import Profile from './pages/profile';
 
 // import ProfilePage from './pages/ProfilePage';
@@ -50,7 +50,7 @@ function App() {
         <Route exact path='/profile' element={<Profile />} />
         <Route exact path='/clubs/:id' element={<ClubsSpecific />} />
         <Route exact path='/students/:id' element={<StudentsSpecific />} />
-        <Route exact path='/messages' element={<Messages />} />
+        <Route exact path='/messages' element={<Messages userId="henrim3" userType="student" />} />
         {/* <Route exact path='/profile' element={<ProfilePage />} /> */}
         <Route exact path='/feed' element={<Feed />} />
         <Route exact path='/login' element={<LogIn />} />
