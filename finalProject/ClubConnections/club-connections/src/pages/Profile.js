@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import FullPage from '../components/FullPage';
+import ProfileCard from '../components/ProfileCard';
 import './Profile.css';
 
 function Profile() {
@@ -135,7 +136,7 @@ function Profile() {
 
   return (
     <FullPage>
-      <div className='profile'>
+      <div className='profileForProfile'>
         <div className='profile-info'>
           <h1>Welcome to Club Connections, {profile.firstName}!</h1>
           <div><strong>First Name:</strong> {profile.firstName}</div>
@@ -171,6 +172,7 @@ function Profile() {
           <button type="submit">Update Profile</button>
         </form>
       </div>
+      <ProfileCard />
     </FullPage>
 
   );
