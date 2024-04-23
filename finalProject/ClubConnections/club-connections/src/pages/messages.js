@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import './Messages.css';
 import MessagesView from "../components/MessagesView";
 import ThreadsList from "../components/ThreadsList";
+import FullPage from '../components/FullPage';
 
 function Messages() {
   function formEventToJson(e) {
@@ -11,7 +12,6 @@ function Messages() {
     console.log(res);
     return res;
   }
-
 
   const [selectedThread, setSelectedThread] = useState(null);
 
@@ -25,14 +25,16 @@ function Messages() {
 
 
   return (
-    <>
-      <div className="threadList">
+    <FullPage>
+      <div className="container" class="container"> 
+      <div className="threadList" class = "threadList">
         <ThreadsList user={user} onSelectThread={setSelectedThread} />
       </div>
-      <div className="focusedThread">
+      <div className="focusedThread" class = "focusedThread">
         <MessagesView user={{ id: user.id, type: user.type }} thread={selectedThread} />
       </div>
-    </>
+      </div>
+    </FullPage>
   );
 }
 
