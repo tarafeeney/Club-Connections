@@ -68,12 +68,17 @@ function MessagesView({ user, thread }) {
   const [messageText, setMessageText] = useState('');
 
   useEffect(() => {
-    const setup = async () => {
+    const fetchData = async () => {
       if (thread !== null) {
         setMessages(await getThreadMessages(thread.id));
       }
-    }
-    setup();
+    };
+
+    fetchData(); 
+
+    const intervalId = setInterval(fetchData, 1000); 
+
+    return () => clearInterval(intervalId); 
   }, [thread]);
 
   return (
