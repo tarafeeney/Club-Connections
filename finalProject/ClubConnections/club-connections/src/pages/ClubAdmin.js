@@ -12,11 +12,11 @@ function ClubAdmin() {
   const token = localStorage.getItem('token');
   const tokenData = JSON.parse(atob(token.split('.')[1]));
   const sid = tokenData.sid; // Assuming the token contains an 'officer' field with club names
-
+  // const sid = "robbh"
   return (
     <FullPage>
       {/* Pass the cid as a prop to MakeAnnouncements and DisplayAnnouncements */}
-      <DisplayPosts userClubsSet={new Set([cid])} />
+      <DisplayPosts cid={cid}/>
       <MakePost cid={cid} sid={sid}/>
       <DisplayAnnouncements userClubSet={new Set([cid])}/>
       <MakeAnnouncements userClubSet={new Set([cid])}/>

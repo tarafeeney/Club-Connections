@@ -21,13 +21,12 @@ function MakePost( {cid, sid} ) {
 
   useEffect(() => {
     if (cid) {
-      setClubs([...clubs, cid]);
+      setClubs(clubs => [...clubs, cid]);
     }
     if (sid) {
-      setPeople([...people, sid]);
+      setPeople(people => [...people, sid]);
     }
-  }, [cid, sid]);
-
+  }, [cid, sid]); 
 
   const handleClubChange = (index, newValue) => {
     setClubs(clubs.map((club, idx) => idx === index ? newValue : club));
@@ -59,7 +58,7 @@ function MakePost( {cid, sid} ) {
     console.log(datum);
     $.ajax({
       type: 'POST',
-      url: './db/api/posts',
+      url: '../db/api/posts',
       dataType: "json",
       contentType: "application/json",
       data: JSON.stringify(datum),

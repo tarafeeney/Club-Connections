@@ -6,7 +6,7 @@ import $ from 'jquery';
 
 const localizer = momentLocalizer(moment);
 
-const DisplayPost = () => {
+const DisplayPost = ( { cid, sid }) => {
   const [eventsList, setEventsList] = useState([]);
   const [displayEventsList, setDisplayEventsList] = useState([]);
   const [selectedEvent, setSelectedEvent] = useState(null);
@@ -53,14 +53,29 @@ const DisplayPost = () => {
       });
     };
 
-    // temporary dummy clubs
-    setUserClubs(new Set(['Epic Dogos']));
+    if (cid) {
+      setUserClubs(new Set([cid]));
+    } else if (sid) {
+      $.ajax({
+        type: 'GET',
+        url: `../db/api/posts/sid/${sid}`,
+        dataType: 'json'
+      }).then(response => {
+        // Assuming 'response' has the necessary data and is structured as needed.
+        const { clubs } = response.document;
+        setUserClubs(new Set(clubs))
+      }).catch(error => {
+        console.error(`Error fetching details for post ${sid}:`, error);
+        return null; // Skip this event if there's an error
+      })
+    }
+    
 
     const fetchPostsDetails = (postIds) => {
       Promise.all(postIds.map(id =>
         $.ajax({
           type: 'GET',
-          url: `./db/api/posts/${id}`,
+          url: `../db/api/posts/${id}`,
           dataType: 'json'
         }).then(response => {
           // Assuming 'response' has the necessary data and is structured as needed.
@@ -88,7 +103,7 @@ const DisplayPost = () => {
     };
 
     getEvents();
-  }, []);
+  }, [cid, sid]);
 
   return (
     <div>
