@@ -50,10 +50,10 @@ const DisplayPost = ({ cid, sid }) => {
     if (sid) {
       $.ajax({
         type: 'GET',
-        url: `../db/api/posts/sid/${sid}`,
+        url: `../db/api/people/sid/${sid}`,
         dataType: 'json'
       }).then(response => {
-        const { clubs } = response.document;
+        const clubs = response.document.clubs;
         setUserClubs(new Set(clubs));
       }).catch(error => {
         console.error(`Error fetching details for post ${sid}:`, error);
@@ -184,7 +184,6 @@ const EventModal = ({ event, onClose }) => {
       setOrgs(results.filter(name => name !== null)); // Directly set the state filtering out null values
     });
   }, [event.clubs]);
-  console.log(event.image)
   return (
     <div className="modal p-6 bg-white rounded-lg shadow-md flex items-center justify-between">
       <div className="flex-1 mr-6">
